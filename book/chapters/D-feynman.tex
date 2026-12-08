@@ -275,31 +275,63 @@ The examples show the two ways step 3 can go.
 \label{sec:feyn-easy}
 
 \begin{example}{A logarithm in the denominator}{lntwo}
-Compute $I=\int_0^1\frac{x-1}{\ln x}\,\mathrm dx$.
-
-The $\ln x$ in the denominator is the obstacle. Differentiating $x^a$
-with respect to $a$ produces a factor $\ln x$, so put the parameter in
-the exponent:
 \[
-  F(a)=\int_0^1\frac{x^a-1}{\ln x}\,\mathrm dx ,\qquad a\in J=(-\tfrac12,2).
+  I=\int_0^1\frac{x-1}{\ln x}\,\mathrm dx=\ln2 .
 \]
-Then $I=F(1)$, and $F(0)=0$ because the integrand is $0$ at $a=0$.
-The derivative of the integrand is
-$\partial_a\bigl((x^a-1)/\ln x\bigr)=x^a$: the obstacle cancels.
+\end{example}
 
-\emph{Checking the hypotheses of \cref{prop:diffint}}, on $S=(0,1)$.
-One fact does most of the work. Fix $x$ in $(0,1)$ and look at
-$x^b=e^{b\ln x}$ as a function of the \emph{exponent} $b$. Its derivative is $\ln x\,e^{b\ln x}$, which is negative since
-$\ln x<0$, so $b\mapsto x^b$ \emph{decreases}. Every $b$ in $J$ has
-$b>-\tfrac12$, so
+The plan follows the device above.
+\begin{enumerate}[label=\arabic*.]
+  \item See what is in the way: the $\ln x$ in the denominator.
+  \item Put a parameter where differentiating it removes the obstacle,
+        and find a member of the family that is known.
+  \item Check that the derivative can be taken under the integral sign
+        (\cref{prop:diffint}).
+  \item Compute the derivative, and go back to the family by integrating
+        it.
+\end{enumerate}
+
+\paragraph{Step 1: the obstacle.} The integrand $(x-1)/\ln x$ has no
+simple antiderivative: the $\ln x$ in the denominator is what is in the
+way.
+
+\paragraph{Step 2: the family.} Differentiating $x^a=e^{a\ln x}$ with
+respect to $a$ produces a factor $\ln x$:
+$\partial_ax^a=x^a\ln x$. So put the parameter in the exponent:
 \[
-  0<x^b<x^{-1/2}\qquad\text{for all }b\in J\text{ and }x\in(0,1),
+  F(a)=\int_0^1\frac{x^a-1}{\ln x}\,\mathrm dx .
 \]
-and $x^{-1/2}$ is integrable on $(0,1)$:
-$\int_0^1x^{-1/2}\,\mathrm dx=\bigl[2\sqrt x\bigr]_0^1=2$.
-\begin{enumerate}[nosep]
-  \item[(1)] \emph{Each $x\mapsto(x^a-1)/\ln x$ is integrable.} Write the
-        numerator as the integral of its derivative in the exponent:
+The derivative of the integrand is then
+\[
+  \partial_a\frac{x^a-1}{\ln x}=\frac{x^a\ln x}{\ln x}=x^a :
+\]
+the obstacle cancels. The value we want is $I=F(1)$, and one member is
+known: at $a=0$ the numerator is $x^0-1=0$, so $F(0)=0$.
+
+The parameter will be taken in the open interval $J=(-\tfrac12,2)$. It
+must contain $0$, the known member, and $1$, the wanted one. Its left end
+must stay above $-1$, since the bounds below involve $x^b$ for $b$ in $J$,
+and $x^{-1}$ is not integrable on $(0,1)$; $-\tfrac12$ leaves a margin.
+
+\paragraph{Step 3: the hypotheses of \cref{prop:diffint}.} They are
+checked on $S=(0,1)$, for $f(a,x)=(x^a-1)/\ln x$.
+
+\medskip\noindent\emph{A key fact: $0<x^b<x^{-1/2}$ for all $b\in J$ and
+$x\in(0,1)$.} Fix $x$ in $(0,1)$ and look at $x^b=e^{b\ln x}$ as a
+function of the \emph{exponent} $b$. Its derivative is
+$\ln x\,e^{b\ln x}$, which is negative since $\ln x<0$, so
+$b\mapsto x^b$ \emph{decreases}. Every $b$ in $J$ has $b>-\tfrac12$, so
+$x^b<x^{-1/2}$; and $x^b>0$ as an exponential. Moreover $x^{-1/2}$ is
+integrable on $(0,1)$:
+\[
+  \int_0^1x^{-1/2}\,\mathrm dx=\bigl[2\sqrt x\bigr]_0^1=2 .
+\]
+
+\medskip\noindent\emph{The three hypotheses.}
+\begin{enumerate}
+  \item[(1)] \emph{For each $a\in J$, the function $x\mapsto(x^a-1)/\ln x$
+        is integrable.} Write the numerator as the integral of its
+        derivative in the exponent:
         \[
           x^a-1=\int_0^a\frac{\mathrm d}{\mathrm db}x^b\,\mathrm db
           =\int_0^ax^b\ln x\,\mathrm db,
@@ -316,27 +348,42 @@ $\int_0^1x^{-1/2}\,\mathrm dx=\bigl[2\sqrt x\bigr]_0^1=2$.
           &=\int_{I_a}x^b\,\mathrm db
           &&\textstyle\int_0^a=\pm\int_{I_a}\text{, and }x^b>0\\
           &\le\int_{I_a}x^{-1/2}\,\mathrm db
-          &&b\in I_a\subset J\text{, so }x^b<x^{-1/2}\\
+          &&b\in I_a\subset J\text{, key fact}\\
           &=\abs a\,x^{-1/2}
           &&x^{-1/2}\text{ does not depend on }b,
         \end{align*}
         the integral of a constant over an interval being the constant
         times the length. So $\abs{(x^a-1)/\ln x}\le\abs a\,x^{-1/2}$,
-        which is integrable on $(0,1)$.
-  \item[(2)] \emph{Each $a\mapsto(x^a-1)/\ln x$ is differentiable}, with
-        the derivative $x^a\ln x/\ln x=x^a$.
-  \item[(3)] \emph{One bound for all $a$}: $\abs{\partial_af}=x^a<x^{-1/2}$
-        for every $a\in J$, so $g(x)=x^{-1/2}$ works.
+        which is integrable on $(0,1)$; a function whose absolute value
+        is below an integrable function is integrable.
+  \item[(2)] \emph{For each $x\in(0,1)$, the function
+        $a\mapsto(x^a-1)/\ln x$ is differentiable.} With $x$ fixed, it is
+        $(e^{a\ln x}-1)$ divided by the constant $\ln x$, an exponential
+        in $a$; its derivative is $\ln x\,e^{a\ln x}/\ln x=x^a$, as in
+        Step~2.
+  \item[(3)] \emph{One integrable bound, the same for all $a\in J$.} For
+        every $a\in J$ and $x\in(0,1)$,
+        \[
+          \abs{\partial_af(a,x)}=x^a<x^{-1/2}=:g(x),
+        \]
+        by the key fact. The bound $g$ does not depend on $a$, and it is
+        integrable.
 \end{enumerate}
-Hence
+
+\paragraph{Step 4: compute, and go back.} By \cref{prop:diffint}, for
+every $a\in J$,
 \[
-  F'(a)=\int_0^1x^a\,\mathrm dx=\frac1{a+1},
-  \qquad
-  F(a)=F(0)+\int_0^a\frac{\mathrm db}{b+1}=\ln(1+a),
-  \qquad
-  I=F(1)=\ln2 .
+  F'(a)=\int_0^1x^a\,\mathrm dx=\Bigl[\frac{x^{a+1}}{a+1}\Bigr]_0^1
+  =\frac1{a+1},
 \]
-\end{example}
+since $a+1>0$, so that $x^{a+1}\to0$ as $x\to0$. Going back from $F'$ to
+$F$ by the fundamental theorem of calculus, from the known value
+$F(0)=0$:
+\[
+  F(a)=F(0)+\int_0^a\frac{\mathrm db}{b+1}=\bigl[\ln(1+b)\bigr]_0^a
+  =\ln(1+a),
+\]
+and $I=F(1)=\ln2$.
 
 \begin{example}{The moments of a Gaussian}{gaussmoments}
 Let $\theta\sim\Normal(0,\sigma^2)$. For $k=1,2,\dots$,
@@ -513,56 +560,134 @@ $\E[\theta^4]=1\cdot3\,\sigma^4=3\sigma^4$.
 \label{sec:feyn-ode}
 
 This is the case of Exercise~\ref{ex:ecos}. Let
-$\theta\sim\Normal(0,\sigma^2)$, with density
-$\phi(x)=e^{-x^2/(2\sigma^2)}/(\sigma\sqrt{2\pi})$, and let us look for
-$\E[\cos\theta]$.
+$\theta\sim\Normal(0,\sigma^2)$, with the density
+\[
+  \phi(x)=\frac{e^{-x^2/(2\sigma^2)}}{\sigma\sqrt{2\pi}} .
+\]
+The goal is
+\[
+  \E[\cos\theta]=\int_\R\cos x\,\phi(x)\,\mathrm dx=e^{-\sigma^2/2}.
+\]
+The plan:
+\begin{enumerate}[label=\arabic*.]
+  \item See why a direct attack by integration by parts does not close.
+  \item Put a parameter where it turns the missing equation into a
+        derivative.
+  \item Check that the derivative can be taken under the integral sign.
+  \item Integrate by parts, to get a differential equation.
+  \item Solve it.
+\end{enumerate}
 
-\emph{Why integration by parts alone does not close.} The density
-satisfies $\phi'(x)=-(x/\sigma^2)\,\phi(x)$, so an integration by parts
-turns $\E[\theta\sin\theta]$ into $\sigma^2\E[\cos\theta]$. That is one
-equation between two unknowns. Integrating by parts again only brings in
-$\E[\theta^2\cos\theta]$, then $\E[\theta^3\sin\theta]$, and so on.
+One identity is used throughout: differentiating the density,
+\[
+  \phi'(x)=-\frac x{\sigma^2}\,\phi(x),
+  \qquad\text{that is,}\qquad
+  x\,\phi(x)=-\sigma^2\phi'(x).
+\]
 
-\emph{Where to put the parameter.} The second unknown has the extra
-factor $\theta$ in front of $\sin\theta$, and that factor is what
+\paragraph{Step 1: integration by parts alone does not close.} With
+$x\,\phi(x)=-\sigma^2\phi'(x)$, integrating by parts gives
+\[
+  \E[\theta\sin\theta]=\int_\R x\sin x\,\phi(x)\,\mathrm dx
+  =-\sigma^2\int_\R\sin x\,\phi'(x)\,\mathrm dx
+  =\sigma^2\int_\R\cos x\,\phi(x)\,\mathrm dx=\sigma^2\,\E[\cos\theta]
+\]
+(the boundary term $\sin x\,\phi(x)$ vanishes at $\pm\infty$). That is
+one equation between two unknowns, $\E[\cos\theta]$ and
+$\E[\theta\sin\theta]$. Integrating by parts the other way only gives
+back the same equation, and integrating by parts further brings in new
+unknowns, $\E[\theta^2\cos\theta]$, $\E[\theta^3\sin\theta]$, and so on.
+A second equation is missing.
+
+\paragraph{Step 2: where to put the parameter.} The second unknown has an
+extra factor $\theta$ in front of $\sin\theta$, and that factor is what
 differentiating $\cos(a\theta)$ with respect to $a$ produces:
-$\partial_a\cos(a\theta)=-\theta\sin(a\theta)$. So the parameter goes into
-the frequency:
 \[
-  m(a)=\E[\cos(a\theta)]=\int_\R\cos(ax)\,\phi(x)\,\mathrm dx ,
-  \qquad m(0)=1 .
+  \partial_a\cos(a\theta)=-\theta\sin(a\theta).
 \]
-The second unknown becomes the derivative of the first, and the one
-equation between two unknowns becomes a differential equation for one
-unknown function.
-
-\emph{Differentiate.} $\abs{\partial_a(\cos(ax)\phi(x))}
-=\abs{x\sin(ax)}\,\phi(x)\le\abs x\,\phi(x)$, which is integrable: since
-$x\,\phi(x)$ has the antiderivative $-\sigma^2\phi(x)$,
-$\int_\R\abs x\,\phi(x)\,\mathrm dx=2\sigma^2\phi(0)=\sigma\sqrt{2/\pi}$. So
-\cref{prop:diffint} applies on $J=\R$:
-$m'(a)=-\int_\R x\sin(ax)\,\phi(x)\,\mathrm dx$.
-
-\emph{Integrate by parts.} With $x\,\phi(x)=-\sigma^2\phi'(x)$, on an
-interval $[-R_1,R_2]$,
+So the parameter goes into the frequency:
 \[
+  m(a)=\E[\cos(a\theta)]=\int_\R\cos(ax)\,\phi(x)\,\mathrm dx .
+\]
+The wanted value is $m(1)$, and one member is known: $m(0)=\E[1]=1$. If
+the derivative can be taken under the integral sign,
+$m'(a)=-\E[\theta\sin(a\theta)]$: the second unknown becomes the
+derivative of the first, and Step~1, done with $\cos(a\theta)$, will give
+the missing equation as a differential equation for $m$.
+
+\paragraph{Step 3: the hypotheses of \cref{prop:diffint}.} They are
+checked on $J=\R$ and $S=\R$, for $f(a,x)=\cos(ax)\,\phi(x)$.
+
+\medskip\noindent\emph{A fact used below: $\abs x\,\phi(x)$ is integrable,
+with $\int_\R\abs x\,\phi(x)\,\mathrm dx=\sigma\sqrt{2/\pi}$.} By the
+identity, $x\,\phi(x)$ has the antiderivative $-\sigma^2\phi(x)$. The
+function $\abs x\,\phi(x)$ is even, so
+\[
+  \int_\R\abs x\,\phi(x)\,\mathrm dx=2\int_0^\infty x\,\phi(x)\,\mathrm dx
+  =2\bigl[-\sigma^2\phi(x)\bigr]_0^\infty=2\sigma^2\phi(0)
+  =\frac{2\sigma^2}{\sigma\sqrt{2\pi}}=\sigma\sqrt{\frac2\pi}.
+\]
+
+\medskip\noindent\emph{The three hypotheses.}
+\begin{enumerate}
+  \item[(1)] \emph{For each $a$, the function $x\mapsto\cos(ax)\,\phi(x)$
+        is integrable}: its absolute value is at most $\phi(x)$, a
+        density, whose integral is $1$.
+  \item[(2)] \emph{For each $x$, the function $a\mapsto\cos(ax)\,\phi(x)$
+        is differentiable}, with the derivative
+        $\partial_af(a,x)=-x\sin(ax)\,\phi(x)$.
+  \item[(3)] \emph{One integrable bound, the same for all $a$}: since
+        $\abs{\sin(ax)}\le1$,
+        \[
+          \abs{\partial_af(a,x)}=\abs x\,\abs{\sin(ax)}\,\phi(x)
+          \le\abs x\,\phi(x)=:g(x),
+        \]
+        which does not depend on $a$ and is integrable by the fact above.
+\end{enumerate}
+So, for every $a$,
+\[
+  m'(a)=-\int_\R x\sin(ax)\,\phi(x)\,\mathrm dx .
+\]
+
+\paragraph{Step 4: integrate by parts.} This is Step~1 again, with
+$\sin(ax)$ in place of $\sin x$. On a bounded interval $[-R_1,R_2]$, with
+$x\,\phi(x)=-\sigma^2\phi'(x)$ and the antiderivative $\phi$ of $\phi'$,
+\begin{align*}
   \int_{-R_1}^{R_2}x\sin(ax)\,\phi(x)\,\mathrm dx
-  =-\sigma^2\bigl[\sin(ax)\,\phi(x)\bigr]_{-R_1}^{R_2}
-   +\sigma^2a\int_{-R_1}^{R_2}\cos(ax)\,\phi(x)\,\mathrm dx .
-\]
-As $R_1,R_2\to\infty$ the bracket tends to $0$, and both integrals tend
-to the integrals over $\R$ by dominated convergence (bounds
-$\abs x\,\phi(x)$ and $\phi(x)$). So
+  &=-\sigma^2\int_{-R_1}^{R_2}\sin(ax)\,\phi'(x)\,\mathrm dx\\
+  &=-\sigma^2\bigl[\sin(ax)\,\phi(x)\bigr]_{-R_1}^{R_2}
+   +\sigma^2a\int_{-R_1}^{R_2}\cos(ax)\,\phi(x)\,\mathrm dx ,
+\end{align*}
+since the derivative of $\sin(ax)$ is $a\cos(ax)$. Now let $R_1$ and $R_2$
+tend to $\infty$:
+\begin{itemize}
+  \item the bracket tends to $0$, since $\abs{\sin(ax)}\le1$ and
+        $\phi(x)\to0$ as $\abs x\to\infty$;
+  \item each integral over $[-R_1,R_2]$ tends to the integral over $\R$:
+        the integrand times the indicator of $[-R_1,R_2]$ tends to the
+        integrand at every $x$, and it is bounded by $\abs x\,\phi(x)$
+        for the first integral and by $\phi(x)$ for the second, both
+        integrable, so dominated convergence (\cref{thm:dct}) applies.
+\end{itemize}
+So $\int_\R x\sin(ax)\,\phi(x)\,\mathrm dx=\sigma^2a\,m(a)$, and with
+Step~3,
 \[
   m'(a)=-\sigma^2a\,m(a).
 \]
+This is the missing equation.
 
-\emph{Solve.} $m(a)\,e^{\sigma^2a^2/2}$ has derivative
-$\bigl(m'(a)+\sigma^2a\,m(a)\bigr)e^{\sigma^2a^2/2}=0$, so it is constant,
-equal to $m(0)=1$:
+\paragraph{Step 5: solve.} Multiply $m$ by $e^{\sigma^2a^2/2}$, chosen so
+that the equation appears in the derivative:
+\[
+  \frac{\mathrm d}{\mathrm da}\Bigl(m(a)\,e^{\sigma^2a^2/2}\Bigr)
+  =\bigl(m'(a)+\sigma^2a\,m(a)\bigr)e^{\sigma^2a^2/2}=0 .
+\]
+So $m(a)\,e^{\sigma^2a^2/2}$ is constant, equal to its value at $a=0$,
+which is $m(0)=1$. Hence
 \[
   m(a)=e^{-\sigma^2a^2/2},\qquad \E[\cos\theta]=m(1)=e^{-\sigma^2/2}.
 \]
+
 The trick gave more than was asked: the whole function $m$, not only
 $m(1)$. In probability, $m$ is the real part of the
 \emph{characteristic function} $a\mapsto\E[e^{\ii a\theta}]$ of
