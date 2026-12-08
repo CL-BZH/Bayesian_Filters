@@ -658,25 +658,52 @@ So, for every $a$,
 \]
 
 \paragraph{Step 4: integrate by parts.} This is Step~1 again, with
-$\sin(ax)$ in place of $\sin x$. On a bounded interval $[-R_1,R_2]$, with
+$\sin(ax)$ in place of $\sin x$. Integration by parts is a statement about
+bounded intervals, so do it on $[-n,n]$ and then let $n\to\infty$. With
 $x\,\phi(x)=-\sigma^2\phi'(x)$ and the antiderivative $\phi$ of $\phi'$,
 \begin{align*}
-  \int_{-R_1}^{R_2}x\sin(ax)\,\phi(x)\,\mathrm dx
-  &=-\sigma^2\int_{-R_1}^{R_2}\sin(ax)\,\phi'(x)\,\mathrm dx\\
-  &=-\sigma^2\bigl[\sin(ax)\,\phi(x)\bigr]_{-R_1}^{R_2}
-   +\sigma^2a\int_{-R_1}^{R_2}\cos(ax)\,\phi(x)\,\mathrm dx ,
+  \int_{-n}^{n}x\sin(ax)\,\phi(x)\,\mathrm dx
+  &=-\sigma^2\int_{-n}^{n}\sin(ax)\,\phi'(x)\,\mathrm dx\\
+  &=-\sigma^2\bigl[\sin(ax)\,\phi(x)\bigr]_{-n}^{n}
+   +\sigma^2a\int_{-n}^{n}\cos(ax)\,\phi(x)\,\mathrm dx ,
 \end{align*}
-since the derivative of $\sin(ax)$ is $a\cos(ax)$. Now let $R_1$ and $R_2$
-tend to $\infty$:
-\begin{itemize}
-  \item the bracket tends to $0$, since $\abs{\sin(ax)}\le1$ and
-        $\phi(x)\to0$ as $\abs x\to\infty$;
-  \item each integral over $[-R_1,R_2]$ tends to the integral over $\R$:
-        the integrand times the indicator of $[-R_1,R_2]$ tends to the
-        integrand at every $x$, and it is bounded by $\abs x\,\phi(x)$
-        for the first integral and by $\phi(x)$ for the second, both
-        integrable, so dominated convergence (\cref{thm:dct}) applies.
-\end{itemize}
+since the derivative of $\sin(ax)$ is $a\cos(ax)$. As $n\to\infty$, the
+bracket tends to $0$, since $\abs{\sin(ax)}\le1$ and $\phi(\pm n)\to0$.
+For the two integrals, one more fact is needed: an integral over $[-n,n]$
+of a function integrable on $\R$ tends to its integral over $\R$.
+
+\begin{lemma}{Integrals over growing intervals}{growing}
+If $h$ is integrable on $\R$, then
+$\int_{-n}^{n}h(x)\,\mathrm dx\to\int_\R h(x)\,\mathrm dx$ as
+$n\to\infty$.
+\end{lemma}
+
+\begin{proof}
+Dominated convergence is about integrals over one fixed set, here $\R$, so
+first write the integral over $[-n,n]$ as an integral over $\R$. Let
+$\mathbf 1_{[-n,n]}$ be the \emph{indicator} of $[-n,n]$: the function
+equal to $1$ on $[-n,n]$ and to $0$ outside. Then
+\[
+  \int_{-n}^{n}h(x)\,\mathrm dx=\int_\R q_n(x)\,\mathrm dx,
+  \qquad q_n(x)=h(x)\,\mathbf 1_{[-n,n]}(x),
+\]
+since $q_n$ is $h$ on $[-n,n]$ and $0$ outside. The two hypotheses of
+\cref{thm:dct}:
+\begin{enumerate}
+  \item \emph{$q_n(x)\to h(x)$ at every $x$.} Fix $x$. As soon as
+        $n\ge\abs x$, the point $x$ is in $[-n,n]$, so $q_n(x)=h(x)$; the
+        sequence $q_n(x)$ is eventually constant, equal to $h(x)$.
+  \item \emph{One integrable bound.} $\abs{q_n(x)}\le\abs{h(x)}$ for every
+        $n$ and $x$, since the indicator is $0$ or $1$, and $\abs h$ is
+        integrable.
+\end{enumerate}
+So $\int_\R q_n\to\int_\R h$, which is the claim.
+\end{proof}
+
+Both integrands are integrable on $\R$: $\abs{x\sin(ax)\,\phi(x)}\le
+\abs x\,\phi(x)$ and $\abs{\cos(ax)\,\phi(x)}\le\phi(x)$ (Step~3). So, by
+\cref{lem:growing}, both integrals over $[-n,n]$ tend to the integrals
+over $\R$.
 So $\int_\R x\sin(ax)\,\phi(x)\,\mathrm dx=\sigma^2a\,m(a)$, and with
 Step~3,
 \[
@@ -826,16 +853,17 @@ So, for $c\in J$, with Step~2,
   =-\ii\int_\R\partial_xk(c,x)\,\mathrm dx .
 \]
 
-\medskip\noindent\emph{Step 4: the integral of a derivative in $x$ is $0$.} On a bounded
-interval, by the fundamental theorem of calculus (for the real and the
-imaginary parts),
+\medskip\noindent\emph{Step 4: the integral of a derivative in $x$ is $0$.} On the
+interval $[-n,n]$, by the fundamental theorem of calculus (for the real
+and the imaginary parts),
 \[
-  \int_{-R_1}^{R_2}\partial_xk(c,x)\,\mathrm dx=k(c,R_2)-k(c,-R_1).
+  \int_{-n}^{n}\partial_xk(c,x)\,\mathrm dx=k(c,n)-k(c,-n).
 \]
-As $R_1,R_2\to\infty$, the right-hand side tends to $0$ by Step~1. The
-left-hand side tends to $\int_\R\partial_xk\,\mathrm dx$ by dominated
-convergence, with the bound $\abs{\partial_xk}=\abs{\partial_ck}\le g$ of
-Step~3. So $\int_\R\partial_xk(c,x)\,\mathrm dx=0$, and $H'(c)=0$.
+As $n\to\infty$, the right-hand side tends to $0$ by Step~1. The
+left-hand side tends to $\int_\R\partial_xk\,\mathrm dx$ by
+\cref{lem:growing}, applied to the real and the imaginary parts of
+$\partial_xk$, which are integrable since
+$\abs{\partial_xk}=\abs{\partial_ck}\le g$ (Step~3). So $\int_\R\partial_xk(c,x)\,\mathrm dx=0$, and $H'(c)=0$.
 
 \medskip\noindent\emph{Step 5: conclusion.} $H$ has derivative $0$ on $(-C,C)$, so it is
 constant there, and $H(c)=H(0)=\int_\R e^{-x^2/(2\sigma^2)}\,\mathrm dx
