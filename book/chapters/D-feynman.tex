@@ -453,8 +453,11 @@ $F_j'=F_{j+1}$, and the derivatives chain:
 The last integral is the one of Step~1, up to constants. It remains to
 check the three hypotheses.
 
-\bigskip\noindent\emph{Which interval $J$?} Not all of $(0,\infty)$.
-Hypothesis (3) is about the derivative of the integrand,
+\bigskip\noindent\emph{Which interval $J$?} The family is defined only
+for $a>0$: at $a=0$ the integrand $e^{-ax^2}$ is $1$, whose integral over
+$\R$ is infinite, and for $a<0$ it grows without bound. So $J$ must lie in
+$(0,\infty)$, and the natural choice would be all of it. That does not
+work. Hypothesis (3) is about the derivative of the integrand,
 $\partial_af_j=f_{j+1}$, whose absolute value is
 \[
   \abs{\partial_af_j(a,x)}=x^{2(j+1)}e^{-ax^2}=x^{2j+2}e^{-ax^2},
