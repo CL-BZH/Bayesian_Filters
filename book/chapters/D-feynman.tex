@@ -288,8 +288,14 @@ The derivative of the integrand is
 $\partial_a\bigl((x^a-1)/\ln x\bigr)=x^a$: the obstacle cancels.
 
 \emph{Checking the hypotheses of \cref{prop:diffint}}, on $S=(0,1)$.
-One fact does most of the work: for $x$ in $(0,1)$, $\ln x<0$, so
-$x^b=e^{b\ln x}$ \emph{decreases} as $b$ increases. Every $b$ in $J$ has
+One fact does most of the work. Fix $x$ in $(0,1)$ and look at
+$x^b=e^{b\ln x}$ as a function of the \emph{exponent} $b$. Its derivative
+is $\ln x\,e^{b\ln x}$, and $\ln x<0$, so it is negative for every real
+$b$, negative $b$ included: $b\mapsto x^b$ \emph{decreases} on the whole
+real line. For example, with $x=\tfrac14$: $x^{-1}=4$, $x^{-1/2}=2$,
+$x^0=1$, $x^{1}=\tfrac14$. (As a function of $x$, $x\mapsto x^b$
+increases for $b>0$ and decreases for $b<0$, but that is not the
+function used here.) Every $b$ in $J$ has
 $b>-\tfrac12$, so
 \[
   0<x^b<x^{-1/2}\qquad\text{for all }b\in J\text{ and }x\in(0,1),
