@@ -816,8 +816,18 @@ $(c^2-x^2)/(2\sigma^2)$, so, by $\abs{e^w}=e^{\operatorname{Re}w}$,
   \abs{k(c,x)}=e^{(c^2-x^2)/(2\sigma^2)}
   =e^{c^2/(2\sigma^2)}\,e^{-x^2/(2\sigma^2)} :
 \]
-a constant times a Gaussian, so $k(c,\cdot)$ is integrable, and
-$\abs{k(c,x)}\to0$ as $\abs x\to\infty$.
+a constant, $e^{c^2/(2\sigma^2)}$, times the Gaussian
+$e^{-x^2/(2\sigma^2)}$, whose integral over $\R$ is $\sigma\sqrt{2\pi}$.
+Two consequences are used below:
+\begin{itemize}
+  \item \emph{$k(c,\cdot)$ is integrable.} Its real and imaginary parts
+        are at most $\abs{k(c,x)}$ in absolute value, so they are
+        integrable, and so is $k(c,\cdot)$. This is hypothesis (1) in
+        Step~3.
+  \item \emph{$\abs{k(c,x)}\to0$ as $\abs x\to\infty$}, since
+        $e^{-x^2/(2\sigma^2)}\to0$. This makes the boundary terms
+        $k(c,\pm n)$ vanish in Step~4.
+\end{itemize}
 
 \medskip\noindent\emph{Step 2: the two partial derivatives.} With the rule
 $\frac{\mathrm d}{\mathrm dt}e^{w(t)}=w'(t)e^{w(t)}$,
@@ -835,8 +845,7 @@ is a derivative in $x$.
 $J=(-C,C)$, $S=\R$. Apply \cref{prop:diffint} to the real part and to the
 imaginary part of $k$, which are real functions:
 \begin{enumerate}
-  \item[(1)] each is integrable in $x$, being at most $\abs k$ in absolute
-        value, which is integrable by Step~1;
+  \item[(1)] each is integrable in $x$, by Step~1;
   \item[(2)] each is differentiable in $c$, by Step~2;
   \item[(3)] their derivatives are at most $\abs{\partial_ck}$ in absolute
         value, and for every $c\in J$, with $\abs{x-\ii c}\le\abs x+\abs c$
