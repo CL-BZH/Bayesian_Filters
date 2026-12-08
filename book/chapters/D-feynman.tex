@@ -306,14 +306,23 @@ $\int_0^1x^{-1/2}\,\mathrm dx=\bigl[2\sqrt x\bigr]_0^1=2$.
           \qquad\text{so}\qquad
           \frac{x^a-1}{\ln x}=\int_0^ax^b\,\mathrm db
         \]
-        ($\ln x\neq0$ on $(0,1)$). The variable $b$ runs between $0$
-        and $a$, both in $J$, so $x^b<x^{-1/2}$ there, and an integral
-        over an interval of length $\abs a$ of a function below
-        $x^{-1/2}$ is at most $\abs a\,x^{-1/2}$:
-        \[
-          \Bigl|\frac{x^a-1}{\ln x}\Bigr|\le\abs a\,x^{-1/2},
-        \]
-        which is integrable.
+        ($\ln x\neq0$ on $(0,1)$). In this integral $x$ is fixed and $b$
+        is the variable; it runs over the interval $I_a$ between $0$ and
+        $a$, of length $\abs a$ ($[0,a]$ if $a\ge0$, $[a,0]$ if $a<0$).
+        Then
+        \begin{align*}
+          \Bigl|\frac{x^a-1}{\ln x}\Bigr|
+          =\Bigl|\int_0^ax^b\,\mathrm db\Bigr|
+          &=\int_{I_a}x^b\,\mathrm db
+          &&\textstyle\int_0^a=\pm\int_{I_a}\text{, and }x^b>0\\
+          &\le\int_{I_a}x^{-1/2}\,\mathrm db
+          &&b\in I_a\subset J\text{, so }x^b<x^{-1/2}\\
+          &=\abs a\,x^{-1/2}
+          &&x^{-1/2}\text{ does not depend on }b,
+        \end{align*}
+        the integral of a constant over an interval being the constant
+        times the length. So $\abs{(x^a-1)/\ln x}\le\abs a\,x^{-1/2}$,
+        which is integrable on $(0,1)$.
   \item[(2)] \emph{Each $a\mapsto(x^a-1)/\ln x$ is differentiable}, with
         the derivative $x^a\ln x/\ln x=x^a$.
   \item[(3)] \emph{One bound for all $a$}: $\abs{\partial_af}=x^a<x^{-1/2}$
