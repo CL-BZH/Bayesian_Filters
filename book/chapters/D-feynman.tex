@@ -339,45 +339,93 @@ Hence
 \end{example}
 
 \begin{example}{The moments of a Gaussian}{gaussmoments}
-Compute $\E[\theta^{2k}]$ for $\theta\sim\Normal(0,\sigma^2)$ and
-$k=1,2,\dots$ (the odd moments are $0$, by symmetry). By the density of
+Let $\theta\sim\Normal(0,\sigma^2)$. For $k=1,2,\dots$,
+\[
+  \E[\theta^{2k}]=1\cdot3\cdots(2k-1)\,\sigma^{2k};
+\]
+in particular $\E[\theta^2]=\sigma^2$ and $\E[\theta^4]=3\sigma^4$. (The
+odd moments are $0$, by symmetry.)
+\end{example}
+
+The fourth moment is used in \cref{ch:ukf}. The computation is longer
+than the previous one, so here is the plan first.
+\begin{enumerate}[label=\arabic*.]
+  \item Write the moment as an integral, and see what is in the way: a
+        factor $x^{2k}$.
+  \item Find a family of integrals that is known in closed form and whose
+        derivatives with respect to the parameter bring that factor in.
+  \item Check that the derivatives can be taken under the integral sign
+        (\cref{prop:diffint}).
+  \item Differentiate the closed form, and read off the moment.
+\end{enumerate}
+
+\paragraph{Step 1: the moment as an integral.} With the density of
 $\theta$,
 \[
   \E[\theta^{2k}]=\frac1{\sigma\sqrt{2\pi}}
   \int_\R x^{2k}e^{-x^2/(2\sigma^2)}\,\mathrm dx .
 \]
+Without the factor $x^{2k}$, this would be the integral of a density,
+which is $1$. The factor $x^{2k}$ is the obstacle.
 
-\emph{The idea.} The factor $x^{2k}$ is the obstacle, and differentiating
-$e^{-ax^2}$ with respect to $a$ produces it:
-$\partial_ae^{-ax^2}=-x^2e^{-ax^2}$, and, repeating $k$ times,
+\paragraph{Step 2: the family.} Differentiating $e^{-ax^2}$ with respect
+to $a$ brings down a factor $-x^2$:
 \[
-  \partial_a^ke^{-ax^2}=(-x^2)^ke^{-ax^2}=(-1)^kx^{2k}e^{-ax^2}.
+  \partial_ae^{-ax^2}=-x^2e^{-ax^2},\qquad\text{and, $k$ times,}\qquad
+  \partial_a^ke^{-ax^2}=(-1)^kx^{2k}e^{-ax^2}.
 \]
-So put the parameter in the exponent. Here the known member is a whole
-family: the integral without $x^{2k}$,
+So put the parameter in the exponent, and take the integral \emph{without}
+the factor:
 \[
-  G(a)=\int_\R e^{-ax^2}\,\mathrm dx ,\qquad a>0,
+  G(a)=\int_\R e^{-ax^2}\,\mathrm dx ,\qquad a>0 .
 \]
-is known for every $a$.
+Here the known member is not one value of $a$ but all of them: $G$ is
+known in closed form,
+\[
+  G(a)=\sqrt\pi\,a^{-1/2}.
+\]
+Indeed, the density of $\Normal(0,s^2)$,
+$e^{-x^2/(2s^2)}/(s\sqrt{2\pi})$, integrates to $1$. Choose
+$s^2=1/(2a)$: the exponent becomes $-ax^2$, and
+$s\sqrt{2\pi}=\sqrt{2\pi/(2a)}=\sqrt{\pi/a}$. So
+$\int_\R e^{-ax^2}\,\mathrm dx=\sqrt{\pi/a}$.
 
-\emph{Step 1: $G(a)=\sqrt\pi\,a^{-1/2}$.} The density of $\Normal(0,s^2)$,
-$e^{-x^2/(2s^2)}/(s\sqrt{2\pi})$, integrates to $1$. With $s^2=1/(2a)$ the
-exponent is $-ax^2$ and $s\sqrt{2\pi}=\sqrt{2\pi/(2a)}=\sqrt{\pi/a}$, so
-$G(a)=\sqrt{\pi/a}=\sqrt\pi\,a^{-1/2}$.
+\paragraph{Step 3: differentiating under the integral sign.} We want to
+differentiate $G$ $k$ times under the integral sign, one derivative at a
+time. For $j=0,1,\dots,k$, write
+\[
+  f_j(a,x)=(-1)^jx^{2j}e^{-ax^2},\qquad F_j(a)=\int_\R f_j(a,x)\,\mathrm dx .
+\]
+Then $f_0=e^{-ax^2}$, so $F_0=G$, and $\partial_af_j=f_{j+1}$. If
+\cref{prop:diffint} applies to each $f_j$ with $j<k$, it gives
+$F_j'=F_{j+1}$, and the derivatives chain:
+\[
+  G'=F_1,\qquad G''=F_1'=F_2,\qquad\dots,\qquad G^{(k)}=F_k
+  =(-1)^k\int_\R x^{2k}e^{-ax^2}\,\mathrm dx .
+\]
+The last integral is the one of Step~1, up to constants. It remains to
+check the three hypotheses.
 
-\emph{Step 2: the hypotheses of \cref{prop:diffint}.} Fix $a_0>0$ and take
-$J=(a_0,\infty)$, $S=\R$, and, for $j=0,1,\dots,k-1$,
-$f_j(a,x)=(-1)^jx^{2j}e^{-ax^2}$, so that $f_0$ is the integrand of $G$
-and $\partial_af_j=f_{j+1}$.
+\bigskip\noindent\emph{Which interval $J$?} Not all of $(0,\infty)$. Hypothesis (3) asks
+for one bound valid for all $a$ in $J$, and as $a\to0$ the function
+$e^{-ax^2}$ tends to $1$ at every $x$: the only bound on
+$x^{2j+2}e^{-ax^2}$ valid for every $a>0$ is $x^{2j+2}$ itself, which is
+not integrable. So keep away from $0$: fix a number $a_0>0$ and take
+$J=(a_0,\infty)$, with $S=\R$. For $a$ in $J$ and every $x$,
+\[
+  e^{-ax^2}\le e^{-a_0x^2},
+\]
+since $a>a_0$ and $x^2\ge0$ give $-ax^2\le-a_0x^2$, and the exponential
+is increasing.
 
-\emph{A fact used below: for every integer $m\ge0$, the function
-$x^{2m}e^{-a_0x^2}$ is integrable on $\R$.} The polynomial grows, the
-exponential decays faster; to make this precise, split the exponential in
-two halves:
+\bigskip\noindent\emph{A preliminary fact: for every integer $m\ge0$, the function
+$x^{2m}e^{-a_0x^2}$ is integrable on $\R$.} The polynomial grows, but the
+exponential decays faster. To make this precise, split the exponential
+into two halves:
 \[
   x^{2m}e^{-a_0x^2}=\bigl(x^{2m}e^{-a_0x^2/2}\bigr)\cdot e^{-a_0x^2/2}.
 \]
-\begin{itemize}[nosep]
+\begin{itemize}
   \item \emph{The first factor is bounded.} Put $u=a_0x^2/2\ge0$, so that
         $x^2=2u/a_0$ and
         $x^{2m}e^{-a_0x^2/2}=(2/a_0)^m\,u^me^{-u}$. The function
@@ -386,52 +434,69 @@ two halves:
         decreases after, so its largest value is $m^me^{-m}$. Hence
         $x^{2m}e^{-a_0x^2/2}\le C$ for every $x$, with
         $C=(2/a_0)^m\,m^me^{-m}$ (and $C=1$ for $m=0$).
-  \item \emph{The second factor is integrable.} By Step~1 with $a=a_0/2$,
-        $\int_\R e^{-a_0x^2/2}\,\mathrm dx=G(a_0/2)=\sqrt{2\pi/a_0}$.
+  \item \emph{The second factor is integrable.} By Step~2 with
+        $a=a_0/2$, $\int_\R e^{-a_0x^2/2}\,\mathrm dx=G(a_0/2)
+        =\sqrt{2\pi/a_0}$.
   \item \emph{So the product is integrable}:
         $x^{2m}e^{-a_0x^2}\le C\,e^{-a_0x^2/2}$, whose integral is
         $C\sqrt{2\pi/a_0}<\infty$.
 \end{itemize}
 
-\emph{The three hypotheses.}
-\begin{enumerate}[nosep]
-  \item[(1)] \emph{Each $x\mapsto f_j(a,x)$ is integrable}: for $a\in J$,
-        $\abs{f_j(a,x)}=x^{2j}e^{-ax^2}\le x^{2j}e^{-a_0x^2}$, since
-        $a>a_0$.
-  \item[(2)] \emph{Each $a\mapsto f_j(a,x)$ is differentiable}, with
-        the derivative $f_{j+1}(a,x)$.
-  \item[(3)] \emph{One bound for all $a$}: for every $a\in J$,
-        $\abs{\partial_af_j(a,x)}=x^{2j+2}e^{-ax^2}\le x^{2j+2}e^{-a_0x^2}$,
-        which is integrable and does not depend on $a$.
+\bigskip\noindent\emph{The three hypotheses}, for one $f_j$ with $0\le j<k$:
+\begin{enumerate}
+  \item[(1)] \emph{For each $a\in J$, the function $x\mapsto f_j(a,x)$ is
+        integrable.} Its absolute value is
+        \[
+          \abs{f_j(a,x)}=x^{2j}e^{-ax^2}\le x^{2j}e^{-a_0x^2},
+        \]
+        by the inequality $e^{-ax^2}\le e^{-a_0x^2}$. The right-hand side
+        is integrable by the preliminary fact with $m=j$, and a function
+        whose absolute value is below an integrable function is
+        integrable.
+  \item[(2)] \emph{For each $x$, the function $a\mapsto f_j(a,x)$ is
+        differentiable.} With $x$ fixed, $f_j(a,x)$ is the constant
+        $(-1)^jx^{2j}$ times $e^{-x^2a}$, an exponential in $a$. Its
+        derivative is
+        \[
+          \partial_af_j(a,x)=(-1)^jx^{2j}\cdot(-x^2)e^{-ax^2}
+          =(-1)^{j+1}x^{2j+2}e^{-ax^2}=f_{j+1}(a,x).
+        \]
+  \item[(3)] \emph{One integrable bound, the same for all $a\in J$.}
+        For every $a\in J$ and every $x$,
+        \[
+          \abs{\partial_af_j(a,x)}=x^{2j+2}e^{-ax^2}
+          \le x^{2j+2}e^{-a_0x^2}=:g(x),
+        \]
+        again by $e^{-ax^2}\le e^{-a_0x^2}$. The bound $g$ involves
+        $a_0$, not $a$, so it is the same for all $a$ in $J$, and it is
+        integrable by the preliminary fact with $m=j+1$.
 \end{enumerate}
-So $\frac{\mathrm d}{\mathrm da}\int_\R f_j\,\mathrm dx=\int_\R f_{j+1}\,\mathrm dx$
-on $J$. Starting from $\int f_0=G$ and applying this for
-$j=0,1,\dots,k-1$:
+So \cref{prop:diffint} applies to every $f_j$, and $G^{(k)}=F_k$ on
+$(a_0,\infty)$. Any $a>0$ lies in such an interval (take $a_0=a/2$), so
 \[
-  G^{(k)}(a)=\int_\R f_k(a,x)\,\mathrm dx
-  =(-1)^k\int_\R x^{2k}e^{-ax^2}\,\mathrm dx .
+  G^{(k)}(a)=(-1)^k\int_\R x^{2k}e^{-ax^2}\,\mathrm dx\qquad
+  \text{for every }a>0.
 \]
-Every $a>0$ lies in some $(a_0,\infty)$, so this holds for all $a>0$.
 
-\emph{Step 3: differentiate the known formula.} From
-$G(a)=\sqrt\pi\,a^{-1/2}$, each derivative lowers the exponent by $1$ and
-brings it down as a factor:
+\paragraph{Step 4: differentiate the closed form.} Now use
+$G(a)=\sqrt\pi\,a^{-1/2}$. Each derivative of a power brings the exponent
+down as a factor and lowers it by $1$:
 \begin{align*}
-  G'(a)&=\sqrt\pi\,\bigl(-\tfrac12\bigr)a^{-3/2},\qquad
-  G''(a)=\sqrt\pi\,\bigl(-\tfrac12\bigr)\bigl(-\tfrac32\bigr)a^{-5/2},\\
+  G'(a)&=\sqrt\pi\,\bigl(-\tfrac12\bigr)a^{-3/2},\\
+  G''(a)&=\sqrt\pi\,\bigl(-\tfrac12\bigr)\bigl(-\tfrac32\bigr)a^{-5/2},\\
   G^{(k)}(a)&=\sqrt\pi\,\bigl(-\tfrac12\bigr)\bigl(-\tfrac32\bigr)\cdots
   \bigl(-\tfrac{2k-1}2\bigr)a^{-k-1/2}
   =(-1)^k\sqrt\pi\,\frac{1\cdot3\cdots(2k-1)}{2^k}\,a^{-k-1/2}.
 \end{align*}
-With Step~2,
+Compare with the end of Step~3: the signs $(-1)^k$ cancel, and
 \[
-  \int_\R x^{2k}e^{-ax^2}\,\mathrm dx=(-1)^kG^{(k)}(a)
+  \int_\R x^{2k}e^{-ax^2}\,\mathrm dx
   =\sqrt\pi\,\frac{1\cdot3\cdots(2k-1)}{2^k}\,a^{-k-1/2}.
 \]
 
-\emph{Step 4: back to the moments.} Take $a=1/(2\sigma^2)$, so that
-$e^{-ax^2}=e^{-x^2/(2\sigma^2)}$ and, by Step~1, the normalising constant
-is $\sigma\sqrt{2\pi}=G(a)=\sqrt\pi\,a^{-1/2}$. Then
+\paragraph{Back to the moment.} In Step~1, take $a=1/(2\sigma^2)$: then
+$e^{-ax^2}=e^{-x^2/(2\sigma^2)}$, and the constant in front is
+$\sigma\sqrt{2\pi}=\sqrt{\pi/a}=G(a)$, by Step~2. So
 \begin{align*}
   \E[\theta^{2k}]&=\frac{\int_\R x^{2k}e^{-ax^2}\,\mathrm dx}{G(a)}
   =\frac{\sqrt\pi\,\frac{1\cdot3\cdots(2k-1)}{2^k}\,a^{-k-1/2}}
@@ -441,9 +506,8 @@ is $\sigma\sqrt{2\pi}=G(a)=\sqrt\pi\,a^{-1/2}$. Then
   =1\cdot3\cdots(2k-1)\,\sigma^{2k}
   \qquad\text{since }a^{-1}=2\sigma^2.
 \end{align*}
-In particular $\E[\theta^2]=\sigma^2$ ($k=1$) and $\E[\theta^4]=3\sigma^4$
-($k=2$), the fourth moment used in \cref{ch:ukf}.
-\end{example}
+With $k=1$, $\E[\theta^2]=\sigma^2$; with $k=2$,
+$\E[\theta^4]=1\cdot3\,\sigma^4=3\sigma^4$.
 
 \section{When the derivative gives back the integral}
 \label{sec:feyn-ode}
