@@ -593,6 +593,37 @@ One identity is used throughout: differentiating the density,
   x\,\phi(x)=-\sigma^2\phi'(x).
 \]
 
+One more tool is used in Step~4: integration by parts is a statement
+about bounded intervals, and a limit is needed to reach $\R$.
+
+\begin{lemma}{Integrals over growing intervals}{growing}
+If $h$ is integrable on $\R$, then
+$\int_{-n}^{n}h(x)\,\mathrm dx\to\int_\R h(x)\,\mathrm dx$ as
+$n\to\infty$.
+\end{lemma}
+
+\begin{proof}
+Dominated convergence is about integrals over one fixed set, here $\R$, so
+first write the integral over $[-n,n]$ as an integral over $\R$. Let
+$\mathbf 1_{[-n,n]}$ be the \emph{indicator} of $[-n,n]$: the function
+equal to $1$ on $[-n,n]$ and to $0$ outside. Then
+\[
+  \int_{-n}^{n}h(x)\,\mathrm dx=\int_\R q_n(x)\,\mathrm dx,
+  \qquad q_n(x)=h(x)\,\mathbf 1_{[-n,n]}(x),
+\]
+since $q_n$ is $h$ on $[-n,n]$ and $0$ outside. The two hypotheses of
+\cref{thm:dct}:
+\begin{enumerate}
+  \item \emph{$q_n(x)\to h(x)$ at every $x$.} Fix $x$. As soon as
+        $n\ge\abs x$, the point $x$ is in $[-n,n]$, so $q_n(x)=h(x)$; the
+        sequence $q_n(x)$ is eventually constant, equal to $h(x)$.
+  \item \emph{One integrable bound.} $\abs{q_n(x)}\le\abs{h(x)}$ for every
+        $n$ and $x$, since the indicator is $0$ or $1$, and $\abs h$ is
+        integrable.
+\end{enumerate}
+So $\int_\R q_n\to\int_\R h$, which is the claim.
+\end{proof}
+
 \paragraph{Step 1: integration by parts alone does not close.} With
 $x\,\phi(x)=-\sigma^2\phi'(x)$, integrating by parts gives
 \[
@@ -669,38 +700,7 @@ $x\,\phi(x)=-\sigma^2\phi'(x)$ and the antiderivative $\phi$ of $\phi'$,
 \end{align*}
 since the derivative of $\sin(ax)$ is $a\cos(ax)$. As $n\to\infty$, the
 bracket tends to $0$, since $\abs{\sin(ax)}\le1$ and $\phi(\pm n)\to0$.
-For the two integrals, one more fact is needed: an integral over $[-n,n]$
-of a function integrable on $\R$ tends to its integral over $\R$.
-
-\begin{lemma}{Integrals over growing intervals}{growing}
-If $h$ is integrable on $\R$, then
-$\int_{-n}^{n}h(x)\,\mathrm dx\to\int_\R h(x)\,\mathrm dx$ as
-$n\to\infty$.
-\end{lemma}
-
-\begin{proof}
-Dominated convergence is about integrals over one fixed set, here $\R$, so
-first write the integral over $[-n,n]$ as an integral over $\R$. Let
-$\mathbf 1_{[-n,n]}$ be the \emph{indicator} of $[-n,n]$: the function
-equal to $1$ on $[-n,n]$ and to $0$ outside. Then
-\[
-  \int_{-n}^{n}h(x)\,\mathrm dx=\int_\R q_n(x)\,\mathrm dx,
-  \qquad q_n(x)=h(x)\,\mathbf 1_{[-n,n]}(x),
-\]
-since $q_n$ is $h$ on $[-n,n]$ and $0$ outside. The two hypotheses of
-\cref{thm:dct}:
-\begin{enumerate}
-  \item \emph{$q_n(x)\to h(x)$ at every $x$.} Fix $x$. As soon as
-        $n\ge\abs x$, the point $x$ is in $[-n,n]$, so $q_n(x)=h(x)$; the
-        sequence $q_n(x)$ is eventually constant, equal to $h(x)$.
-  \item \emph{One integrable bound.} $\abs{q_n(x)}\le\abs{h(x)}$ for every
-        $n$ and $x$, since the indicator is $0$ or $1$, and $\abs h$ is
-        integrable.
-\end{enumerate}
-So $\int_\R q_n\to\int_\R h$, which is the claim.
-\end{proof}
-
-Both integrands are integrable on $\R$: $\abs{x\sin(ax)\,\phi(x)}\le
+For the two integrals, both integrands are integrable on $\R$: $\abs{x\sin(ax)\,\phi(x)}\le
 \abs x\,\phi(x)$ and $\abs{\cos(ax)\,\phi(x)}\le\phi(x)$ (Step~3). So, by
 \cref{lem:growing}, both integrals over $[-n,n]$ tend to the integrals
 over $\R$.
@@ -760,7 +760,7 @@ where $\theta\sim\Normal(0,\sigma^2)$ has the density $\phi$ of
         as for real exponentials.
 \end{itemize}
 
-\paragraph{Step 1: one exponential for two expectations.} By Euler's
+\paragraph{One exponential for two expectations.} By Euler's
 formula $e^{\ii y}=\cos y+\ii\sin y$, and the definition of the integral
 of a complex function,
 \[
@@ -769,7 +769,7 @@ of a complex function,
 So the real part of the result will be $\E[\cos(a\theta)]$, and its
 imaginary part $\E[\sin(a\theta)]$.
 
-\paragraph{Step 2: complete the square.} In
+\paragraph{Completing the square.} In
 $\E[e^{\ii a\theta}]=\int_\R e^{\ii ax}\phi(x)\,\mathrm dx$, the integrand is a constant times one exponential,
 \[
   e^{\ii ax}\phi(x)=\frac1{\sigma\sqrt{2\pi}}\,e^{\ii ax-x^2/(2\sigma^2)} ,
@@ -789,7 +789,7 @@ $e^{w_1+w_2}=e^{w_1}e^{w_2}$,
    \int_\R e^{-(x-\ii c)^2/(2\sigma^2)}\,\mathrm dx .
 \]
 
-\paragraph{Step 3: the obstacle.} If $c$ were $0$, the last integral would
+\paragraph{The obstacle: an imaginary shift.} If $c$ were $0$, the last integral would
 be $\int_\R e^{-x^2/(2\sigma^2)}\,\mathrm dx=\sigma\sqrt{2\pi}$, the
 normalisation of the Gaussian density, and the answer would be
 $e^{-a^2\sigma^2/2}$. But the Gaussian is shifted by the imaginary amount
@@ -809,7 +809,7 @@ parameter: show that $H'(c)=0$, so that $H(c)=H(0)$.
 Write $k(c,x)=e^{-(x-\ii c)^2/(2\sigma^2)}$, so that $H(c)=\int_\R
 k(c,x)\,\mathrm dx$.
 
-\medskip\noindent\emph{Step 1: the size of $k$.} The real part of
+\medskip\noindent\emph{(a) The size of $k$.} The real part of
 $-(x-\ii c)^2/(2\sigma^2)=-(x^2-2\ii cx-c^2)/(2\sigma^2)$ is
 $(c^2-x^2)/(2\sigma^2)$, so, by $\abs{e^w}=e^{\operatorname{Re}w}$,
 \[
@@ -823,13 +823,13 @@ Two consequences are used below:
   \item \emph{$k(c,\cdot)$ is integrable.} Its real and imaginary parts
         are at most $\abs{k(c,x)}$ in absolute value, so they are
         integrable, and so is $k(c,\cdot)$. This is hypothesis (1) in
-        Step~3.
+        (c).
   \item \emph{$\abs{k(c,x)}\to0$ as $\abs x\to\infty$}, since
         $e^{-x^2/(2\sigma^2)}\to0$. This makes the boundary terms
-        $k(c,\pm n)$ vanish in Step~4.
+        $k(c,\pm n)$ vanish in (d).
 \end{itemize}
 
-\medskip\noindent\emph{Step 2: the two partial derivatives.} With the rule
+\medskip\noindent\emph{(b) The two partial derivatives.} With the rule
 $\frac{\mathrm d}{\mathrm dt}e^{w(t)}=w'(t)e^{w(t)}$,
 \[
   \partial_ck=\frac{-2(x-\ii c)\cdot(-\ii)}{2\sigma^2}\,k
@@ -841,48 +841,49 @@ $\frac{\mathrm d}{\mathrm dt}e^{w(t)}=w'(t)e^{w(t)}$,
 Comparing the two, $\partial_ck=-\ii\,\partial_xk$: a derivative in $c$
 is a derivative in $x$.
 
-\medskip\noindent\emph{Step 3: differentiate under the integral sign.} Fix $C>0$ and take
+\medskip\noindent\emph{(c) Differentiating under the integral sign.} Fix $C>0$ and take
 $J=(-C,C)$, $S=\R$. Apply \cref{prop:diffint} to the real part and to the
 imaginary part of $k$, which are real functions:
 \begin{enumerate}
-  \item[(1)] each is integrable in $x$, by Step~1;
-  \item[(2)] each is differentiable in $c$, by Step~2;
+  \item[(1)] each is integrable in $x$, by (a);
+  \item[(2)] each is differentiable in $c$, by (b);
   \item[(3)] their derivatives are at most $\abs{\partial_ck}$ in absolute
         value, and for every $c\in J$, with $\abs{x-\ii c}\le\abs x+\abs c$
-        and Step~1,
+        and (a),
         \[
           \abs{\partial_ck(c,x)}\le\frac{\abs x+C}{\sigma^2}\,
           e^{C^2/(2\sigma^2)}\,e^{-x^2/(2\sigma^2)}=:g(x),
         \]
         which does not depend on $c$ and is integrable, as a sum of a
         constant times a Gaussian and a constant times $\abs x$ times a
-        Gaussian (\cref{sec:feyn-ode}, Step~3).
+        Gaussian (the integrability of $\abs x\,\phi(x)$ is shown in
+        \cref{sec:feyn-ode}).
 \end{enumerate}
-So, for $c\in J$, with Step~2,
+So, for $c\in J$, with (b),
 \[
   H'(c)=\int_\R\partial_ck(c,x)\,\mathrm dx
   =-\ii\int_\R\partial_xk(c,x)\,\mathrm dx .
 \]
 
-\medskip\noindent\emph{Step 4: the integral of a derivative in $x$ is $0$.} On the
+\medskip\noindent\emph{(d) The integral of a derivative in $x$ is $0$.} On the
 interval $[-n,n]$, by the fundamental theorem of calculus (for the real
 and the imaginary parts),
 \[
   \int_{-n}^{n}\partial_xk(c,x)\,\mathrm dx=k(c,n)-k(c,-n).
 \]
-As $n\to\infty$, the right-hand side tends to $0$ by Step~1. The
+As $n\to\infty$, the right-hand side tends to $0$ by (a). The
 left-hand side tends to $\int_\R\partial_xk\,\mathrm dx$ by
 \cref{lem:growing}, applied to the real and the imaginary parts of
 $\partial_xk$, which are integrable since
-$\abs{\partial_xk}=\abs{\partial_ck}\le g$ (Step~3). So $\int_\R\partial_xk(c,x)\,\mathrm dx=0$, and $H'(c)=0$.
+$\abs{\partial_xk}=\abs{\partial_ck}\le g$, by (c). So $\int_\R\partial_xk(c,x)\,\mathrm dx=0$, and $H'(c)=0$.
 
-\medskip\noindent\emph{Step 5: conclusion.} $H$ has derivative $0$ on $(-C,C)$, so it is
+\medskip\noindent\emph{(e) Conclusion.} $H$ has derivative $0$ on $(-C,C)$, so it is
 constant there, and $H(c)=H(0)=\int_\R e^{-x^2/(2\sigma^2)}\,\mathrm dx
 =\sigma\sqrt{2\pi}$, the normalisation of the Gaussian density. Since $C$
 was arbitrary, this holds for every real $c$.
 \end{proof}
 
-\paragraph{Back to the expectations.} With the lemma, Step~2 gives
+\paragraph{Back to the expectations.} With the lemma, the formula found by completing the square gives
 \[
   \E[e^{\ii a\theta}]=e^{-a^2\sigma^2/2}\cdot\frac{\sigma\sqrt{2\pi}}
   {\sigma\sqrt{2\pi}}=e^{-a^2\sigma^2/2}.
