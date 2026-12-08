@@ -339,22 +339,89 @@ Hence
 \end{example}
 
 \begin{example}{The moments of a Gaussian}{gaussmoments}
-Here the known member is a whole family. For $a>0$, the density of
-$\Normal(0,1/(2a))$ integrates to $1$, that is
+Compute $\E[\theta^{2k}]$ for $\theta\sim\Normal(0,\sigma^2)$ and
+$k=1,2,\dots$ (the odd moments are $0$, by symmetry). By the density of
+$\theta$,
 \[
-  G(a)=\int_\R e^{-ax^2}\,\mathrm dx=\sqrt{\pi}\,a^{-1/2}.
+  \E[\theta^{2k}]=\frac1{\sigma\sqrt{2\pi}}
+  \int_\R x^{2k}e^{-x^2/(2\sigma^2)}\,\mathrm dx .
 \]
-On an interval $(a_0,\infty)$ with $a_0>0$, every derivative
-$\partial_a^k e^{-ax^2}=(-x^2)^ke^{-ax^2}$ is bounded by the integrable
-$x^{2k}e^{-a_0x^2}$, so \cref{prop:diffint}, applied $k$ times, gives
+
+\emph{The idea.} The factor $x^{2k}$ is the obstacle, and differentiating
+$e^{-ax^2}$ with respect to $a$ produces it:
+$\partial_ae^{-ax^2}=-x^2e^{-ax^2}$, and, repeating $k$ times,
+\[
+  \partial_a^ke^{-ax^2}=(-x^2)^ke^{-ax^2}=(-1)^kx^{2k}e^{-ax^2}.
+\]
+So put the parameter in the exponent. Here the known member is a whole
+family: the integral without $x^{2k}$,
+\[
+  G(a)=\int_\R e^{-ax^2}\,\mathrm dx ,\qquad a>0,
+\]
+is known for every $a$.
+
+\emph{Step 1: $G(a)=\sqrt\pi\,a^{-1/2}$.} The density of $\Normal(0,s^2)$,
+$e^{-x^2/(2s^2)}/(s\sqrt{2\pi})$, integrates to $1$. With $s^2=1/(2a)$ the
+exponent is $-ax^2$ and $s\sqrt{2\pi}=\sqrt{2\pi/(2a)}=\sqrt{\pi/a}$, so
+$G(a)=\sqrt{\pi/a}=\sqrt\pi\,a^{-1/2}$.
+
+\emph{Step 2: the hypotheses of \cref{prop:diffint}.} Fix $a_0>0$ and take
+$J=(a_0,\infty)$, $S=\R$, and, for $j=0,1,\dots,k-1$,
+$f_j(a,x)=(-1)^jx^{2j}e^{-ax^2}$, so that $f_0$ is the integrand of $G$
+and $\partial_af_j=f_{j+1}$. One fact is used: for every $m$, the function
+$x^{2m}e^{-a_0x^2}$ is integrable on $\R$. (The factor
+$x^{2m}e^{-a_0x^2/2}$ tends to $0$ as $\abs x\to\infty$, so it is bounded
+by some constant $C$, and then $x^{2m}e^{-a_0x^2}\le
+Ce^{-a_0x^2/2}$, a multiple of a Gaussian density.)
+\begin{enumerate}[nosep]
+  \item[(1)] \emph{Each $x\mapsto f_j(a,x)$ is integrable}: for $a\in J$,
+        $\abs{f_j(a,x)}=x^{2j}e^{-ax^2}\le x^{2j}e^{-a_0x^2}$, since
+        $a>a_0$.
+  \item[(2)] \emph{Each $a\mapsto f_j(a,x)$ is differentiable}, with
+        the derivative $f_{j+1}(a,x)$.
+  \item[(3)] \emph{One bound for all $a$}: for every $a\in J$,
+        $\abs{\partial_af_j(a,x)}=x^{2j+2}e^{-ax^2}\le x^{2j+2}e^{-a_0x^2}$,
+        which is integrable and does not depend on $a$.
+\end{enumerate}
+So $\frac{\mathrm d}{\mathrm da}\int_\R f_j\,\mathrm dx=\int_\R f_{j+1}\,\mathrm dx$
+on $J$. Starting from $\int f_0=G$ and applying this for
+$j=0,1,\dots,k-1$:
+\[
+  G^{(k)}(a)=\int_\R f_k(a,x)\,\mathrm dx
+  =(-1)^k\int_\R x^{2k}e^{-ax^2}\,\mathrm dx .
+\]
+Every $a>0$ lies in some $(a_0,\infty)$, so this holds for all $a>0$.
+
+\emph{Step 3: differentiate the known formula.} From
+$G(a)=\sqrt\pi\,a^{-1/2}$, each derivative lowers the exponent by $1$ and
+brings it down as a factor:
+\begin{align*}
+  G'(a)&=\sqrt\pi\,\bigl(-\tfrac12\bigr)a^{-3/2},\qquad
+  G''(a)=\sqrt\pi\,\bigl(-\tfrac12\bigr)\bigl(-\tfrac32\bigr)a^{-5/2},\\
+  G^{(k)}(a)&=\sqrt\pi\,\bigl(-\tfrac12\bigr)\bigl(-\tfrac32\bigr)\cdots
+  \bigl(-\tfrac{2k-1}2\bigr)a^{-k-1/2}
+  =(-1)^k\sqrt\pi\,\frac{1\cdot3\cdots(2k-1)}{2^k}\,a^{-k-1/2}.
+\end{align*}
+With Step~2,
 \[
   \int_\R x^{2k}e^{-ax^2}\,\mathrm dx=(-1)^kG^{(k)}(a)
-  =\sqrt\pi\;\frac{1\cdot3\cdots(2k-1)}{2^k}\;a^{-k-1/2}.
+  =\sqrt\pi\,\frac{1\cdot3\cdots(2k-1)}{2^k}\,a^{-k-1/2}.
 \]
-Dividing by $G(a)$ and setting $a=1/(2\sigma^2)$: for
-$\theta\sim\Normal(0,\sigma^2)$,
-$\E[\theta^{2k}]=1\cdot3\cdots(2k-1)\,\sigma^{2k}$; in particular
-$\E[\theta^2]=\sigma^2$ and $\E[\theta^4]=3\sigma^4$.
+
+\emph{Step 4: back to the moments.} Take $a=1/(2\sigma^2)$, so that
+$e^{-ax^2}=e^{-x^2/(2\sigma^2)}$ and, by Step~1, the normalising constant
+is $\sigma\sqrt{2\pi}=G(a)=\sqrt\pi\,a^{-1/2}$. Then
+\begin{align*}
+  \E[\theta^{2k}]&=\frac{\int_\R x^{2k}e^{-ax^2}\,\mathrm dx}{G(a)}
+  =\frac{\sqrt\pi\,\frac{1\cdot3\cdots(2k-1)}{2^k}\,a^{-k-1/2}}
+        {\sqrt\pi\,a^{-1/2}}
+  =\frac{1\cdot3\cdots(2k-1)}{2^k}\,a^{-k}\\
+  &=\frac{1\cdot3\cdots(2k-1)}{2^k}\,(2\sigma^2)^k
+  =1\cdot3\cdots(2k-1)\,\sigma^{2k}
+  \qquad\text{since }a^{-1}=2\sigma^2.
+\end{align*}
+In particular $\E[\theta^2]=\sigma^2$ ($k=1$) and $\E[\theta^4]=3\sigma^4$
+($k=2$), the fourth moment used in \cref{ch:ukf}.
 \end{example}
 
 \section{When the derivative gives back the integral}
