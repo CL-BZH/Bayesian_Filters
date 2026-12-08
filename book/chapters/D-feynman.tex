@@ -368,11 +368,32 @@ $G(a)=\sqrt{\pi/a}=\sqrt\pi\,a^{-1/2}$.
 \emph{Step 2: the hypotheses of \cref{prop:diffint}.} Fix $a_0>0$ and take
 $J=(a_0,\infty)$, $S=\R$, and, for $j=0,1,\dots,k-1$,
 $f_j(a,x)=(-1)^jx^{2j}e^{-ax^2}$, so that $f_0$ is the integrand of $G$
-and $\partial_af_j=f_{j+1}$. One fact is used: for every $m$, the function
-$x^{2m}e^{-a_0x^2}$ is integrable on $\R$. (The factor
-$x^{2m}e^{-a_0x^2/2}$ tends to $0$ as $\abs x\to\infty$, so it is bounded
-by some constant $C$, and then $x^{2m}e^{-a_0x^2}\le
-Ce^{-a_0x^2/2}$, a multiple of a Gaussian density.)
+and $\partial_af_j=f_{j+1}$.
+
+\emph{A fact used below: for every integer $m\ge0$, the function
+$x^{2m}e^{-a_0x^2}$ is integrable on $\R$.} The polynomial grows, the
+exponential decays faster; to make this precise, split the exponential in
+two halves:
+\[
+  x^{2m}e^{-a_0x^2}=\bigl(x^{2m}e^{-a_0x^2/2}\bigr)\cdot e^{-a_0x^2/2}.
+\]
+\begin{itemize}[nosep]
+  \item \emph{The first factor is bounded.} Put $u=a_0x^2/2\ge0$, so that
+        $x^2=2u/a_0$ and
+        $x^{2m}e^{-a_0x^2/2}=(2/a_0)^m\,u^me^{-u}$. The function
+        $u\mapsto u^me^{-u}$ on $[0,\infty)$ has the derivative
+        $u^{m-1}e^{-u}(m-u)$ (for $m\ge1$): it increases up to $u=m$ and
+        decreases after, so its largest value is $m^me^{-m}$. Hence
+        $x^{2m}e^{-a_0x^2/2}\le C$ for every $x$, with
+        $C=(2/a_0)^m\,m^me^{-m}$ (and $C=1$ for $m=0$).
+  \item \emph{The second factor is integrable.} By Step~1 with $a=a_0/2$,
+        $\int_\R e^{-a_0x^2/2}\,\mathrm dx=G(a_0/2)=\sqrt{2\pi/a_0}$.
+  \item \emph{So the product is integrable}:
+        $x^{2m}e^{-a_0x^2}\le C\,e^{-a_0x^2/2}$, whose integral is
+        $C\sqrt{2\pi/a_0}<\infty$.
+\end{itemize}
+
+\emph{The three hypotheses.}
 \begin{enumerate}[nosep]
   \item[(1)] \emph{Each $x\mapsto f_j(a,x)$ is integrable}: for $a\in J$,
         $\abs{f_j(a,x)}=x^{2j}e^{-ax^2}\le x^{2j}e^{-a_0x^2}$, since
