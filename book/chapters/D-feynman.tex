@@ -453,11 +453,16 @@ $F_j'=F_{j+1}$, and the derivatives chain:
 The last integral is the one of Step~1, up to constants. It remains to
 check the three hypotheses.
 
-\bigskip\noindent\emph{Which interval $J$?} Not all of $(0,\infty)$. Hypothesis (3) asks
-for one bound valid for all $a$ in $J$, and as $a\to0$ the function
-$e^{-ax^2}$ tends to $1$ at every $x$: the only bound on
-$x^{2j+2}e^{-ax^2}$ valid for every $a>0$ is $x^{2j+2}$ itself, which is
-not integrable. So keep away from $0$: fix a number $a_0>0$ and take
+\bigskip\noindent\emph{Which interval $J$?} Not all of $(0,\infty)$.
+Hypothesis (3) is about the derivative of the integrand,
+$\partial_af_j=f_{j+1}$, whose absolute value is
+\[
+  \abs{\partial_af_j(a,x)}=x^{2(j+1)}e^{-ax^2}=x^{2j+2}e^{-ax^2},
+\]
+and it asks for one integrable bound on it, valid for all $a$ in $J$.
+As $a\to0$, the factor $e^{-ax^2}$ tends to $1$ at every $x$, so a bound
+valid for every $a>0$ must be at least $x^{2j+2}$, which is not
+integrable on $\R$. So keep away from $0$: fix a number $a_0>0$ and take
 $J=(a_0,\infty)$, with $S=\R$. For $a$ in $J$ and every $x$,
 \[
   e^{-ax^2}\le e^{-a_0x^2},
