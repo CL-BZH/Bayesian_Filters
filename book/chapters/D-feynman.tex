@@ -770,9 +770,11 @@ So the real part of the result will be $\E[\cos(a\theta)]$, and its
 imaginary part $\E[\sin(a\theta)]$.
 
 \paragraph{Step 2: complete the square.} In
-$\E[e^{\ii a\theta}]=\int_\R e^{\ii ax}\phi(x)\,\mathrm dx$, the
-exponent of $e^{\ii ax}\phi(x)$ is $\ii ax-x^2/(2\sigma^2)$, up to the
-constant factor $1/(\sigma\sqrt{2\pi})$. Write $c=a\sigma^2$. Expanding
+$\E[e^{\ii a\theta}]=\int_\R e^{\ii ax}\phi(x)\,\mathrm dx$, the integrand is a constant times one exponential,
+\[
+  e^{\ii ax}\phi(x)=\frac1{\sigma\sqrt{2\pi}}\,e^{\ii ax-x^2/(2\sigma^2)} ,
+\]
+with the exponent $\ii ax-x^2/(2\sigma^2)$. Write $c=a\sigma^2$. Expanding
 $(x-\ii c)^2=x^2-2\ii cx-c^2$ (since $\ii^2=-1$) gives
 \[
   -\frac{(x-\ii c)^2}{2\sigma^2}-\frac{c^2}{2\sigma^2}
