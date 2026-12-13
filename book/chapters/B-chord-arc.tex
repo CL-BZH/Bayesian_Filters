@@ -6,7 +6,9 @@ This appendix proves the inequality \eqref{eq:sinx},
   \cos x<\frac{\sin x}{x}<1\qquad(0<x<\pi/2),
 \]
 used in \cref{ch:statespace} to compare the chord and the arc swept by a
-turn error. It needs no derivative or series, only areas.
+turn error. It needs no derivative of $\sin$ and no series, only areas;
+the one analytic fact used is the area of a circular sector, recalled at
+the end.
 
 \begin{figure}[!htb]
 \centering
@@ -62,18 +64,30 @@ $\bm r$ meets the tangent at $\p'$. Three regions are nested:
   \item the triangle $\p\,\p'\,\bm t$, right-angled at $\p'$ with legs $s$
     and $s\tan x$, so area $\tfrac12 s^2\tan x$.
 \end{itemize}
-The first is inside the second because the sector is convex (its angle is
-less than $\pi$) and contains the three vertices $\p,\p',\bm r$. The
+The first is inside the second because the sector contains the three
+vertices $\p,\p',\bm r$ and is convex: it is the intersection of the disc
+and of two half-planes bounded by the lines $\p\p'$ and $\p\bm r$ (this
+uses $x<\pi$), all three convex, and an intersection of convex sets is
+convex. The
 second is inside the third because the sector lies in the angle $\p'\p\bm
 r$, the triangle is the part of that angle on the same side of the
 tangent as $\p$, and the whole disc lies on the same side of the
 tangent as $\p$: any point $\bm y\ne\p'$ of the tangent satisfies
 $\|\bm y-\p\|^2=s^2+\|\bm y-\p'\|^2>s^2$ (Pythagoras, the tangent being
 perpendicular to the radius), so the tangent line never enters the disc.
-Each inclusion leaves out a region of positive area, so
+Each inclusion leaves out a region of positive area. Between the first
+and the second lies the circular segment cut off by the chord $\p'\bm r$,
+which contains a small disc around a point between the midpoint of the
+chord and the midpoint of the arc. Between the second and the third: the
+vertex $\bm t$ is outside the closed disc ($\|\bm t-\p\|>s$ by the
+Pythagoras argument above), so the points of the triangle close enough to
+$\bm t$ are outside the sector, and they form a region of positive area.
+Hence
 $\tfrac12 s^2\sin x<\tfrac12 s^2 x<\tfrac12 s^2\tan x$. Dividing by
 $\tfrac12 s^2 x$ gives $\sin x/x<1$, and dividing by $\tfrac12 s^2\tan x$
-gives $\cos x<\sin x/x$: this is \eqref{eq:sinx}. The only analytic input is the area $\tfrac12s^2x$ of a sector of angle
+gives $x<\tan x=\sin x/\cos x$, that is $\cos x<\sin x/x$ after
+multiplying by the positive number $\cos x/x$: this is \eqref{eq:sinx}. The
+only analytic input is the area $\tfrac12s^2x$ of a sector of angle
 $x$, for example
 $\int_0^x\!\int_0^s r\,\mathrm dr\,\mathrm d\phi$ in polar coordinates.
 It is what ties areas to the radian, which is defined by arc length.

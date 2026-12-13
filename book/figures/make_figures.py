@@ -25,7 +25,7 @@ from bayesian_filters import (EKF, UKF, CompassGpsKF, DeadReckoning, GridFilter,
                               nees, nees_bounds, position_error, run_filter, sigma_points, simulate,
                               systematic_resample, unscented_transform, viz)
 from bayesian_filters.ukf import pose_mean, pose_residual
-from numbers_tex import put, save as save_numbers
+from numbers_tex import fmt, put, save as save_numbers
 from bayesian_filters.world import wrap_angle
 
 viz.style()
@@ -34,7 +34,7 @@ W = 6.3  # text width in inches
 
 
 def save(fig, name):
-    fig.savefig(HERE / f"{name}.pdf")
+    fig.savefig(HERE / f"{name}.pdf", metadata={"CreationDate": None})  # reproducible files
     plt.close(fig)
     print("wrote", name)
 
@@ -841,6 +841,9 @@ def fig_kf_nees():
             rr = run_filter(f, r)
             ne.append(nees(rr.means, rr.covs, r.truth))
         ne = np.mean(ne, axis=0)
+        if k == 1.0:
+            put("kfneesinside", 100 * np.mean((ne[1:] >= lo) & (ne[1:] <= hi)), "{:.0f}")
+            put("kfneesbelow", int(np.sum(ne[1:] < lo)), "{:d}")
         ax.axhspan(lo, hi, color=viz.GRID)
         ax.plot(np.arange(1, len(ne)), ne[1:], color=viz.COLORS["KF"], lw=1.2)
         ax.set_yscale("log"); ax.set_title(label, fontsize=8.5); ax.set_xlabel("step")
@@ -878,8 +881,30 @@ def fig_kf_track():
     save(fig, "ch03_kf_track")
 
 
+def kf_steady_numbers():
+    """Section 3.4: the steady state of the linear robot, worked out on the default values
+    (rounded as the text shows them, step by step)."""
+    w = World.default()
+    s, r = 4.0, w.sigma_gps ** 2                      # the step of the standard run
+    R = lambda v, n: float(fmt(v, "{:.%df}" % n))
+    qa, qc = R(w.sigma_step ** 2, 4), R((s * w.sigma_compass) ** 2, 4)
+    put("kfr", r, "{:.0f}"); put("kfqa", qa, "{:.2f}"); put("kfqc", qc, "{:.4f}")
+    root_a = R(np.sqrt(qa * qa + 4 * qa * r), 3)
+    put("kfroota", root_a, "{:.3f}")
+    pba = R((qa + root_a) / 2, 2); put("kfpba", pba); put("kfpa", pba - qa)
+    root_c = R(np.sqrt(qc * qc + 4 * qc * r), 3)
+    put("kfrootc", root_c, "{:.3f}")
+    pbc = R((qc + root_c) / 2, 3); put("kfpbc", pbc, "{:.3f}"); put("kfpc", pbc - qc)
+    put("kfconst", np.sqrt(R(pba - qa, 2) + R(pbc - qc, 2)))
+    qm = R((qa + qc) / 2, 4); put("kfqm", qm, "{:.4f}"); put("kfqmtwo", qm)
+    pbm = R((qm + np.sqrt(qm * qm + 4 * qm * r)) / 2, 2); put("kfpbm", pbm)
+    pm = R(pbm - R(qm, 2), 2); put("kfpm", pm); put("kftrace", 2 * pm, "{:.1f}")
+    put("kfsteps", s, "{:.0f}")
+
+
 def fig_riccati():
     """The scalar variance recursion converges to its fixed point from any start."""
+    kf_steady_numbers()
     q, r = 0.16, 64.0
     P_inf = (q + np.sqrt(q * q + 4 * q * r)) / 2 - q
     fig, ax = plt.subplots(figsize=(W * 0.62, W * 0.34))
@@ -958,6 +983,7 @@ def fig_ekf_track():
     inside = np.mean(np.abs(err[1:]) <= 2 * sd[1:], axis=0)
     print("ekf track: RMSE %.2f, inside 2 sigma (x, y, theta): %s"
           % (np.sqrt(np.mean(np.sum(err[1:, :2] ** 2, axis=1))), np.round(inside, 3)))
+    put("ekftrackin", 100 * inside[0], "{:.0f}")
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(W, W * 0.42), gridspec_kw=dict(width_ratios=[1, 1.3]))
     n = 150
     a1.plot(run.truth[: n + 1, 0], run.truth[: n + 1, 1], color=viz.INK, lw=1.2, label="true path")
@@ -1042,13 +1068,40 @@ def fig_transient(names, fname):
 
 
 # ---------------------------------------------------------------- chapter 6
+def far_particle_numbers():
+    """Section 6.2: the likelihood of a particle 50 units from the truth, relative to the
+    truth, on the standard run (steps 1, 100, 250; eight directions; same heading)."""
+    world = World.default()
+    run = simulate(world, seed=1)
+    pf = ParticleFilter(world, 10, init=(run.truth[0], np.eye(3)), seed=0)
+    ratios = []
+    for t in (0, 99, 249):
+        x = run.truth[t + 1]
+        dirs = np.arange(8) * np.pi / 4
+        far = np.array([x + [50 * np.cos(a), 50 * np.sin(a), 0.0] for a in dirs])
+        ll = pf.log_likelihood(np.vstack([x[None], far]), run.z_rb[t], run.visible[t])
+        ratios += list(ll[1:] - ll[0])
+    put("farmin", -max(ratios), "{:.0f}")
+    put("farmax", -min(ratios), "{:.0f}")
+    print(f"far particle: log-likelihood ratio from {min(ratios):.0f} to {max(ratios):.0f}")
+
+
 def fig_ess():
+    far_particle_numbers()
     world = World.default()
     run = simulate(world, n_steps=400, seed=1)
     P0 = np.diag([10.0, 10.0, 0.05])
     sis = ParticleFilter(world, 1000, init=(run.truth[0], P0), resample_threshold=0.0, seed=0)
     pf = ParticleFilter(world, 1000, init=(run.truth[0], P0), resample_threshold=0.5, seed=0)
     r_sis, r_pf = run_filter(sis, run), run_filter(pf, run)
+    e_sis, e_pf = np.array(sis.ess_history), np.array(pf.ess_history)
+    put("esssisfirst", 1 + np.argmax(e_sis < 2), "{:d}")
+    put("esssisvalue", e_sis[np.argmax(e_sis < 2)], "{:.1f}")
+    put("esssisone", 1 + np.nonzero(e_sis >= 1.5)[0].max() + 1, "{:d}")   # stays near 1 from then on
+    put("esspfmedian", np.median(e_pf), "{:.0f}")
+    put("esspfmin", e_pf.min(), "{:.0f}")
+    print(f"ESS: SIS below 2 at step {1 + np.argmax(e_sis < 2)}, near 1 from step "
+          f"{1 + np.nonzero(e_sis >= 1.5)[0].max() + 1}; PF median {np.median(e_pf):.0f}, min {e_pf.min():.0f}")
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(W, W * 0.34))
     a1.plot(np.arange(1, 401), sis.ess_history, color=viz.MUTED, lw=1.4, label="no resampling (SIS)")
     a1.plot(np.arange(1, 401), pf.ess_history, color=viz.COLORS["PF"], lw=1.0, label=r"resample if ESS $<N/2$")
@@ -1087,6 +1140,12 @@ def fig_global():
     run = simulate(world, n_steps=400, seed=1)
     pf = ParticleFilter(world, 5000, init="global", seed=0)
     r = run_filter(pf, run, keep_snapshots=True)
+    parts, _ = r.snapshots[1]
+    best = parts[np.argmin(np.hypot(*(parts[:, :2] - run.truth[1, :2]).T))]
+    put("globalbest", np.hypot(*(best[:2] - run.truth[1, :2])), "{:.0f}")
+    put("globalbestth", abs(wrap_angle(best[2] - run.truth[1, 2])), "{:.2f}")
+    print(f"global: after step 1 the particles are {np.hypot(*(best[:2] - run.truth[1, :2])):.1f} units "
+          f"from the robot")
     fig, axes = plt.subplots(1, 4, figsize=(W, W * 0.28))
     for ax, t in zip(axes, (0, 1, 5, 30)):
         viz.plot_world(ax, world, label_landmarks=False)
@@ -1129,7 +1188,15 @@ def fig_kidnap():
     for label, rec, col in [("plain", None, viz.MUTED), ("augmented MCL", (0.001, 0.1), viz.COLORS["PF"])]:
         rr = run_filter(ParticleFilter(world, 3000, init="global", association="unknown",
                                        roughening=0.5, recovery=rec, seed=7), rk)
-        ax.plot(position_error(rr.means, rk.truth), color=col, lw=1.3, label=label)
+        err = position_error(rr.means, rk.truth)
+        ax.plot(err, color=col, lw=1.3, label=label)
+        if rec is not None:   # steps after the kidnapping until the error stays below 10
+            put("kidnaprecover", np.nonzero(err >= 10)[0].max() + 1 - 200, "{:d}")
+        else:
+            put("kidnapplainmin", err[300:].min(), "{:.0f}")
+            put("kidnapplainat", 300 + np.argmin(err[300:]), "{:d}")
+        print(label, "error after 300: min", err[300:].min(), "at", 300 + np.argmin(err[300:]),
+              "last >= 10 at", np.nonzero(err >= 10)[0].max())
     ax.axvline(200, color=viz.MUTED, lw=0.8, ls=":")
     ax.set_ylim(0, 260); ax.set_xlabel("step"); ax.set_ylabel("position error"); ax.legend()
     save(fig, "ch06_kidnap")
@@ -1415,6 +1482,11 @@ def fig_linearisation(with_ut, name):
     if with_ut:
         out.update(ukf_mean=zm, ukf_sd=np.sqrt(Pzz), H_tilde=Ht, slope=slope, omega=omega)
     print(name, {k: round(float(v), 3) for k, v in out.items()})
+    put("lintrue", y.mean()); put("linekf", m_e); put("linbias", m_e - round(y.mean(), 2))
+    if with_ut:
+        put("linHt", Ht); put("linslope", slope); put("linomega", omega)
+        put("linukf", zm); put("linukfsd", np.sqrt(Pzz))
+        put("lincentre", abs(Z[0] - zm))          # the centre point, off the regression line
 
 
 def fig_sigma_points():
@@ -1485,6 +1557,11 @@ def fig_amcl():
     plt.tight_layout()
     save(fig, "ch06_amcl")
     print("amcl injected before/after", inj[150:200].sum(), inj[200:230].sum())
+    ratio = np.array(fast[150:200]) / np.array(slow[150:200])
+    put("amclratio", np.median(ratio), "{:.0f}")
+    put("amclinject", 1 + 200 + np.argmax(inj[200:] > 0), "{:d}")
+    print(f"amcl: w_fast / w_slow before the kidnapping {ratio.min():.1f}..{ratio.max():.1f}, "
+          f"first injection at step {1 + 200 + np.argmax(inj[200:] > 0)}")
 
 
 def fig_helicoid():

@@ -32,18 +32,26 @@ to be read as an integral when $B$ is continuous.
 $A$ and $B$ are \emph{independent}, written $A\indep B$, if knowing one
 says nothing about the other:
 \[
-  p(a\mid b)=p(a),\qquad\text{or equivalently}\qquad p(a,b)=p(a)\,p(b).
+  p(a,b)=p(a)\,p(b)\quad\text{for all $a$, $b$.}
 \]
 They are \emph{conditionally independent given $C$}, written
 $A\indep B\mid C$, if, \emph{once $C$ is known}, knowing $B$ says nothing
 more about $A$:
 \[
-  p(a\mid b,c)=p(a\mid c),\qquad\text{or equivalently}\qquad
-  p(a,b\mid c)=p(a\mid c)\,p(b\mid c).
+  p(a,b\mid c)=p(a\mid c)\,p(b\mid c)\quad\text{for all $a$, $b$, and
+  all $c$ with $p(c)>0$.}
 \]
 \end{definition}
 
-The first form says what the statement is used for: $B$ can be removed
+\paragraph{Equivalent forms.} Where $p(b,c)>0$, dividing by $p(b\mid c)$ shows
+that
+$A\indep B\mid C$ is equivalent to $p(a\mid b,c)=p(a\mid c)$ (and
+conversely, multiplying this by $p(b\mid c)$ gives the product form);
+without $C$, $A\indep B$ is equivalent to $p(a\mid b)=p(a)$ where
+$p(b)>0$.
+
+The form $p(a\mid b,c)=p(a\mid c)$ says what the statement is used for: $B$
+can be removed
 from behind the bar. The second form treats $A$ and $B$ alike, so
 independence is symmetric: $A\indep B\mid C$ and $B\indep A\mid C$ are the
 same statement. It is a statement about \emph{information}, what one
@@ -230,8 +238,11 @@ measurement $\z_t$ is independent of everything before it:
 $\mathrm{pa}(\z_t)=\{\x_t\}$. A third assumption, not contained in the
 first two, is that the controls are fixed in advance: they depend on
 nothing and have no parents (the end of
-\cref{sec:bayesnet-mower} looks at controls computed during the run). The network is that of \cref{fig:bayesnet}, and the factorisation
-\eqref{eq:bnfactor} is \eqref{eq:joint},
+\cref{sec:bayesnet-mower} looks at controls computed during the run).
+The network is that of \cref{fig:bayesnet}. Its factorisation
+\eqref{eq:bnfactor} has, besides the factors below, one factor
+$p(\uu_t)$ for each control, since the controls have no parents; their
+product is $p(\uu_{0:T-1})$, and dividing by it gives \eqref{eq:joint},
 \[
   p(\x_{0:T},\z_{1:T}\mid\uu_{0:T-1})=p(\x_0)\prod_{t=0}^{T-1}
   p(\x_{t+1}\mid\x_t,\uu_t)\,p(\z_{t+1}\mid\x_{t+1}),
@@ -299,18 +310,23 @@ slips ($C$).
 
 \emph{Network.} $p(a,b,c)=p(a)\,p(b\mid a)\,p(c\mid b)$.
 \begin{itemize}[nosep]
-  \item \emph{Given $B$: $A$ and $C$ are independent.} This is the assumption. The chain
+  \item \emph{Given $B$: $A$ and $C$ are independent.} This is the assumption.
+  The chain
     rule is $p(a)\,p(b\mid a)\,p(c\mid a,b)$, and the network has removed
     $a$ from the last factor: $p(c\mid a,b)=p(c\mid b)$, which is
     $A\indep C\mid B$. If we know whether the grass is wet, learning that
     it rained tells nothing more about slipping. By the symmetry of
     independence, a slip then tells nothing more about rain either:
     $p(a\mid b,c)=p(a\mid b)$.
-  \item \emph{Nothing given: $A$ and $C$ are dependent in general.} This is a consequence.
+  \item \emph{Nothing given: $A$ and $C$ are dependent in general.} This is a
+  consequence.
     Summing the network over $b$ and dividing by $p(a)$,
-    $p(c\mid a)=\sum_bp(c\mid b)\,p(b\mid a)$, which changes with $a$ as
-    soon as $B$ depends on $A$ and $C$ on $B$. Rain makes slipping more
-    likely.
+    $p(c\mid a)=\sum_bp(c\mid b)\,p(b\mid a)$, which in general changes
+    with $a$. For a binary $B$ it always does as soon as $B$ depends on
+    $A$ and $C$ on $B$: then $p(c\mid a)=p(c\mid0)+\bigl(p(c\mid1)-
+    p(c\mid0)\bigr)\,p(B=1\mid a)$, with a non-zero bracket for some $c$
+    and a probability $p(B=1\mid a)$ that changes with $a$. Rain makes
+    slipping more likely.
 \end{itemize}
 
 \subsection*{Fork: $A\leftarrow B\rightarrow C$}
@@ -320,12 +336,14 @@ cough ($C$).
 
 \emph{Network.} $p(a,b,c)=p(b)\,p(a\mid b)\,p(c\mid b)$.
 \begin{itemize}[nosep]
-  \item \emph{Given $B$: $A$ and $C$ are independent.} This is the assumption. In the
+  \item \emph{Given $B$: $A$ and $C$ are independent.} This is the assumption.
+  In the
     order $B$, $A$, $C$ the chain rule is
     $p(b)\,p(a\mid b)\,p(c\mid a,b)$, and the network has removed $a$ from
     the last factor: $A\indep C\mid B$. Among patients known to have the
     flu, a fever says nothing more about a cough.
-  \item \emph{Nothing given: $A$ and $C$ are dependent in general.} This is a consequence.
+  \item \emph{Nothing given: $A$ and $C$ are dependent in general.} This is a
+  consequence.
     Summing over $b$, $p(a,c)=\sum_bp(b)\,p(a\mid b)\,p(c\mid b)$, which
     is not $p(a)\,p(c)$ in general. In the population, fever and cough go
     together: seeing one makes the flu more likely, hence the other.
@@ -340,15 +358,17 @@ In the chain and in the fork, the given middle node is said to
 
 \emph{Network.} $p(a,b,c)=p(a)\,p(c)\,p(b\mid a,c)$.
 \begin{itemize}[nosep]
-  \item \emph{Nothing given: $A$ and $C$ are independent.} This is the assumption. In the
+  \item \emph{Nothing given: $A$ and $C$ are independent.} This is the
+  assumption. In the
     order $A$, $C$, $B$ the chain rule is
     $p(a)\,p(c\mid a)\,p(b\mid a,c)$, and the network has removed $a$ from
     the second factor: $p(c\mid a)=p(c)$, which is $A\indep C$. Rain and
     sprinkler have nothing to do with each other.
-  \item \emph{Given $B$: $A$ and $C$ are dependent in general.} This is a consequence, and
+  \item \emph{Given $B$: $A$ and $C$ are dependent in general.} This is a
+  consequence, and
     the surprising one. Dividing the network by $p(b)$,
-    $p(a,c\mid b)=p(a)\,p(c)\,p(b\mid a,c)/p(b)$, which is not the product
-    of a function of $a$ and a function of $c$: the factor
+    $p(a,c\mid b)=p(a)\,p(c)\,p(b\mid a,c)/p(b)$, which in general is
+    not the product of a function of $a$ and a function of $c$: the factor
     $p(b\mid a,c)$ ties $a$ and $c$ together. Suppose we see that the
     grass is wet. If we then learn that the sprinkler was on, rain becomes
     \emph{less} likely, because the sprinkler already explains the wet
@@ -374,7 +394,8 @@ of rain from $0.56$ to $0.2$: the two causes are dependent.
 \end{example}
 
 One more fact about colliders: knowing a \emph{descendant} of the collider
-has an effect of the same kind as knowing the collider, usually weaker. If we do not see the grass
+has an effect of the same kind as knowing the collider, usually weaker. If we
+do not see the grass
 but see someone slip on it, the grass is probably wet, and rain and
 sprinkler become dependent again.
 
@@ -475,12 +496,15 @@ In \cref{fig:garden}:
     yes.
   \item \emph{Is $R\indep S\mid L$?} Same path, but now $L$, a descendant
     of the collider $W$, is given. The path is open, so the graph does not
-    give the independence; and in this garden it fails: knowing that
-    someone slipped, learning that the sprinkler was on makes rain less
-    likely.
+    give the independence; and it fails for most choices of the factors:
+    knowing that someone slipped makes wet grass likely, and then
+    learning that the sprinkler was on makes rain less likely, as in
+    \cref{ex:explain}.
 \end{itemize}
 The third answer is an assumption of \cref{ex:garden}, and the second
-follows directly from one ($L\indep(R,S)\mid W$ implies $L\indep R\mid W$):
+follows directly from one ($L\indep(R,S)\mid W$ implies $L\indep R\mid W$:
+summing $p(l,r,s\mid w)=p(l\mid w)\,p(r,s\mid w)$ over $s$ gives
+$p(l,r\mid w)=p(l\mid w)\,p(r\mid w)$):
 the rule gives them back. The first and the fourth are the two questions
 asked at the start of \cref{sec:three}: nobody assumed them.
 \end{example}
@@ -667,9 +691,19 @@ filter is still correct.
 \emph{The filter is unchanged.} The recursion of \cref{thm:bayes} was
 derived from three facts, and all three still hold.
 \begin{itemize}[nosep]
-  \item \ref{A1} and \ref{A2}, that is, statements (a) and (b): by the
-    argument of \cref{sec:assumptions}, each new noise is independent of
+  \item \ref{A1}, that is, statement (b): by the argument of
+    \cref{sec:assumptions}, each new motion noise is independent of
     everything that came before, however the controls were computed.
+  \item \ref{A2}, that is, statement (a). The paths of the check of (a)
+    are still blocked at $\x_t$. The new ones leave $\z_t$ by its new
+    child $\uu_t$, along the arrow $\z_t\rightarrow\uu_t$, and end at a
+    variable of $Y$, which is not a descendant of $\uu_t$ (it comes
+    earlier). So the path must at some point go against an arrow; at the
+    first node where it does, both arrows of the path point into that
+    node, which is a collider. That node is $\uu_t$ or one of its
+    descendants, so neither it nor any of its descendants is given (the
+    given variables, $\x_t$ and those of $Y$, come before $\uu_t$): the
+    path is blocked.
   \item Statement (c), that $\uu_t$ says nothing more about $\x_t$ once
     $\z_{1:t}$ and $\uu_{0:t-1}$ are given. There is a new path from
     $\uu_t$ to $\x_t$, namely $\uu_t\leftarrow\z_t\leftarrow\x_t$, in
@@ -695,8 +729,9 @@ estimate: this is exactly the situation above. In the recorded runs of the
 other chapters a pilot follows a path fixed in advance and, near the edge
 of the lawn, adds a turn towards the centre computed from the latest GPS
 fix and compass reading. A filter that reads those two sensors is again in
-that situation. The grid filter of \cref{ch:bayes} and the filters of
-\cref{ch:ekf,ch:ukf,ch:particle} read the landmarks instead. For them the recorded commands depend on readings that
+that situation. The grid filter of \cref{ch:bayes} reads the compass but
+not the GPS, and the filters of \cref{ch:ekf,ch:ukf,ch:particle} read the
+landmarks instead. For them the recorded commands depend on readings that
 they are not given, as happens whenever a filter replays the log of a
 robot that was driven by something else, and those commands carry a little
 information about the pose that the filter does not use.

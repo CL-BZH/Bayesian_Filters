@@ -168,7 +168,8 @@ is not split: $C$ is a leaf. This proves (a).
 
 \emph{Step 4: $C$ in} (\cref{fig:qtchain}b). Go down the chain while the
 cells are split, and let $A_j$ be the first that is not: it is a leaf,
-and it contains $C$. It is not mixed. Suppose it were: by \cref{prop:qtbasic}(d), a mixed
+and it contains $C$. It is not mixed. Suppose it were: by
+\cref{prop:qtbasic}(d), a mixed
 leaf has the side $h$. In the chain, $A_k$ has the side $s_k$, which is
 $h$ only for $k=m$, so $A_j$ would be $A_m=C$. But $C$ is in, not
 mixed. It is
@@ -201,7 +202,8 @@ same.}
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/appE_quadtree.pdf}
-\caption{(a) The quadtree of the potato lawn of \cref{fig:potato}: a curved outer
+\caption{(a) The quadtree of the potato lawn of \cref{fig:potato}: a curved
+outer
 edge, and a round tree (circle) inside, with
 the root $Q_0=[-160,160]^2$ and the smallest side $h=10$: in leaves
 (dark), mixed leaves (light), out leaves (white). (b) The number of cells
@@ -324,13 +326,15 @@ than $s$.
 \end{itemize}
 
 \emph{Step 3: a curve of length $\ell$ meets at most $4(\ell/s+1)$ cells
-of the grid of side $s$} (\cref{fig:qtarcs}b). Cut the curve into $n=\lfloor\ell/s\rfloor+1$ arcs of equal length $\ell/n$, which is
+of the grid of side $s$} (\cref{fig:qtarcs}b). Cut the curve into
+$n=\lfloor\ell/s\rfloor+1$ arcs of equal length $\ell/n$, which is
 smaller than $s$ because $n>\ell/s$. By Step~2 each arc meets at most $4$
 cells, so the curve meets at most $4n\le4(\ell/s+1)$ cells. Adding over
 the $r$ curves of the edge, whose lengths add up to $P$, at most
 $4(P/s+r)$ cells of the grid of side $s$ meet the edge.
 
-\emph{Step 4: adding over the depths.} The split cells have the sides $s_k=s_0/2^k$ with $0\le k\le m-1$. At
+\emph{Step 4: adding over the depths.} The split cells have the sides
+$s_k=s_0/2^k$ with $0\le k\le m-1$. At
 the depth $k$ they are distinct cells of the grid $G_k$
 (\cref{prop:qtbasic}(c)), and all of them meet the edge, since that is
 the rule for splitting; so by Step~3 there are at most $4(P/s_k+r)$ of
@@ -348,7 +352,8 @@ a geometric sum:
   \sum_{k=0}^{m-1}\frac1{s_k}=\frac1{s_0}\sum_{k=0}^{m-1}2^k
   =\frac{2^m-1}{s_0}=\frac1h-\frac1{s_0}<\frac1h ,
 \]
-using $\sum_{k=0}^{m-1}2^k=2^m-1$ and $s_0=2^mh$. Each depth allows twice as many split cells as the one before, so the
+using $\sum_{k=0}^{m-1}2^k=2^m-1$ and $s_0=2^mh$. Each depth allows twice as
+many split cells as the one before, so the
 deepest ones count most: the last term alone, $1/s_{m-1}=1/(2h)$, is half
 of the bound $1/h$. Hence
 \[
@@ -361,7 +366,8 @@ $1+3\times\text{number of splits}<1+12P/h+12rm$.
 \begin{inwords}
 The leaves are about the edge, not about the area. Halving $h$ about
 doubles the bound on the number of leaves, where it quadruples the number
-of cells of a uniform grid. The other term, $12rm$, stays small. Since $h=s_0/2^m$, the number of
+of cells of a uniform grid. The other term, $12rm$, stays small. Since
+$h=s_0/2^m$, the number of
 depths is $m=\log_2(s_0/h)$: halving $h$ adds $1$ to $m$, so it adds only
 $12r$ to this term, while it doubles $12P/h$. For the potato lawn at
 $h=2.5$: $12rm=12\times2\times7=\cnum{qtrm}$, against
@@ -375,7 +381,8 @@ further hole would add one closed curve. The area of the lawn is
 $A=\cnum{qtA}$. The root $Q_0$ is the square
 $[-160,160]^2$ on which the grid filter of \cref{ch:bayes} works: it
 contains the lawn, which spans $\cnum{qtxmin}$ to $\cnum{qtxmax}$ along
-$x$ and $\cnum{qtymin}$ to $\cnum{qtymax}$ along $y$, and its side is $s_0=320$. Each value of $h$ in the
+$x$ and $\cnum{qtymin}$ to $\cnum{qtymax}$ along $y$, and its side is
+$s_0=320$. Each value of $h$ in the
 table is $320/2^m$, from $h=40$ ($m=3$) to $h=2.5$ ($m=7$), as the
 definition requires. For each
 $h$, the table gives the number of leaves of the quadtree, the number of
@@ -416,7 +423,8 @@ $\cnum{qtlawn7}/\cnum{qtleaves7}=\cnum{qtratio7}$ at $h=2.5$.
 cells for each arc of length $s$, the worst case; a typical arc meets
 fewer. How many, on average, is a classical result of integral geometry,
 quoted here without proof (it is Buffon's needle problem, extended to
-curves by the Cauchy--Crofton formula; see Santal\'o in the references): averaged over
+curves by the Cauchy--Crofton formula; see Santal\'o in the references):
+averaged over
 the position and the orientation of a grid of side $s$, a curve of length
 $\ell$ crosses $2\ell/(\pi s)$ of its vertical lines and as many of its
 horizontal lines. Each crossing takes the curve into a new cell, so it
@@ -442,7 +450,8 @@ about $A/h^2$ cells, the quadtree about $3.8\,P/h$ leaves, a ratio of
   \frac{A/h^2}{3.8\,P/h}=\frac{A}{3.8\,P\,h}.
 \]
 The quadtree pays off when this ratio is large, that is when $h$ is much
-smaller than $A/P$, here $\cnum{qtA}/\cnum{qtP}=\cnum{qtAP}$: when the cells are small
+smaller than $A/P$, here $\cnum{qtA}/\cnum{qtP}=\cnum{qtAP}$: when the cells
+are small
 compared with the lawn.
 
 \section{Finding the leaf of a point}
@@ -542,7 +551,8 @@ contains $\p_t$:
   =\sum_\ell T_{\ell\ell'}\,b_\ell ,
 \]
 with the \emph{transition probabilities}
-$T_{\ell\ell'}=\Pr(\p_{t+1}\in\ell'\mid\p_t\in\ell)$. For the motion, use the model of the grid filter (\cref{prop:conv}): the
+$T_{\ell\ell'}=\Pr(\p_{t+1}\in\ell'\mid\p_t\in\ell)$. For the motion, use the
+model of the grid filter (\cref{prop:conv}): the
 robot moves by
 \[
   \p_{t+1}=\p_t+\vect d_t+\w_t ,
@@ -553,7 +563,8 @@ Gaussian noise independent of $\p_t$. Take the noise round,
 $\w_t\sim\Normal(\vect0,\sigma^2I)$, with the same spread $\sigma$ in
 every direction, as the grid filter of \cref{ch:bayes} does; take
 $\sigma=1.2$, the kernel parameter of its code ($0.3$ cell of $4$ units,
-\cref{sec:grid}), for its steps of $4$. The condition $\p_t\in\ell$ does not fix $\p_t$, so approximate it by
+\cref{sec:grid}), for its steps of $4$. The condition $\p_t\in\ell$ does not
+fix $\p_t$, so approximate it by
 putting the robot at the centre of its leaf, $\p_t=\vect c_\ell$:
 \[
   T_{\ell\ell'}\approx\Pr(\p_{t+1}\in\ell'\mid\p_t=\vect c_\ell).
@@ -564,8 +575,10 @@ Gaussian with the mean $\vect\mu=\vect c_\ell+\vect d_t$ and the
 covariance $\sigma^2I$. Its two coordinates are independent, because the
 covariance is diagonal, and for a Gaussian $X$ with mean $\mu$ and
 standard deviation $\sigma$,
-$\Pr(a\le X\le b)=\Phi\bigl((b-\mu)/\sigma\bigr)-\Phi\bigl((a-\mu)/\sigma\bigr)$,
-where $\Phi$ is the distribution function of the standard Gaussian. So, for the leaf $\ell'=[x_0,x_1]\times[y_0,y_1]$, $T_{\ell\ell'}$ is
+$\Pr(a\le X\le
+b)=\Phi\bigl((b-\mu)/\sigma\bigr)-\Phi\bigl((a-\mu)/\sigma\bigr)$,
+where $\Phi$ is the distribution function of the standard Gaussian. So, for
+the leaf $\ell'=[x_0,x_1]\times[y_0,y_1]$, $T_{\ell\ell'}$ is
 the probability that the first coordinate falls in $[x_0,x_1]$ times the
 probability that the second falls in $[y_0,y_1]$
 (\cref{fig:qtpredict}a):
@@ -590,7 +603,8 @@ since $\Phi$ is at most $1$ and increasing, and the second factor is at
 most $1$: such a leaf receives less than $3\times10^{-5}$. The same holds
 for a leaf more than $4\sigma$ to the left of $\vect\mu$, above it or
 below it. So $T_{\ell\ell'}$ needs to be computed only for the few leaves
-that meet the square of side $8\sigma$ centred at $\vect\mu$. The probability sent to out leaves is dropped and the rest is
+that meet the square of side $8\sigma$ centred at $\vect\mu$. The probability
+sent to out leaves is dropped and the rest is
 renormalised, which is the mask of \cref{ch:bayes}. On a uniform grid,
 the same formula is the prediction of the grid filter with all the mass
 of each cell put at its centre, a reading that \cref{sec:gs-problem}
@@ -613,14 +627,17 @@ five steps: the belief is left behind (the rounding of
 \cref{sec:gs-problem}, at its worst).
   \item \emph{The belief cannot be sharp.} The filter stores one number
         per leaf, the probability that the robot is in it, and reads it
-        as spread evenly over the leaf. Suppose that, after a few good measurements, the belief is a narrow
+        as spread evenly over the leaf. Suppose that, after a few good
+        measurements, the belief is a narrow
 bump: a Gaussian around some point, with a standard deviation of $2$
 units along each axis, so that the robot is very probably within $4$
 units of that point. On the uniform grid of side $4$, this bump covers a
 few cells around the point. In a leaf of side $40$ all
         of it is one number, spread over the whole leaf: the position
-        along $x$ is then uniform on an interval of length $40$, with the standard deviation $40/\sqrt{12}\approx11.5$ units instead of
-the $2$ of the bump (a uniform distribution on an interval of length $L$ has the variance
+        along $x$ is then uniform on an interval of length $40$, with the
+        standard deviation $40/\sqrt{12}\approx11.5$ units instead of
+the $2$ of the bump (a uniform distribution on an interval of length $L$ has
+the variance
 $L^2/12$). Inside a large leaf, the filter cannot know the robot
         better than ``somewhere in this leaf''.
 \end{itemize}
@@ -632,7 +649,8 @@ is on the lawn, and that place moves with the robot. So the cells of the
 belief should be chosen from the belief, not from the map. One way is to let the
 probabilities drive the splitting: after each update, split a leaf whose
 probability is above a threshold, down to the side $h$, and merge four
-sibling leaves whose total probability is below another threshold. The mask still decides which leaves are out, and a leaf is split when it
+sibling leaves whose total probability is below another threshold. The mask
+still decides which leaves are out, and a leaf is split when it
 is mixed or when it carries much probability.
 
 Thrun, Burgard and Fox call a

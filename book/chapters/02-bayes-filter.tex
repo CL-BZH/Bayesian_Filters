@@ -308,7 +308,8 @@ function $f$, which all exist.
 \emph{The same thing as a formula.} A distribution is known once the
 average under it of every function $g$ of the pose is known (as in
 \cref{sec:assumptions}: $g(\x)=\x$ gives the mean, and the indicator of a
-region, $1$ inside and $0$ outside, gives the probability of the region).\footnote{This
+region, $1$ inside and $0$ outside, gives the probability of the
+region).\footnote{This
 view of a distribution, through the averages it gives to functions, is
 developed in the companion book (Section~20.7 there), with the
 distributions of L.~Schwartz and the $\delta$ notation in which
@@ -491,7 +492,8 @@ function $a$ made of a peak and a plateau (row~1). Each column is one
 point $p$ (dashed line). Row~2: the weight $g(p-y)$ given to each value
 $a(y)$, centred at $p$. Row~3: the product of the two, whose area is
 $(a\ast g)(p)$. Row~4: $a\ast g$ at every $p$ (blue) over $a$ (grey); the
-dot is the value of the column. At $p=2$ the peak is lowered ($0.157$ against $0.399$); at $p=5$, where the plateau starts, half of the weight
+dot is the value of the column. At $p=2$ the peak is lowered ($0.157$ against
+$0.399$); at $p=5$, where the plateau starts, half of the weight
 falls on it, and the value is half its height ($0.088$ against
 $0.175$); at $p=7$, in the middle of the plateau, the value is almost its height
 ($0.174$ against $0.175$: the blur loses its far tails beyond the ends
@@ -521,7 +523,8 @@ lawn, which has no past and no future, so a symmetric $g$, which weighs
 both sides of $p$ alike, is the natural choice. In time, the Bayes filter
 is causal: the belief at time $t$ uses only the measurements up to $t$.}
 A Gaussian $g$ gives a centred moving average whose weights fall off with the
-distance (\cref{fig:convread}, row~2), as in the predict panel of \cref{fig:bayescycle}.
+distance (\cref{fig:convread}, row~2), as in the predict panel of
+\cref{fig:bayescycle}.
 
 \emph{The probabilistic meaning.} If $a$ is the density of a random
 vector $X$ and $g$ that of an independent $W$, then $a\ast g$ is the
@@ -556,7 +559,8 @@ go line by line; the reason for each line is given on its right.%
 % on the same page as their marks
 \addtocounter{footnote}{1}%
 \footnotetext{The order of two integrals can be swapped when the
-integrand is non-negative (Tonelli's theorem, Theorem~18.12 of the companion book); here it is a product of an
+integrand is non-negative (Tonelli's theorem, Theorem~18.12 of the companion
+book); here it is a product of an
 indicator and two densities.}%
 \addtocounter{footnote}{1}%
 \footnotetext{The integral in brackets is the definition of
@@ -677,7 +681,8 @@ $\Cov(X+W)=(1+c)\Cov X$, the same ellipse enlarged by $\sqrt{1+c}$
 summary: the density itself changes shape too, as the peak of
 \cref{fig:convread} shows, lowered and spread.
 
-\emph{Finally, the order does not matter.} The change of variable $\vect q'=\p-\vect q$
+\emph{Finally, the order does not matter.} The change of variable $\vect
+q'=\p-\vect q$
 gives $\int a(\vect q')\,g(\p-\vect q')\,\mathrm d\vect q'$, so
 $a\ast g=g\ast a$.
 
@@ -808,7 +813,8 @@ prediction and measures how fast a grid belief spreads.
 
 The update \eqref{eq:update},
 $\bel(\p)=\eta\,p(\z\mid\p)\,\belbar(\p)$, multiplies the predicted
-density by the likelihood and renormalises. On the grid, write $\bar b_i$ for the
+density by the likelihood and renormalises. On the grid, write $\bar b_i$ for
+the
 predicted probability of the cell $C_i$, and integrate
 \eqref{eq:update} over that cell:
 \begin{align*}
@@ -898,7 +904,8 @@ On a real robot this mask is the \emph{map}. Robot navigation software
 stores it as an \emph{occupancy grid}, whose cells are free, occupied or
 unknown, and Monte Carlo localisation gives zero weight to particles in
 occupied cells; the particle filter of \cref{ch:particle} gives zero
-likelihood to particles more than 5 units off the lawn. For a mower with an RTK GPS, walking once around the lawn
+likelihood to particles more than 5 units off the lawn. For a mower with an
+RTK GPS, walking once around the lawn
 records its edge, and the mask follows.
 
 \section{Two bumps}
@@ -1070,7 +1077,8 @@ position of the wrong bump, and $e_j=\rho_j(\tilde{\p})-\rho_j(\p)$ its
 \emph{range errors}.
 
 First, the update acts on the ratio of the two masses through the ratio
-of the likelihoods. Treat each bump as if its mass were at one point: $m_{\tilde{\p}}$
+of the likelihoods. Treat each bump as if its mass were at one point:
+$m_{\tilde{\p}}$
 at $\tilde{\p}$ and $m_{\p}$ at $\p$ before the update. The update
 \eqref{eq:update} multiplies each mass by the likelihood at its point and
 by the same constant $\eta$, so after the update
@@ -1127,7 +1135,8 @@ uniform start is cut off by the edges of the lawn, which are not symmetric
 about that line): two bumps. Both survive for a few measurements, and at
 measurements 4 and 5 the \emph{wrong} one carries more mass than the right
 one (at measurement 5, $\cnum{tb5c8}$ against $1-\cnum{tb5c8}$ on the two
-sides of the line; notebook~01 prints these masses for the first ten measurements). As
+sides of the line; notebook~01 prints these masses for the first ten
+measurements). As
 the robot drives on, the wrong bump stops agreeing with the ranges: by
 measurement 8 it has disappeared, and the belief then follows the robot.}
 \label{fig:gridbimodal}
@@ -1152,16 +1161,26 @@ the update (notebook~01 prints all of them).
 $k$ & gap & $e_1$ & $e_2$ & $v_1$ & $v_2$ & update & two & mass on the\\
  & & & & & & factor & points & wrong side\\
 \midrule
-11 & $\cnum{tb1c1}$ & $\cnum{tb1c2}$ & $\cnum{tb1c3}$ & $\cnum{tb1c4}$ & $\cnum{tb1c5}$ & $\cnum{tb1c6}$ & $\cnum{tb1c7}$ & $\cnum{tb1c8}$\\
-2 & $\cnum{tb2c1}$ & $\cnum{tb2c2}$ & $\cnum{tb2c3}$ & $\cnum{tb2c4}$ & $\cnum{tb2c5}$ & $\cnum{tb2c6}$ & $\cnum{tb2c7}$ & $\cnum{tb2c8}$\\
-3 & $\cnum{tb3c1}$ & $\cnum{tb3c2}$ & $\cnum{tb3c3}$ & $\cnum{tb3c4}$ & $\cnum{tb3c5}$ & $\cnum{tb3c6}$ & $\cnum{tb3c7}$ & $\cnum{tb3c8}$\\
-4 & $\cnum{tb4c1}$ & $\cnum{tb4c2}$ & $\cnum{tb4c3}$ & $\cnum{tb4c4}$ & $\cnum{tb4c5}$ & $\cnum{tb4c6}$ & $\cnum{tb4c7}$ & $\cnum{tb4c8}$\\
-5 & $\cnum{tb5c1}$ & $\cnum{tb5c2}$ & $\cnum{tb5c3}$ & $\cnum{tb5c4}$ & $\cnum{tb5c5}$ & $\cnum{tb5c6}$ & $\cnum{tb5c7}$ & $\cnum{tb5c8}$\\
-6 & $\cnum{tb6c1}$ & $\cnum{tb6c2}$ & $\cnum{tb6c3}$ & $\cnum{tb6c4}$ & $\cnum{tb6c5}$ & $\cnum{tb6c6}$ & $\cnum{tb6c7}$ & $\cnum{tb6c8}$\\
-7 & $\cnum{tb7c1}$ & $\cnum{tb7c2}$ & $\cnum{tb7c3}$ & $\cnum{tb7c4}$ & $\cnum{tb7c5}$ & $\cnum{tb7c6}$ & $\cnum{tb7c7}$ & $\cnum{tb7c8}$\\
-8 & $\cnum{tb8c1}$ & $\cnum{tb8c2}$ & $\cnum{tb8c3}$ & $\cnum{tb8c4}$ & $\cnum{tb8c5}$ & $\cnum{tb8c6}$ & $\cnum{tb8c7}$ & $\cnum{tb8c8}$\\
-9 & $\cnum{tb9c1}$ & $\cnum{tb9c2}$ & $\cnum{tb9c3}$ & $\cnum{tb9c4}$ & $\cnum{tb9c5}$ & $\cnum{tb9c6}$ & $\cnum{tb9c7}$ & $\cnum{tb9c8}$\\
-10 & $\cnum{tb10c1}$ & $\cnum{tb10c2}$ & $\cnum{tb10c3}$ & $\cnum{tb10c4}$ & $\cnum{tb10c5}$ & $\cnum{tb10c6}$ & $\cnum{tb10c7}$ & $\cnum{tb10c8}$\\
+11 & $\cnum{tb1c1}$ & $\cnum{tb1c2}$ & $\cnum{tb1c3}$ & $\cnum{tb1c4}$ &
+$\cnum{tb1c5}$ & $\cnum{tb1c6}$ & $\cnum{tb1c7}$ & $\cnum{tb1c8}$\\
+2 & $\cnum{tb2c1}$ & $\cnum{tb2c2}$ & $\cnum{tb2c3}$ & $\cnum{tb2c4}$ &
+$\cnum{tb2c5}$ & $\cnum{tb2c6}$ & $\cnum{tb2c7}$ & $\cnum{tb2c8}$\\
+3 & $\cnum{tb3c1}$ & $\cnum{tb3c2}$ & $\cnum{tb3c3}$ & $\cnum{tb3c4}$ &
+$\cnum{tb3c5}$ & $\cnum{tb3c6}$ & $\cnum{tb3c7}$ & $\cnum{tb3c8}$\\
+4 & $\cnum{tb4c1}$ & $\cnum{tb4c2}$ & $\cnum{tb4c3}$ & $\cnum{tb4c4}$ &
+$\cnum{tb4c5}$ & $\cnum{tb4c6}$ & $\cnum{tb4c7}$ & $\cnum{tb4c8}$\\
+5 & $\cnum{tb5c1}$ & $\cnum{tb5c2}$ & $\cnum{tb5c3}$ & $\cnum{tb5c4}$ &
+$\cnum{tb5c5}$ & $\cnum{tb5c6}$ & $\cnum{tb5c7}$ & $\cnum{tb5c8}$\\
+6 & $\cnum{tb6c1}$ & $\cnum{tb6c2}$ & $\cnum{tb6c3}$ & $\cnum{tb6c4}$ &
+$\cnum{tb6c5}$ & $\cnum{tb6c6}$ & $\cnum{tb6c7}$ & $\cnum{tb6c8}$\\
+7 & $\cnum{tb7c1}$ & $\cnum{tb7c2}$ & $\cnum{tb7c3}$ & $\cnum{tb7c4}$ &
+$\cnum{tb7c5}$ & $\cnum{tb7c6}$ & $\cnum{tb7c7}$ & $\cnum{tb7c8}$\\
+8 & $\cnum{tb8c1}$ & $\cnum{tb8c2}$ & $\cnum{tb8c3}$ & $\cnum{tb8c4}$ &
+$\cnum{tb8c5}$ & $\cnum{tb8c6}$ & $\cnum{tb8c7}$ & $\cnum{tb8c8}$\\
+9 & $\cnum{tb9c1}$ & $\cnum{tb9c2}$ & $\cnum{tb9c3}$ & $\cnum{tb9c4}$ &
+$\cnum{tb9c5}$ & $\cnum{tb9c6}$ & $\cnum{tb9c7}$ & $\cnum{tb9c8}$\\
+10 & $\cnum{tb10c1}$ & $\cnum{tb10c2}$ & $\cnum{tb10c3}$ & $\cnum{tb10c4}$ &
+$\cnum{tb10c5}$ & $\cnum{tb10c6}$ & $\cnum{tb10c7}$ & $\cnum{tb10c8}$\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -1175,7 +1194,8 @@ Three phases appear.
         about $2$ of $1$ and the noise decides their direction. At
         measurements 4 and 5 it favours the wrong bump: the range noises
         on $\bell_2$ were $v_2=\cnum{tb4c5}$ and $\cnum{tb5c5}$ (the
-        measured ranges were short), and the wrong track is also closer to $\bell_2$
+        measured ranges were short), and the wrong track is also closer to
+        $\bell_2$
         than the robot ($e_2=\cnum{tb4c3}$ and $\cnum{tb5c3}$), so its
         ranges fit the measurements better. The wrong side then carries
         $\cnum{tb5c8}$ of the mass.
@@ -1207,7 +1227,8 @@ where the robot certainly is not.
 The grid is exact up to discretisation and can represent any belief. Its
 cost is the number of cells, and every step touches every cell. If the
 state has $d$ coordinates and each is cut into $n$ intervals, the grid has
-$n^d$ cells. With $n=80$: $6\,400$ cells for the position, about half a million for the
+$n^d$ cells. With $n=80$: $6\,400$ cells for the position, about half a
+million for the
 pose $(x,y,\theta)$ (the classic \emph{Markov localisation} of the 1990s,
 feasible), $2.6\times10^{11}$ for a pose with its three velocities (six
 dimensions). And at any
@@ -1223,10 +1244,12 @@ ways out, and the rest of the book follows both:
 
 \begin{practice}[\nb{01\_bayes\_filter.ipynb}, \code{grid.py}]
 \code{GridFilter} implements the predict and update steps above on cells
-4 units wide ($80\times80$ cells), with \code{sensor="range"} or \code{"range\_bearing"}. The notebook
+4 units wide ($80\times80$ cells), with \code{sensor="range"} or
+\code{"range\_bearing"}. The notebook
 reproduces \cref{fig:gridbimodal} and compares the grid filter with dead
 reckoning: with two noisy ranges per step, its median error after step 20
-is $\cnum{nbgridmedian}$, less than half the range noise $\sigma_r=5$, although the cells are
+is $\cnum{nbgridmedian}$, less than half the range noise $\sigma_r=5$,
+although the cells are
 4~units wide. Things to try:
 switch to range--bearing (a bearing tells the side of the axis and the
 ambiguity disappears), use all four landmarks, or enlarge the cells.
@@ -1420,20 +1443,25 @@ the summed covariance.
 known heading, each prediction is
 $\belbar=\bel(\,\cdot-\vect d)\ast\Normal(\vect0,\Sigma)$: it shifts the
 belief by the displacement $\vect d$ and blurs it with
-$\Normal(\vect0,\Sigma)$. The shifts only move the belief, and a shift commutes with a blur: in
+$\Normal(\vect0,\Sigma)$. The shifts only move the belief, and a shift
+commutes with a blur: in
 terms of random vectors, the position after the predictions is
 $X+\sum_k\vect d_k+\sum_kW_k$, so the shifts add up to one shift and the
 independent noises to one noise $\Normal\bigl(\vect0,\sum_k\Sigma_k\bigr)$,
-here $t\Sigma$ for a constant $\Sigma$. The result merges two blurs into one; each merge removes one blur, so
+here $t\Sigma$ for a constant $\Sigma$. The result merges two blurs into one;
+each merge removes one blur, so
 $t-1$ merges turn the $t$ blurs into one. Step by step: the first two
 blurs are one blur with $\Normal(\vect0,2\Sigma)$, merged with the third
 they give $\Normal(\vect0,3\Sigma)$, and after the $(t-1)$-th merge, which
-brings in the last blur, one blur with $\Normal(\vect0,t\Sigma)$. Along a direction
+brings in the last blur, one blur with $\Normal(\vect0,t\Sigma)$. Along a
+direction
 $\vect u$, the standard deviation of that blur is
 $\sqrt{t\,\vect u\T\Sigma\vect u}=\sqrt t\,\sqrt{\vect u\T\Sigma\vect u}$:
-the width of the belief grows like $\sqrt t$. On a real grid the belief widens faster than this, still like $\sqrt t$:
+the width of the belief grows like $\sqrt t$. On a real grid the belief widens
+faster than this, still like $\sqrt t$:
 the discretisation adds a small blur of its own at each prediction
-(\cref{app:gridshift}), and notebook~01 measures it. This assumes a known heading, as in
+(\cref{app:gridshift}), and notebook~01 measures it. This assumes a known
+heading, as in
 \cref{prop:conv}. When the heading itself is
 uncertain, its errors accumulate and turn into sideways errors that grow
 faster. On a straight path with steps of length $s$ and a heading noise
@@ -1571,7 +1599,8 @@ wide.
         under one assumption: the robot moves as if there were no edge,
         and we learn afterwards that it is still on the lawn, as in~(a).
         A real mower does not move like that near the edge: its boundary
-        wire or its geofence stops it or turns it back (\cref{sec:grid}). So the masking is
+        wire or its geofence stops it or turns it back (\cref{sec:grid}). So
+        the masking is
         an approximation, good when little of the belief lies within a
         few standard deviations of the blur from the edge.
   \item The square of side $320$, with cells $4$ units wide, has

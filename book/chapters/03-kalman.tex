@@ -26,7 +26,8 @@ matrix, and $\Cov(X)=\Cov(X,X)$. For matrices $A$ and $B$,
   =A\,\E\bigl[(X-\bmu_x)(Y-\bmu_y)\T\bigr]\,B\T=A\Cov(X,Y)B\T,
 \]
 because $AX$ has the mean $A\bmu_x$, $(B(Y-\bmu_y))\T=(Y-\bmu_y)\T B\T$,
-and constant matrices come out of an expectation. Two vectors are \emph{uncorrelated} if
+and constant matrices come out of an expectation. Two vectors are
+\emph{uncorrelated} if
 $\Cov(X,Y)=0$. A symmetric matrix $\Sigma$ is \emph{positive
 semi-definite}, written $\Sigma\succeq0$, if
 $\vect a\T\Sigma\vect a\ge0$ for every vector $\vect a$, and
@@ -34,7 +35,14 @@ $\vect a\T\Sigma\vect a\ge0$ for every vector $\vect a$, and
 $\vect a\T\Sigma\vect a>0$ for every $\vect a\neq\vect0$. Every covariance
 matrix is positive semi-definite, because $\vect a\T\Cov(X)\,\vect a$ is
 the variance of the number $\vect a\T X$. It is positive definite when no
-combination of the coordinates of $X$ is known exactly. Finally, two
+non-zero linear combination of the coordinates of $X$ is known exactly.
+A positive definite $\Sigma$ can be written $\Sigma=LL\T$ with $L$ lower
+triangular and invertible, its \emph{Cholesky factor} (Corollary~3.11 of
+the companion book). A positive semi-definite $\Sigma$ that is
+invertible is positive definite: if $\vect a\T\Sigma\vect a=0$, then
+$\Sigma\vect a=\vect0$ (the minimum $0$ of $\vect b\mapsto\vect
+b\T\Sigma\vect b\ge0$ is reached at $\vect a$, where the gradient
+$2\Sigma\vect a$ vanishes), so $\vect a=\vect0$. Finally, two
 vectors $X$ and $Y$ are called \emph{jointly Gaussian} when the vector
 $(X,Y)$ obtained by stacking them is Gaussian in the sense of the next
 definition.
@@ -55,10 +63,18 @@ When $\Sigma$ is positive definite, such a vector has the density
 This is a consequence of the definition, proved in \cref{lem:dichotomy}.
 
 The level sets of this density are ellipsoids centred at $\bmu$
-(ellipses in the plane, \cref{fig:gaussian}, left). Their axes point along
+(ellipses in the plane, as in \cref{fig:gaussian}, left, below). Their axes
+point along
 the eigenvectors of $\Sigma$, and the half-length of each axis is
 proportional to the standard deviation in its direction, the square root
-of the eigenvalue. The figures of this book draw a planar Gaussian as its
+of the eigenvalue. Indeed, by the spectral theorem (Theorem~5.9 of the
+companion book) $\Sigma=U\diag(\lambda_1,\dots,\lambda_n)U\T$ with $U$
+orthogonal and $\lambda_i>0$; with $\vect y=U\T(\x-\bmu)$, the
+coordinates of $\x-\bmu$ along the eigenvectors,
+$(\x-\bmu)\T\Sigma^{-1}(\x-\bmu)=\sum_iy_i^2/\lambda_i$, and the level set
+$\sum_iy_i^2/\lambda_i=k^2$ is the ellipsoid with half-axes
+$k\sqrt{\lambda_i}$ along the eigenvectors. The figures of this book draw a
+planar Gaussian as its
 ``$2\sigma$ ellipse'', the level set whose half-axes are twice these
 standard deviations; it contains $86\%$ of the probability. Here is
 why. Write $X=\bmu+L\vect g$ with $LL\T=\Sigma$, as in the proof of
@@ -96,6 +112,35 @@ about it.
         $uG=um+u\sqrt v\,G_0$ with $G_0$ standard, which gives the factor
         $e^{\ii um}$ and replaces $u^2$ by $u^2v$.
 \end{itemize}
+
+\begin{lemma}{What $\Normal(\bmu,\Sigma)$ means}{gaussparams}
+If $X\sim\Normal(\bmu,\Sigma)$, then $\E[X]=\bmu$ and $\Cov(X)=\Sigma$,
+and the distribution of $X$ is determined by $(\bmu,\Sigma)$. For every
+$\bmu$ and every symmetric $\Sigma\succeq0$ such a vector exists.
+\end{lemma}
+
+\begin{proof}
+\emph{Mean.} For every $\vect a$, $\E[\vect a\T X]=\vect a\T\bmu$; with
+$\vect a$ the $i$-th basis vector this is $\E[X_i]=\mu_i$.
+\emph{Covariance.} For every $\vect a$,
+$\vect a\T\Cov(X)\vect a=\Var(\vect a\T X)=\vect a\T\Sigma\vect a$, so
+the symmetric matrix $D=\Cov(X)-\Sigma$ has $\vect a\T D\vect a=0$ for
+all $\vect a$. Then for all $\vect a,\vect b$,
+$2\vect a\T D\vect b=(\vect a+\vect b)\T D(\vect a+\vect b)-\vect a\T
+D\vect a-\vect b\T D\vect b=0$, so $D=0$.
+\emph{Uniqueness.} By the scalar fact above with $u=1$ and $G=\vect a\T X$,
+$\E[e^{\ii\vect a\T X}]=e^{\ii\vect a\T\bmu-\vect a\T\Sigma\vect a/2}$,
+which depends on $(\bmu,\Sigma)$ only; by the uniqueness theorem, so does
+the distribution of $X$.
+\emph{Existence.} Write $\Sigma=LL\T$, for instance with
+$L=U\diag(\sqrt{\lambda_i})$ from the spectral theorem, and let $\vect g$
+be a vector of $n$ independent standard normals. Then
+$X=\bmu+L\vect g$ works: $\vect a\T X=\vect a\T\bmu+\sum_ic_ig_i$ with
+$\vect c=L\T\vect a$, and its characteristic function is
+$e^{\ii u\vect a\T\bmu}\prod_i e^{-u^2c_i^2/2}=e^{\ii u\vect a\T\bmu-u^2\vect
+a\T\Sigma\vect a/2}$ (independent factors), that of the Gaussian with
+mean $\vect a\T\bmu$ and variance $\norm{\vect c}^2=\vect a\T\Sigma\vect a$.
+\end{proof}
 
 \begin{lemma}{Affine maps and sums}{affine}
 If $X\sim\Normal(\bmu,\Sigma)$, then $AX+\vect{b}\sim\Normal(A\bmu+\vect{b},
@@ -192,13 +237,16 @@ Let $X\sim\Normal(\bmu,\Sigma)$ in $\R^n$.
 \end{lemma}
 
 \begin{proof}
-(i) $\Sigma$ is positive definite, so $\Sigma=LL\T$ with $L$ invertible
-(Cholesky). Let $Z=L^{-1}(X-\bmu)$. By \cref{lem:affine}, $Z$ is Gaussian
+(i) $\Sigma$ is positive semi-definite and invertible, hence positive
+definite, so $\Sigma=LL\T$ with $L$ invertible (its Cholesky factor). Let
+$Z=L^{-1}(X-\bmu)$. By \cref{lem:affine}, $Z$ is Gaussian
 with mean $\vect0$ and covariance $L^{-1}\Sigma L^{-\mathsf T}=I$. Its
 components are jointly Gaussian and uncorrelated, hence independent
 standard normals (apply \cref{lem:uncorr} to the first component against
-the others, then to the second against the remaining ones, and so on), so $Z$ has the density
-$(2\pi)^{-n/2}\exp(-\tfrac12\norm{\vect z}^2)$. Since $X=\bmu+LZ$ is an invertible affine map of $Z$, the
+the others, then to the second against the remaining ones, and so on), so $Z$
+has the density
+$(2\pi)^{-n/2}\exp(-\tfrac12\norm{\vect z}^2)$. Since $X=\bmu+LZ$ is an
+invertible affine map of $Z$, the
 change-of-variables formula says that the density of $X$ at $\x$ is the
 density of $Z$ at the point $L^{-1}(\x-\bmu)$ that is mapped to $\x$,
 divided by $\lvert\det L\rvert$, the factor by which $L$ multiplies
@@ -284,15 +332,6 @@ $Y=\y$ is $\Normal(\vect0,\Cov E)$ shifted by $\bmu_x+K(\y-\bmu_y)$,
 which is the statement.
 \end{proof}
 
-\begin{inwords}
-Knowing $Y$ shifts our guess of $X$ by ``gain $\times$ surprise'': the
-surprise is how far $\y$ is from what we expected, and the gain
-$\Sigma_{xy}\Sigma_{yy}^{-1}$ is the regression coefficient of $X$ on $Y$,
-the slope of the best straight-line prediction of $X$ from $Y$.
-The uncertainty shrinks by the part of $X$ that $Y$ explains, and does not
-depend on the value $\y$ at all.
-\end{inwords}
-
 \begin{figure}[ht]
 \centering
 \includegraphics[width=\linewidth]{figures/ch03_gaussian.pdf}
@@ -308,6 +347,15 @@ to the more precise one, and is narrower than both.}
 \label{fig:gaussian}
 \end{figure}
 
+\begin{inwords}
+Knowing $Y$ shifts our guess of $X$ by ``gain $\times$ surprise'': the
+surprise is how far $\y$ is from what we expected, and the gain
+$\Sigma_{xy}\Sigma_{yy}^{-1}$ is the regression coefficient of $X$ on $Y$,
+the slope of the best straight-line prediction of $X$ from $Y$.
+The uncertainty shrinks by the part of $X$ that $Y$ explains, and does not
+depend on the value $\y$ at all.
+\end{inwords}
+
 \section{The filter}
 
 The Kalman filter applies to models in which the next state is a linear
@@ -315,6 +363,10 @@ function of the current state and of the control, and the measurement is a
 linear function of the state, each with added Gaussian noise. The matrix
 $F_t$ says how the state evolves by itself, $B_t$ how the control acts on
 it, and $H_t$ which combination of the state the sensor sees.
+
+Two symbols are used throughout the book: a bar marks a \emph{predicted}
+quantity (before the measurement), $\bx$ and $\bar P$; a hat marks an
+\emph{updated} estimate (after it), $\hx$, with covariance $P$.
 
 \begin{definition}{Linear-Gaussian model}{lgmodel}
 \begin{align*}
@@ -325,16 +377,13 @@ with $\x_0\sim\Normal(\hx_0,P_0)$, $R_t\succ0$, and all noises
 independent of each other and of $\x_0$.
 \end{definition}
 
-Two symbols are used throughout the book: a bar marks a \emph{predicted}
-quantity (before the measurement), $\bx$ and $\bar P$; a hat marks an
-\emph{updated} estimate (after it), $\hx$, with covariance $P$.
-
 \paragraph{The update in one dimension.} The heart of the filter is
 visible when the state is a single number $x$. Before the measurement,
 the filter believes $x\sim\Normal(\bar x,\bar P)$. A sensor reads
 $z=x+v$, with a noise $v\sim\Normal(0,R)$ independent of $x$. These are two
 noisy pieces of information about the same number: the prediction
-$\bar x$, of variance $\bar P$, and the reading $z$, of variance $R$. The pair $(x,z)$ is jointly Gaussian (\cref{lem:affine}), and, because
+$\bar x$, of variance $\bar P$, and the reading $z$, of variance $R$. The pair
+$(x,z)$ is jointly Gaussian (\cref{lem:affine}), and, because
 $x$ and $v$ are independent,
 \[
   \Cov(x,z)=\Cov(x,x+v)=\Var(x)+\Cov(x,v)=\bar P+0,\qquad
@@ -366,11 +415,13 @@ Three things can be read from these formulas.
 
 \begin{example}{One update in one dimension}{scalarkf}
 The prediction is $\Normal(0,4)$: the filter expects $x$ near $0$, give or
-take $2$. The sensor has noise variance $R=1$ and reads $z=2$. Then $K=\bar P/(\bar P+R)=4/(4+1)=0.8$: the sensor is four times more
+take $2$. The sensor has noise variance $R=1$ and reads $z=2$. Then $K=\bar
+P/(\bar P+R)=4/(4+1)=0.8$: the sensor is four times more
 precise than the prediction, so the estimate moves four fifths of the way
 towards the reading, $\hat x=\bar x+K(z-\bar x)=0+0.8\times(2-0)=1.6$. Its
 variance is $P=(1-K)\bar P=(1-0.8)\times4=0.8$, smaller than both $4$ and
-$1$; in precisions, $1/0.8=1.25=1/4+1/1$. This is the example drawn in \cref{fig:gaussian}, right.
+$1$; in precisions, $1/0.8=1.25=1/4+1/1$. This is the example drawn in
+\cref{fig:gaussian}, right.
 \end{example}
 
 The general filter is the same computation with matrices. It adds the
@@ -418,7 +469,10 @@ Gaussian (\cref{lem:affine}), with
   \Sigma_{yy}&=\Cov(H\x+\vv)=H\bar PH\T+R=S,
 \end{align*}
 the last line because the covariances of the independent $H\x$ and $\vv$
-add.
+add. $S$ is positive definite: for $\vect a\neq\vect0$,
+$\vect a\T S\vect a=(H\T\vect a)\T\bar P(H\T\vect a)+\vect a\T R\vect a
+\ge\vect a\T R\vect a>0$, since $\bar P\succeq0$ and $R\succ0$. So $S$ is
+invertible, and \cref{thm:conditioning} applies.
 
 \emph{Update.} \Cref{thm:conditioning}, with $X=\x$ and $Y=\z$, gives a
 Gaussian with the mean and covariance
@@ -475,7 +529,8 @@ For the gain:
 \begin{inwords}
 Information (inverse covariance) adds: what we knew, plus what the
 measurement tells, and the measurement's contribution $H\T R^{-1}H$ does
-not depend on what we knew. An update can only reduce the uncertainty, in every direction, as the
+not depend on what we knew. An update can only reduce the uncertainty, in
+every direction, as the
 next paragraph shows. A direction $\vect n$ that the sensor
 does not see ($H\vect n=\vect0$) receives no information from the
 measurement itself: $\vect n\T P^{-1}\vect n=\vect n\T\bar P^{-1}\vect n$.
@@ -579,11 +634,12 @@ noise:
   Q_t=G_t\diag(\sigma_s^2,\sigma_c^2)\,G_t\T ,
 \]
 the covariance following from $\Cov(AX)=A\Cov(X)A\T$, with
-$\Cov(\varepsilon_s,-\nu_{t+1})=\diag(\sigma_s^2,\sigma_c^2)$ for
+$\Cov\bigl((\varepsilon_s,-\nu_{t+1})\T\bigr)=\diag(\sigma_s^2,\sigma_c^2)$ for
 independent noises.
 This is the computation of \cref{sec:errors} again: an error on the
 distance moves the robot along its heading, and an error on the heading,
-here the compass error, moves it sideways by $s_t$ per radian. $G_t$ is the upper $2\times2$ block of the matrix
+here the compass error, moves it sideways by $s_t$ per radian. $G_t$ is the
+upper $2\times2$ block of the matrix
 $V=\bigl(\begin{smallmatrix}\cos\theta'&-s\sin\theta'\\\sin\theta'&s\cos\theta'\\0&1\end{smallmatrix}\bigr)$
 of \eqref{eq:firstorder}, whose columns give the effects on the pose of a
 distance error and of a heading error, with the heading $\theta'$ replaced
@@ -597,10 +653,12 @@ $Q_t$ is long along the heading (step noise) and thin across it (compass
 noise), and it turns with the robot. A time-varying $Q_t$ is no problem:
 nothing in \cref{thm:kf} needs it to be constant.
 
-\Cref{fig:kftrack} shows the filter on the standard run. Once it has
-settled (after the first 20 steps), its RMS position error is $1.99$,
-against $11.3$ for the raw GPS fixes (notebook~02): filtering divides the
-error by $11.3/1.99\approx5.7$.
+\Cref{fig:kftrack} shows the filter on the standard run (started at the
+true position with $P_0=\diag(10,10)$). Once it has
+settled (after the first 20 steps), its RMS position error is
+$\cnum{nbkfrms}$, against $\cnum{nbkfgps}$ for the raw GPS fixes
+(notebook~02): filtering divides the error by
+$\cnum{nbkfgps}/\cnum{nbkfrms}\approx\cnum{nbkfratio}$.
 
 \begin{figure}[ht]
 \centering
@@ -619,10 +677,12 @@ whole run.}
 When $F$, $H$, $Q$ and $R$ are fixed in advance, $P_t$ and $K_t$ do not
 depend on the measurements: only on these matrices and on $P_0$. (In the
 compass--GPS filter they depend on the compass readings, through $Q_t$,
-but not on the GPS fixes.) For a time-invariant model the predicted covariance obeys the
+but not on the GPS fixes.) For a time-invariant model the predicted covariance
+obeys the
 \emph{Riccati recursion} $\bar P\mapsto F\bigl(\bar P-\bar PH\T(H\bar PH\T
 +R)^{-1}H\bar P\bigr)F\T+Q$, which converges, under mild conditions, to a
-unique fixed point. (The conditions are called detectability and
+unique positive semi-definite fixed point. (The conditions are called
+detectability and
 stabilisability. Roughly: the sensor sees every direction of the state in
 which the error would otherwise grow, and the noise $Q$ excites every such
 direction. The general result is not proved here; see Bar-Shalom, Li and
@@ -660,11 +720,12 @@ $g(\bar P)=\bar Pr/(\bar P+r)+q$, whose derivative is
   =\frac{r^2}{(\bar P+r)^2}.
 \]
 After the first cycle $\bar P\ge q$, since $g(\bar P)\ge q$. On
-$[q,\infty)$, $0<g'\le c$ with $c=r^2/(q+r)^2<1$. By the mean value
-theorem, $\abs{g(a)-g(b)}=g'(\xi)\abs{a-b}\le c\,\abs{a-b}$ for $a,b$ in
+$[q,\infty)$, $0<g'\le\kappa$ with $\kappa=r^2/(q+r)^2<1$. By the mean value
+theorem, $\abs{g(a)-g(b)}=g'(\xi)\abs{a-b}\le\kappa\,\abs{a-b}$ for $a,b$ in
 that interval. With $b=\bar P_\infty$, a fixed point, the distance to
-$\bar P_\infty$ is multiplied by at most $c$ at each cycle, so after $t$
-more cycles it is at most $c^t$ times the initial distance, which tends to
+$\bar P_\infty$ is multiplied by at most $\kappa$ at each cycle, so after
+$t$ more cycles it is at most $\kappa^t$ times the initial distance, which
+tends to
 $0$: the recursion converges to $\bar P_\infty$ from any start.
 \end{proof}
 
@@ -674,33 +735,47 @@ $0$: the recursion converges to $\bar P_\infty$ from any start.
 \caption{The updated variance $P_t$ of the scalar model
 $x_{t+1}=x_t+w_t$, $z_t=x_t+v_t$, with $q=0.16$ and $r=64$ (the values of
 the robot along its heading), from an uncertain start $P_0=40$ (solid) and
-from an exactly known start $P_0=0$ (dashed). Both converge to the same $P_\infty$: the filter forgets
+from an exactly known start $P_0=0$ (dashed). Both converge to the same
+$P_\infty$: the filter forgets
 its initial uncertainty.}
 \label{fig:riccati}
 \end{figure}
 
-For the robot, $r=\sigma_{\mathrm{gps}}^2=64$ in both directions. Along
-the heading, $q=\sigma_s^2=0.4^2=0.16$, and
+For the robot, $r=\sigma_{\mathrm{gps}}^2=\cnum{kfr}$ in both directions.
+Along the heading, $q=\sigma_s^2=\cnum{kfqa}$, and
 \[
-  \bar P_\infty=\frac{0.16+\sqrt{0.16^2+4\times0.16\times64}}{2}
-  =\frac{0.16+6.402}{2}=3.28,\qquad P_\infty=3.28-0.16=3.12 .
+  \bar
+  P_\infty=\frac{\cnum{kfqa}+\sqrt{\cnum{kfqa}^2+4\times\cnum{kfqa}\times\cnum{kfr}}}{2}
+  =\frac{\cnum{kfqa}+\cnum{kfroota}}{2}=\cnum{kfpba},\qquad
+  P_\infty=\cnum{kfpba}-\cnum{kfqa}=\cnum{kfpa} .
 \]
-Across it, $q=(s\sigma_c)^2=(4\times0.02)^2=0.0064$, and the same formulas
-give $\bar P_\infty=(0.0064+1.280)/2=0.643$ and $P_\infty=0.64$. If the heading
-were constant, the RMS error would therefore settle at
-$\sqrt{3.12+0.64}=1.94$. Because the heading turns, the long axis of $Q_t$
-rotates and the two directions mix. Averaged over the headings, $Q_t$ is
-about $\tfrac12(0.16+0.0064)\,I=0.0832\,I$: with $q_1=0.16$ along the
-heading $c$ and $q_2=0.0064$ across it, the entries of $Q_t$ are
+Across it, $q=(s\sigma_c)^2=\cnum{kfqc}$ (with the step $s=\cnum{kfsteps}$),
+and the same formulas give
+$\bar P_\infty=(\cnum{kfqc}+\cnum{kfrootc})/2=\cnum{kfpbc}$ and
+$P_\infty=\cnum{kfpc}$. If the heading were constant, the RMS error would
+therefore settle at $\sqrt{\cnum{kfpa}+\cnum{kfpc}}=\cnum{kfconst}$. Because
+the heading turns, the long axis of $Q_t$
+rotates and the two directions mix. As a rough estimate, replace $Q_t$ by its
+average over the headings,
+$\tfrac12(\cnum{kfqa}+\cnum{kfqc})\,I=\cnum{kfqm}\,I$: with $q_1=\cnum{kfqa}$
+along the
+heading $c$ and $q_2=\cnum{kfqc}$ across it, the entries of $Q_t$ are
 $q_1\cos^2c+q_2\sin^2c$, $q_1\sin^2c+q_2\cos^2c$ on the diagonal and
 $(q_1-q_2)\sin c\cos c$ off it, and over a full turn $\cos^2$ and
-$\sin^2$ average to $\tfrac12$ and $\sin c\cos c$ to $0$. Then \cref{prop:steady} with $q=0.0832$ gives
-$\bar P_\infty=(0.0832+\sqrt{0.0832^2+4\times0.0832\times64})/2=2.35$ and
-$P_\infty=2.35-0.08=2.27$ per axis, a trace of $2\times2.27=4.5$. The filter's
-own covariance indeed settles around $\operatorname{tr}P\approx4.5$, i.e.\
-an RMS of $2.1$, and the measured RMS error over 20 runs (seeds 0 to 19,
-started at the true pose with $P_0=\diag(400,400)$, the first 20 steps
-left out) is $2.11$ (notebook~02). The filter's covariance is
+$\sin^2$ average to $\tfrac12$ and $\sin c\cos c$ to $0$. With $Q=qI$,
+$R=rI$ and a diagonal $P_0$, the recursion keeps $P$ diagonal, and each
+axis follows the scalar recursion of \cref{prop:steady}, which with
+$q=\cnum{kfqm}$ gives
+$\bar
+P_\infty=(\cnum{kfqm}+\sqrt{\cnum{kfqm}^2+4\times\cnum{kfqm}\times\cnum{kfr}})/2=\cnum{kfpbm}$
+and $P_\infty=\cnum{kfpbm}-\cnum{kfqmtwo}=\cnum{kfpm}$ per axis, a trace of
+$2\times\cnum{kfpm}=\cnum{kftrace}$. The filter's own covariance, with the
+rotating $Q_t$, settles a little lower: over 20 runs (seeds 0 to 19,
+started at the true pose with $P_0=\diag(400,400)$, the first 100 steps
+left out while the filter forgets $P_0$), its trace averages
+$\cnum{nbkftrace}$, a predicted RMS of $\cnum{nbkftracerms}$, and the
+measured RMS error is $\cnum{nbkfruns}$ (notebook~02). The filter's covariance
+is
 telling the truth, which is the subject of the next section.
 
 \section{Is the filter honest? NEES}
@@ -746,10 +821,20 @@ coordinates are independent standard normals (\cref{lem:uncorr}). Then
   =\vect g\T\vect g=\sum_{i=1}^ng_i^2 ,
 \]
 a sum of $n$ squared independent standard normals: $\chi^2_n$, of mean
-$n$, since each square has the mean $\E[g_i^2]=\Var(g_i)=1$. The $N$ runs are independent, so the sum
+$n$, since each square has the mean $\E[g_i^2]=\Var(g_i)=1$. The $N$ runs are
+independent, so the sum
 of their NEES is a sum of $nN$ squares of independent standard normals,
 that is $\chi^2_{nN}$.
 \end{proof}
+
+When $P_t$ depends on the data (in the compass--GPS filter through the
+compass readings, in the EKF through the Jacobians), the proposition
+applies given the data: conditionally on the data the NEES is $\chi^2_n$,
+whatever the data, so it is also $\chi^2_n$ unconditionally, and
+independent across independent runs. For the compass--GPS filter the
+hypothesis itself holds only approximately (its $Q_t$ is a first-order
+approximation, and its input is correlated with the noise), which is what
+\cref{fig:kfnees} tests.
 
 A two-sided $95\%$ acceptance band for the average NEES over $N$ runs is
 therefore
@@ -758,9 +843,9 @@ therefore
 \]
 where $\chi^2_k(p)$ is the $p$-quantile of $\chi^2_k$: the value below
 which $\chi^2_k$ falls with probability $p$. For example, with $n=2$
-and $N=50$ runs, $\chi^2_{100}(0.025)=74.2$ and
-$\chi^2_{100}(0.975)=129.6$, and the band is $[1.48,\,2.59]$
-(notebook~02). Above it, the
+and $N=50$ runs, $\chi^2_{100}(0.025)=\cnum{nbchilo}$ and
+$\chi^2_{100}(0.975)=\cnum{nbchihi}$, and the band is
+$[\cnum{nbbandlo},\,\cnum{nbbandhi}]$ (notebook~02). Above it, the
 filter is \emph{over-confident}: it claims more precision than it has.
 Below it, it is \emph{pessimistic}. For the test to be fair, the initial
 estimate must itself be drawn from the initial belief,
@@ -773,8 +858,9 @@ $P_0$ would make the first steps look pessimistic.
 \caption{Average NEES over 50 runs (log scale) for the Kalman filter of
 the linear robot (compass heading, GPS fixes with
 $\sigma_{\mathrm{gps}}=8$); grey: the $95\%$ band for $n=2$,
-$[1.48,\,2.59]$. Left: the correct $R$,
-inside the band. Middle: the filter believes that the standard deviation
+$[\cnum{nbbandlo},\,\cnum{nbbandhi}]$. Left: the correct $R$, inside the
+band at $\cnum{kfneesinside}\%$ of the steps (a consistent filter leaves a
+pointwise $95\%$ band about one step in twenty). Middle: the filter believes that the standard deviation
 of the GPS is 4 times smaller than it is ($R/16$): over-confident by an
 order of magnitude. Right: it believes it is 4 times larger ($16R$):
 pessimistic.}
@@ -944,8 +1030,9 @@ $\hat x_t=\bar x_t+K(z_t-\bar x_t)=(1-K)\bar x_t+Kz_t$, and the prediction
 $\bar x_t=\hat x_{t-1}+d_{t-1}$ adds the known displacement. Leaving the
 displacements aside, unrolling the recursion gives
 \[
-  \hat x_t=Kz_t+K(1-K)z_{t-1}+K(1-K)^2z_{t-2}+\cdots :
+  \hat x_t=Kz_t+K(1-K)z_{t-1}+K(1-K)^2z_{t-2}+\cdots+(1-K)^t\hat x_0 :
 \]
+for $t$ large the last term, the initial estimate, has vanished, and
 the fix of $k$ steps ago has the weight $K(1-K)^k$, and the weights add up
 to $K\sum_k(1-K)^k=K/K=1$. This is an \emph{exponential moving average},
 a causal one: only past fixes enter.
@@ -986,7 +1073,8 @@ steady state is
 \]
 against $0.049$ with the right $r$: the filter averages fewer fixes. The
 variance it reports is $P'_\infty=\bar P'_\infty-q=0.88-0.16=0.72$. The
-actual variance $P$ is the fixed point of the recursion above:
+actual variance $P^{\mathrm{true}}$, written $P$ in the next display, is
+the fixed point of the recursion above:
 \begin{align*}
   P&=(1-K')^2(P+q)+K'^2r
   &&\text{fixed point}\\

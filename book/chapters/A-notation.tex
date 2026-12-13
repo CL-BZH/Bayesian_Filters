@@ -3,16 +3,23 @@
 
 \section*{Symbols}
 
-\begin{center}
-\small
-\begin{tabular}{@{}p{3.5cm}p{6.3cm}p{4.6cm}@{}}
+{\small
+\begin{longtable}{@{}p{3.5cm}p{6.3cm}p{4.6cm}@{}}
 \toprule
 Symbol & Meaning & In the code\\
 \midrule
+\endfirsthead
+\toprule
+Symbol & Meaning & In the code\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
 $\x_t=(p^x_t,p^y_t,\theta_t)$ & pose at step $t$, $\theta\in[-\pi,\pi)$ &
   \code{run.truth[t]}\\
 $\uu_t=(s_t,\delta_t)$ & control: turn by $\delta$, then drive $s$ &
   \code{run.controls[t]}\\
+$n$, $T$ & dimension of the state; last step of a run & \\
 $\x_{0:t}$, $\z_{1:t}$ & the sequences $(\x_0,\dots,\x_t)$ (the
   trajectory), $(\z_1,\dots,\z_t)$ & \\
 $\theta'=\theta+\delta$, $\p'$ & intended heading and position after one
@@ -21,12 +28,20 @@ $\varphi$, $d$, $\q$ & actual heading, distance driven and position after
   one step & \\
 $e_\parallel$, $e_\perp$, $e_\theta$ & errors along the heading, sideways,
   and in heading & \\
-$\bepsilon_t\sim\Normal(\vect0,M)$ & control noise,
-  $M=\diag(\sigma_s^2,\sigma_\delta^2)$ & \code{world.motion\_cov}\\
+$\bepsilon_t=(\varepsilon_s,\varepsilon_\delta)$ & control noise (on the
+  step and on the turn), $\bepsilon_t\sim\Normal(\vect0,M)$ & \\
+$M=\diag(\sigma_s^2,\sigma_\delta^2)$ & its covariance &
+  \code{world.motion\_cov}\\
 $f$, $F$, $V$ & motion model and its Jacobians & \code{motion\_model},
   \code{motion\_jacobians}\\
 $Q_t=VMV\T$ & first-order covariance of one step's pose error (rank $2$)
   & \\
+$F_t$, $B_t$, $H_t$ & matrices of the linear-Gaussian model
+  $\x_{t+1}=F_t\x_t+B_t\uu_t+\w_t$, $\z_t=H_t\x_t+\vv_t$ & \\
+$\w_t$, $\vv_t$ & motion and measurement noise of that model,
+  $\Normal(\vect0,Q_t)$ and $\Normal(\vect0,R_t)$ & \\
+$\psi_t$ & heading during the drive of step $t$ (in the grid filter, the
+  compass reading) & \code{run.z\_compass[t]}\\
 $\pi_t$ & rule computing the control from the measurements,
   $\uu_t=\pi_t(\z_{1:t})$ & \\
 $n_\ell$, $\bell_j$ & number of landmarks; position of landmark $j$ &
@@ -46,20 +61,24 @@ $A\succ0$, $A\succeq0$ & positive definite, positive semi-definite & \\
 $\bel$, $\belbar$ & belief and predicted belief & \\
 $\hx$, $P$ / $\bx$, $\bar P$ & posterior / predicted mean and covariance &
   \code{flt.mean}, \code{flt.cov}\\
+$\hx_0$, $P_0$ & initial estimate and its covariance;
+  $P_0=\diag(\sigma_{xy}^2,\sigma_{xy}^2,\sigma_\theta^2)$ in the
+  uncertain-start runs & \\
 $\y$, $S$, $K$ & innovation, its covariance, gain & \\
 $\chi_j$, $W^{(m)}_j$, $W^{(c)}_j$ & sigma points and weights &
   \code{sigma\_points}, \code{merwe\_weights}\\
-$\x^{(i)}$, $w^{(i)}$ & particle $i$ and its normalised weight &
-  \code{pf.particles}, \code{pf.weights}\\
+$N$, $\x^{(i)}$, $w^{(i)}$ & number of particles; particle $i$ and its
+  normalised weight & \code{pf.particles}, \code{pf.weights}\\
 $\ESS$ & effective sample size & \code{effective\_sample\_size}\\
-$\NEES_t$ & $(\x_t-\hx_t)\T P_t^{-1}(\x_t-\hx_t)$ & \code{nees}\\
+$\NEES_t$ & $(\x_t-\hx_t)\T P_t^{-1}(\x_t-\hx_t)$, heading difference
+  wrapped & \code{nees}\\
+NIS & $\y\T S^{-1}\y$, the same test on the innovation & \\
+$J$ & least-squares cost of a trajectory (\cref{sec:smoothing}) & \\
 $\wrap$ & reduction of an angle to $[-\pi,\pi)$ & \code{wrap\_angle}\\
 $\operatorname{atan2}(y,x)$ & angle of the vector $(x,y)$ from the
   $x$-axis, in $(-\pi,\pi]$ & \code{np.arctan2}\\
 $\ii$ & imaginary unit, $\ii^2=-1$ (\cref{app:feynman}) & \code{1j}\\
-\bottomrule
-\end{tabular}
-\end{center}
+\end{longtable}}
 
 \section*{Indexing}
 

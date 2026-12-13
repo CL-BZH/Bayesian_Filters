@@ -44,11 +44,13 @@ with mean weights $W^{(m)}$ and covariance weights $W^{(c)}$:
   W^{(c)}_0=W^{(m)}_0+1-\alpha^2+\beta,\quad
   W^{(m)}_{\pm i}=W^{(c)}_{\pm i}=\frac1{2(n+\lambda)}.
 \]
-The \emph{unscented transform} of $\Normal(\bmu,\Sigma)$ through $g$ is
+The \emph{unscented transform} of $\Normal(\bmu,\Sigma)$ through $g$, an
+approximation of the mean and the covariance of $Y=g(X)$ for
+$X\sim\Normal(\bmu,\Sigma)$, is
 \[
-  \hat\y=\sum_jW^{(m)}_jg(\chi_j),\qquad
-  P_y=\sum_jW^{(c)}_j\bigl(g(\chi_j)-\hat\y\bigr)
-  \bigl(g(\chi_j)-\hat\y\bigr)\T .
+  \hat\bmu_Y=\sum_jW^{(m)}_jg(\chi_j),\qquad
+  \hat\Sigma_Y=\sum_jW^{(c)}_j\bigl(g(\chi_j)-\hat\bmu_Y\bigr)
+  \bigl(g(\chi_j)-\hat\bmu_Y\bigr)\T .
 \]
 \end{definition}
 
@@ -123,8 +125,8 @@ columns, $LL\T=\sum_iL_iL_i\T$.
 
 \begin{theorem}{The unscented mean is exact up to third order}{utorder}
 Let $X\sim\Normal(\bmu,\Sigma)$. If every component of $g$ is a
-polynomial of degree at most $3$, then $\hat\y=\E[g(X)]$. For a smooth
-$g$ with bounded fourth derivatives, $\hat\y-\E[g(X)]=O(\norm\Sigma^2)$,
+polynomial of degree at most $3$, then $\hat\bmu_Y=\E[g(X)]$. For a smooth
+$g$ with bounded fourth derivatives, $\hat\bmu_Y-\E[g(X)]=O(\norm\Sigma^2)$,
 whereas the linearised mean $g(\bmu)$ has an error of order
 $\norm\Sigma$ (\cref{prop:secondorder}).
 \end{theorem}
@@ -148,7 +150,8 @@ points),
         \cref{prop:secondorder}), for the sigma points by
         \cref{prop:moments}.
   \item \emph{Second-order term.} $\tfrac12\tr(\nabla^2g_i\Sigma)$ on both
-        sides. For $X$ this is the proof of \cref{prop:secondorder}. For the points, with the trace identity
+        sides. For $X$ this is the proof of \cref{prop:secondorder}. For the
+        points, with the trace identity
 $\vect\delta\T A\vect\delta=\tr(A\,\vect\delta\vect\delta\T)$ used there
 and \cref{prop:moments},
         \[
@@ -162,8 +165,12 @@ the two means coincide. Otherwise each side
 keeps a fourth-order remainder: $O(\norm\Sigma^2)$ for $X$ (proof of
 \cref{prop:secondorder}), and at most $C\norm{\vect\delta_j}^4\le
 C(n+\lambda)^2\norm\Sigma^2$ at each sigma point, since
-$\norm{L_i}^2\le\norm\Sigma$. The two means therefore differ by
-$O(\norm\Sigma^2)$.
+$\norm{L_i}^2=\norm{L\vect e_i}^2\le\norm L^2=\norm{LL\T}=\norm\Sigma$ in
+the operator norm. The centre point has $\vect\delta_0=\vect0$ and no
+remainder, so the sign of $W^{(m)}_0$ does not matter; the $2n$ other
+weights are positive and add up to $n/(n+\lambda)$, so the weighted
+remainders add up to at most $Cn(n+\lambda)\norm\Sigma^2$. The two means
+therefore differ by $O(\norm\Sigma^2)$.
 \end{proof}
 
 \begin{inwords}
@@ -173,10 +180,12 @@ simply evaluates the model at well-placed points and lets the model's own
 curvature show up in the results.
 \end{inwords}
 
-The covariance $P_y$ is correct to first order, like the EKF's, and
+The covariance $\hat\Sigma_Y$ is correct to first order, like the EKF's, and
 captures part of the higher-order terms; $\beta$ adds information about
-the fourth moment. (These statements are not proved here; see Julier and
-Uhlmann, and Wan and van der Merwe, in the references. The next example
+the fourth moment. (These statements are not proved here; they are the claims
+of Julier and
+Uhlmann, and of Wan and van der Merwe, in the references, who introduced
+the transform and its scaled weights. The next example
 can be checked by hand.) For $y=x^2$ with $x\sim\Normal(\mu,\sigma^2)$, the
 choice $\alpha=1$, $\beta=2$, $\kappa=0$ gives both the mean
 $\mu^2+\sigma^2$ and the variance $4\mu^2\sigma^2+2\sigma^4$
@@ -185,21 +194,25 @@ $\mu^2+\sigma^2$ and the variance $4\mu^2\sigma^2+2\sigma^4$
 
 \paragraph{Choosing the parameters.} The original choice $\lambda=3-n$
 ($\alpha=1$, $\kappa=3-n$, $\beta=0$) matches the Gaussian kurtosis (the
-fourth moment, $3\sigma^4$) along each axis (Exercise~\ref{ex:kurtosis}), but makes the centre weight
+fourth moment, $3\sigma^4$) along each axis (Exercise~\ref{ex:kurtosis}), but
+makes the centre weight
 $W_0=(3-n)/3$ \emph{negative} as soon as $n>3$. A negative weight in a
-covariance can produce an indefinite $P_y$ (Exercise~\ref{ex:negative}),
+covariance can produce an indefinite $\hat\Sigma_Y$
+(Exercise~\ref{ex:negative}),
 after which the next Cholesky factorisation fails. This book uses
 $\alpha=1$, $\beta=2$, $\kappa=0$, so that $\lambda=0$, $W^{(m)}_0=0$ and
 $W^{(c)}_0=2$: every covariance weight is non-negative.
 
 \Cref{fig:utarc} replays the arc of \cref{fig:arc} with the unscented
-transform. The exact mean is $(40e^{-0.32},0)=(29.05,0)$ (Exercise
-\ref{ex:ecos}); the UKF's mean is $0.08$ units from it, the EKF's about
-$11$. The UKF's ellipse covers the arc, but it is too wide along the
-direction of travel (standard deviation $21.8$ against $13.4$) and
-slightly too narrow across it ($22.7$ against $24.1$). Notebook~04
+transform. The exact mean is $(40e^{-0.32},0)=(\cnum{nbexactmean},0)$ (Exercise
+\ref{ex:ecos}); the UKF's mean is $\cnum{nbukfaway}$ units from it, the
+EKF's $\cnum{nbekfaway}$. The UKF's ellipse covers the arc, but it is too
+wide along the direction of travel (standard deviation $\cnum{nbukfalong}$
+against $\cnum{nbsdalong}$) and slightly too narrow across it
+($\cnum{nbukfacross}$ against $\cnum{nbsdacross}$). Notebook~04
 computes these exact values from Exercises~\ref{ex:ecos}
-and~\ref{ex:cosvar} and compares. Neither can represent the arc itself: both summarise
+and~\ref{ex:cosvar} and compares. Neither can represent the arc itself: both
+summarise
 it by a Gaussian.
 
 \begin{figure}[ht]
@@ -277,7 +290,8 @@ its tangent at the mean. The UKF never computes a slope, but its update
 behaves as if $h$ had been replaced by another straight line: the one that
 fits the values of $h$ at the sigma points best, in the least-squares
 sense: among the lines through $(\bx,\hat\z)$, the one with the slope $A$
-that minimises $\sum_jW^{(c)}_j\norm{Z_j-\hat\z-A(\chi_j-\bx)}^2$. This is a \emph{regression} line, and its slope is
+that minimises $\sum_jW^{(c)}_j\norm{Z_j-\hat\z-A(\chi_j-\bx)}^2$. This is a
+\emph{regression} line, and its slope is
 $\Cov(\z,\x)\Cov(\x)^{-1}$, the regression coefficient already met in
 \cref{thm:conditioning}; here it is $\tilde H=P_{xz}\T\bar P^{-1}$. To see
 it, write $\vect\delta_j=\chi_j-\bx$. With non-negative weights the sum
@@ -297,22 +311,24 @@ counts it as extra measurement noise. The next theorem states this
 precisely; ``statistically linearised'' is the usual name for a slope
 obtained by regression instead of differentiation.
 
-\begin{figure}[ht]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=\linewidth]{figures/ch05_regression.pdf}
 \caption{The example of \cref{fig:linearisation}, with the unscented transform
 added: an angle $\theta\sim\Normal(0.5,0.8^2)$ (grey density, left) is
 passed through $\cos$. The UKF evaluates $\cos$ at three sigma points and fits a
-regression line through them (slope $\tilde H=-0.43$; the tangent's is
-$-0.48$). The two outer points lie on that line; the centre point is off
-it by $0.27$, and the weighted scatter, $\Omega=0.14$, is added to the
-output variance. The UKF's mean ($0.61$) is
-close to the true mean ($0.64$), and its spread covers the true
+regression line through them (slope $\tilde H=\cnum{linHt}$; the tangent's
+is $\cnum{linslope}$). The two outer points lie on that line; the centre
+point is off it by $\cnum{lincentre}$, and the weighted scatter,
+$\Omega=\cnum{linomega}$, is added to the output variance. The UKF's mean
+($\cnum{linukf}$) is close to the true mean ($\cnum{lintrue}$), and its spread
+covers the true
 distribution.}
 \label{fig:regression}
 \end{figure}
 
 \begin{theorem}{The UKF update is a Kalman update with an inflated $R$}{slr}
+(Lefebvre, Bruyninckx and De Schutter, in the references.)
 Assume all $W^{(c)}_j\ge0$. Define the \emph{statistically linearised}
 measurement matrix $\tilde H=P_{xz}\T\bar P^{-1}$ and the residuals
 $\vect\zeta_j=Z_j-\hat\z-\tilde H(\chi_j-\bx)$. Then
@@ -363,7 +379,12 @@ semi-definite.
 has the cross-covariance $\Cov(\x,\tilde H\x+\vv')=\bar P\tilde H\T=
 P_{xz}$ and the innovation covariance $\tilde H\bar P\tilde H\T+R+\Omega=
 S$. Its Kalman gain $P_{xz}S^{-1}$ and its updated covariance
-$\bar P-KSK\T$ are therefore those of the UKF.
+$\bar P-KSK\T$ are therefore those of the UKF. Its predicted
+measurement is $\tilde H\bx+(\hat\z-\tilde H\bx)=\hat\z$ (the constant
+$\hat\z-\tilde H\bx$ only shifts the measurement, and \cref{thm:kf},
+applied to $\z-(\hat\z-\tilde H\bx)=\tilde H\x+\vv'$, is unchanged), so
+its innovation is $\z-\hat\z$ and its updated mean $\bx+K(\z-\hat\z)$,
+that of the UKF too.
 \end{proof}
 
 \begin{inwords}
@@ -390,7 +411,7 @@ components are averaged with the circular mean of \cref{sec:circular}
 instead (with the weights of this book, every $W^{(m)}_j$ is
 non-negative).
 
-\emph{Differences.} The same care is needed in the covariances. $P_y$,
+\emph{Differences.} The same care is needed in the covariances. $\hat\Sigma_Y$,
 $P_{xz}$ and the innovation are built from differences between an angle
 and a mean angle, $\theta_j-\bar\theta$, and such a difference can be off
 by $\pm2\pi$ (\cref{lem:wrap}). With $\theta_j=3.1$ and
@@ -402,24 +423,28 @@ enters a covariance or an innovation.
 \section{Where the UKF earns its keep}
 
 With four landmarks in view and a good start, the UKF and the EKF are
-indistinguishable on the standard run (RMSE $0.99$ against $1.01$,
-notebook~04): the models are nearly linear over the small uncertainty.
-The UKF costs about 50\% more per step ($0.15$ against $0.10$\,ms in the
-comparison of \cref{ch:choosing}, notebook~06; the exact figures depend
-on the machine), for
+indistinguishable on the standard run (RMSE $\cnum{nbukfrmse}$ against
+$\cnum{nbekfrmsefour}$, notebook~04): the models are nearly linear over the
+small uncertainty. The UKF costs about $\cnum{sdukfcost}\%$ more per step
+($\cnum{sdukftrackms}$ against $\cnum{sdekftrackms}$\,ms in the comparison
+of \cref{ch:choosing}, notebook~06; the exact figures depend on the
+machine), for
 $11+7$ model evaluations and two Cholesky factorisations instead of two
 Jacobians.
 
 After the uncertain start of \cref{fig:ekftransient}, however, the two
 filters differ sharply (\cref{fig:ukftransient}). With the same runs and
-the same initial estimates, the UKF's average NEES is $12$ after the first
-update, $3.0$ after five and $2.9$ after twenty (EKF: $297$, $63$, $6.5$;
-notebook~04 prints both), and its error drops slightly faster.
+the same initial estimates, the UKF's average NEES is
+$\cnum{nbukfneesone}$ after the first update, $\cnum{nbukfneesfive}$ after
+five and $\cnum{nbukfneestwenty}$ after twenty (EKF: $\cnum{nbneesone}$,
+$\cnum{nbneesfive}$, $\cnum{nbneestwenty}$; notebook~04 prints both), and its
+error drops slightly faster.
 
 \begin{figure}[ht]
 \centering
 \includegraphics[width=\linewidth]{figures/ch05_transient.pdf}
-\caption{The uncertain start of \cref{fig:ekftransient}, with both filters on the
+\caption{The uncertain start of \cref{fig:ekftransient}, with both filters on
+the
 same $20$ runs: the initial estimate is drawn from $\Normal(\x_0,P_0)$
 with $\sigma_{xy}=30$ and $\sigma_\theta=0.8$. Left: average NEES (log
 scale) and its $95\%$ band for $n=3$. Right: median position error. The UKF is within the band after a few
@@ -488,7 +513,7 @@ the models; for the few-dimensional state of a mower this is negligible.
 \item\label{ex:negative} Take $\lambda=3-n$ with $n=5$ and $\beta=0$, so
   $W^{(c)}_0=W^{(m)}_0=w<0$. Let $g$ take one value $a$ at $\chi_0$ and
   another value $b$ at every other sigma point. Show that the unscented
-  variance is $(a-b)^2w(1-w)<0$.
+  variance is $(a-b)^2w(1-w)<0$ when $b\neq a$.
 \end{enumerate}
 
 \subsection*{Solutions}
@@ -520,7 +545,7 @@ $y_\pm-\hat y=\pm2\mu c\sigma+(c^2-1)\sigma^2$ at the others. Squaring,
 \]
 and in the sum of the two the middle terms cancel. With the weights,
 \[
-  P_y=W^{(c)}_0\sigma^4+\frac1{2c^2}\cdot2\bigl(4\mu^2c^2\sigma^2
+  \hat\Sigma_Y=W^{(c)}_0\sigma^4+\frac1{2c^2}\cdot2\bigl(4\mu^2c^2\sigma^2
   +(c^2-1)^2\sigma^4\bigr)
   =4\mu^2\sigma^2+\Bigl(W^{(c)}_0+\frac{(c^2-1)^2}{c^2}\Bigr)\sigma^4.
 \]
@@ -572,9 +597,9 @@ weight $1-w$.
 
 \emph{The variance.}
 \[
-  P_y=w\bigl((1-w)(a-b)\bigr)^2+(1-w)\bigl(w(a-b)\bigr)^2
+  \hat\Sigma_Y=w\bigl((1-w)(a-b)\bigr)^2+(1-w)\bigl(w(a-b)\bigr)^2
   =(a-b)^2w(1-w)\bigl[(1-w)+w\bigr]=(a-b)^2w(1-w),
 \]
 which is negative when $w<0$. For $n=5$, $w(1-w)=-\frac23\cdot\frac53
-=-\frac{10}9$, and $P_y=-\frac{10}9(a-b)^2$: a ``variance'' that is
+=-\frac{10}9$, and $\hat\Sigma_Y=-\frac{10}9(a-b)^2$: a ``variance'' that is
 negative.

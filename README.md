@@ -11,15 +11,19 @@ them run on **the same simulated world and the same data**, so they can be compa
 
 ## The book
 
-[`book/main.pdf`](book/main.pdf) is the theory behind the notebooks: one chapter per notebook,
+[`book/main.pdf`](book/main.pdf) is the theory behind the notebooks (chapters 1 to 7 follow notebooks 00 to 06, the
+closed-loop notebook 07 goes with chapter 7, and six appendices add background),
 with complete derivations and proofs, an *In words* box after each important result, and exercises
 with full solutions. It covers the state-space model, the Bayes and grid filters, Gaussian
 conditioning and the Kalman filter (information and Joseph forms, Riccati steady state, NEES), the
 EKF (linearisation bias, the update as a Gauss–Newton step, data association), the UKF (accuracy of
 the unscented transform, the update as statistical linear regression), and the particle filter
-(importance sampling, ESS, resampling variance, augmented MCL, mode collapse as genetic drift).
+(importance sampling, ESS, resampling variance, augmented MCL, mode collapse as genetic drift),
+and ends with a comparison of the filters, a closed-loop experiment and the step to smoothing.
 The LaTeX sources are in `book/`; `make book` compiles it and `make figures` regenerates its
-figures from the `bayesian_filters` package, with the notebooks' random seeds.
+figures from the `bayesian_filters` package, with the notebooks' random seeds. Every number
+that the book quotes from a computation is printed by a notebook or by the figure script and
+read into the book by `make numbers`, so it cannot drift from the code.
 
 ## The notebooks
 
@@ -40,7 +44,7 @@ Read them in order. Each one derives its filter, implements it, and tests it on 
 
 | Scenario | EKF | UKF | PF |
 |---|---|---|---|
-| Tracking, landmarks identified | RMSE 1.16, 0.11 ms/step | RMSE 1.16, 0.16 ms/step | RMSE 1.22, 0.75 ms/step |
+| Tracking, landmarks identified | RMSE 1.16, cheapest | RMSE 1.16, about 1.6× the EKF's time | RMSE 1.22, about 8× the EKF's time |
 | Uncertain start | converges, over-confident at first | converges, consistent | needs no guess, converges slower |
 | Kidnapped, landmarks identified | recovers in ~66 steps (median) | same as EKF | recovers in ~21 steps (augmented MCL) |
 | Kidnapped, landmarks **not** identified | lost in 3 of 8 runs | — | lost in 0 of 8 runs |
@@ -57,7 +61,7 @@ with the non-linearity, and the particle filter when the belief can be multimoda
 ```bash
 pip install -r requirements.txt
 jupyter lab notebooks/          # the notebooks add the repo root to sys.path themselves
-python -m pytest                # 18 tests: Jacobians, unscented transform, filter accuracy and consistency
+python -m pytest                # 21 tests: Jacobians, unscented transform, filter accuracy and consistency
 make book                       # compiles book/main.pdf (needs a TeX Live install with latexmk)
 ```
 
@@ -126,7 +130,7 @@ for f in [EKF.from_world(world, run.truth[0], np.diag([10, 10, 0.05])),
 * S. Särkkä, L. Svensson, *Bayesian Filtering and Smoothing*, 2nd ed., Cambridge, 2023.
 * S. J. Julier, J. K. Uhlmann, "A new extension of the Kalman filter to nonlinear systems", 1997.
 * E. A. Wan, R. van der Merwe, "The unscented Kalman filter for nonlinear estimation", 2000.
-* A. Doucet, A. M. Johansen, "A tutorial on particle filtering and smoothing: fifteen years later", 2009.
+* A. Doucet, A. M. Johansen, "A tutorial on particle filtering and smoothing: fifteen years later", 2011.
 * Background: [advanced-calculus-for-ml](https://github.com/CL-BZH/advanced-calculus-for-ml), the calculus behind the Jacobians, Taylor expansions, Gauss–Newton steps and densities used here.
 * Sequel: [Deep-Kalman-Filters](https://github.com/CL-BZH/Deep-Kalman-Filters), where the models are learned.
 * Sequel: [vslam-course](https://github.com/CL-BZH/vslam-course), visual SLAM for the same robot mower: smoothing over a factor graph instead of filtering.

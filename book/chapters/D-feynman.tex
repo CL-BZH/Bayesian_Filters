@@ -43,30 +43,31 @@ Let $q_1,q_2,\dots$ be integrable functions on $S$ such that
 Then $q$ is integrable, and $\int_Sq_n\,\mathrm dx\to\int_Sq\,\mathrm dx$.
 \end{theorem}
 
-This is the central theorem of the Lebesgue integral, proved in any text
-on it; it is quoted here. The bound $g$ must be the same for all $n$:
+This is the central theorem of the Lebesgue integral, quoted here; the
+companion book proves it (Theorem~17.22 there). The bound $g$ must be the same
+for all $n$:
 that is what keeps the mass of the $q_n$ from escaping (an example where
 it escapes is given after the proof below).
 
 \begin{lemma}{A limit through sequences}{seqlim}
-Let $H$ be a set of nonzero numbers containing numbers as close to $0$ as
-we like, $\varphi:H\to\R$, and $L\in\R$. Then $\varphi(h)\to L$ as
-$h\to0$ in $H$ if and only if $\varphi(h_n)\to L$ for every sequence
-$(h_n)$ in $H$ with $h_n\to0$.
+Let $D$ be a set of nonzero numbers containing numbers as close to $0$ as
+we like, $\omega:D\to\R$, and $L\in\R$. Then $\omega(h)\to L$ as
+$h\to0$ in $D$ if and only if $\omega(h_n)\to L$ for every sequence
+$(h_n)$ in $D$ with $h_n\to0$.
 \end{lemma}
 
 \begin{proof}
 \emph{Only if.} Let $\varepsilon>0$. There is a $\delta>0$ with
-$\abs{\varphi(h)-L}<\varepsilon$ for all $h\in H$ with $\abs h<\delta$.
+$\abs{\omega(h)-L}<\varepsilon$ for all $h\in D$ with $\abs h<\delta$.
 If $h_n\to0$, then $\abs{h_n}<\delta$ for all large $n$, and so
-$\abs{\varphi(h_n)-L}<\varepsilon$ for all large $n$: $\varphi(h_n)\to L$.
+$\abs{\omega(h_n)-L}<\varepsilon$ for all large $n$: $\omega(h_n)\to L$.
 
-\emph{If.} Suppose that $\varphi(h)$ does not tend to $L$. Then there is
+\emph{If.} Suppose that $\omega(h)$ does not tend to $L$. Then there is
 an $\varepsilon>0$ for which no $\delta$ works: however small $\delta>0$,
-some $h\in H$ with $\abs h<\delta$ has $\abs{\varphi(h)-L}\ge\varepsilon$.
+some $h\in D$ with $\abs h<\delta$ has $\abs{\omega(h)-L}\ge\varepsilon$.
 Taking $\delta=1/n$ for $n=1,2,\dots$ gives such an $h_n$ for each $n$.
-Then $h_n\to0$, since $\abs{h_n}<1/n$, but $\abs{\varphi(h_n)-L}\ge
-\varepsilon$ for every $n$, so $\varphi(h_n)$ does not tend to $L$: a
+Then $h_n\to0$, since $\abs{h_n}<1/n$, but $\abs{\omega(h_n)-L}\ge
+\varepsilon$ for every $n$, so $\omega(h_n)$ does not tend to $L$: a
 sequence for which the condition fails.
 \end{proof}
 
@@ -88,8 +89,8 @@ Then $F(a)=\int_Sf(a,x)\,\mathrm dx$ is differentiable on $J$, and
 \end{proposition}
 
 \begin{proof}
-Fix $a\in J$. Let $H$ be the set of the $h\neq0$ with $a+h\in J$; since
-$J$ is open, it contains numbers as close to $0$ as we like. For $h\in H$
+Fix $a\in J$. Let $D$ be the set of the $h\neq0$ with $a+h\in J$; since
+$J$ is open, it contains numbers as close to $0$ as we like. For $h\in D$
 and $x\in S$, write
 \[
   q_h(x)=\frac{f(a+h,x)-f(a,x)}h .
@@ -105,16 +106,16 @@ linear, so
 \emph{Step 2: pointwise limit.} By (2), for each $x\in S$,
 $q_h(x)\to\partial_af(a,x)$ as $h\to0$.
 
-\emph{Step 3: one bound for all $h$.} Fix $x\in S$ and $h\in H$. The
+\emph{Step 3: one bound for all $h$.} Fix $x\in S$ and $h\in D$. The
 interval between $a$ and $a+h$ lies in $J$, and by (2) the function
 $b\mapsto f(b,x)$ is differentiable on it. By the mean value theorem,
 $q_h(x)=\partial_af(\xi,x)$ for some $\xi$ between $a$ and $a+h$, and
 $\xi\in J$, so by (3)
 \[
-  \abs{q_h(x)}\le g(x)\qquad\text{for all }h\in H\text{ and }x\in S.
+  \abs{q_h(x)}\le g(x)\qquad\text{for all }h\in D\text{ and }x\in S.
 \]
 
-\emph{Step 4: along a sequence.} Let $(h_n)$ be a sequence in $H$ with
+\emph{Step 4: along a sequence.} Let $(h_n)$ be a sequence in $D$ with
 $h_n\to0$. The functions $q_{h_n}$ are integrable (Step~1), they tend to
 $\partial_af(a,\cdot)$ at each $x$ (Step~2), and they are all bounded by
 the same $g$ (Step~3). By dominated convergence (\cref{thm:dct}),
@@ -124,9 +125,9 @@ $\partial_af(a,\cdot)$ is integrable, and with Step~1,
   \int_S\partial_af(a,x)\,\mathrm dx=:L .
 \]
 
-\emph{Step 5: as $h\to0$.} Step~4 holds for every sequence in $H$ that
+\emph{Step 5: as $h\to0$.} Step~4 holds for every sequence in $D$ that
 tends to $0$. By \cref{lem:seqlim}, applied to
-$\varphi(h)=\bigl(F(a+h)-F(a)\bigr)/h$, the quotient tends to $L$ as
+$\omega(h)=\bigl(F(a+h)-F(a)\bigr)/h$, the quotient tends to $L$ as
 $h\to0$: $F$ is differentiable at $a$, and $F'(a)=L$. Since $a$ was any
 point of $J$, this holds on all of $J$.
 \end{proof}
@@ -161,7 +162,7 @@ $a\neq0$,
 \[
   F(a)=a^3\int_0^\infty x\,e^{-a^2x^2}\,\mathrm dx
   =a^3\Bigl[-\frac{e^{-a^2x^2}}{2a^2}\Bigr]_0^\infty
-  =a^3\cdot\frac1{2a^2}=\frac a2 ,
+  =a^3\cdot\frac1{2a^2}=\frac a2 .
 \]
 The computation divides by $a^2$, so $a=0$ is done apart: there the
 integrand is $f(0,x)=0^3\,x\,e^{0}=0$ for every $x$, so $F(0)=0$, which is
@@ -175,7 +176,8 @@ Hypothesis (3) is what fails. For $x>1$, the value $a=1/x$ is in $J$,
 and there $\partial_af=x\,e^{-1}(3/x^2-2/x^2)=e^{-1}/x$; so any $g$ that
 bounds $\abs{\partial_af(a,x)}$ for all $a\in J$ has $g(x)\ge e^{-1}/x$
 for $x>1$, and $\int_1^\infty\mathrm dx/x=\infty$: no such $g$ is
-integrable. \Cref{fig:feynescape} shows what happens. With $y=ax$, the derivative is
+integrable. \Cref{fig:feynescape} shows what happens. With $y=ax$, the
+derivative is
 $\partial_af(a,x)=a\,y(3-2y^2)e^{-y^2}$: the same shape for every $a$,
 stretched along $x$ by $1/a$ and squeezed in height by $a$. Its peak is at
 $x\approx0.52/a$, with the height $0.98\,a$. As $a\to0$, the bump gets
@@ -231,7 +233,17 @@ in the sense used in this appendix, does not exist. What does exist is
 the limit of the integrals over $(0,R)$ as $R\to\infty$: the positive and
 negative arches cancel more and more, and
 $\int_0^R\sin x/x\,\mathrm dx$ tends to a limit (it is $\pi/2$, though
-the value is not needed here). Such a limit of integrals over growing intervals is called an
+the value is not needed here). Indeed, the integral over the $k$-th arch is
+$(-1)^kc_k$ with $c_k=\int_0^\pi\sin u/(u+k\pi)\,\mathrm du$ (the
+substitution of one arch above, with $\sin(u+k\pi)=(-1)^k\sin u$), and
+$c_k$ decreases to $0$ (its integrand decreases in $k$, and
+$c_k\le1/k$ for $k\ge1$). The partial sums of an alternating
+series with terms decreasing to $0$ converge (each new term moves the
+sum back by less than the previous one, so the even and odd partial sums
+form two monotone sequences that close in on each other), and for $R$
+between $n\pi$ and $(n+1)\pi$ the integral over $(0,R)$ lies between two
+consecutive partial sums. Such a limit of integrals over growing intervals is
+called an
 \emph{improper integral}. The name comes from the Riemann integral, which
 is defined only for bounded functions on bounded intervals: an integral
 over $(0,\infty)$ is then always defined as such a limit. The Lebesgue
@@ -391,7 +403,10 @@ Let $\theta\sim\Normal(0,\sigma^2)$. For $k=1,2,\dots$,
   \E[\theta^{2k}]=1\cdot3\cdots(2k-1)\,\sigma^{2k};
 \]
 in particular $\E[\theta^2]=\sigma^2$ and $\E[\theta^4]=3\sigma^4$. (The
-odd moments are $0$, by symmetry.)
+odd moments are $0$: the substitution $x\mapsto-x$ leaves the density of
+$\theta$ unchanged and changes the sign of $x^{2k-1}$, so
+$\E[\theta^{2k-1}]=-\E[\theta^{2k-1}]$; the moment exists, since
+$\abs x^{2k-1}\le1+x^{2k}$.)
 \end{example}
 
 The fourth moment is used in \cref{ch:ukf}. The computation is longer
@@ -473,7 +488,8 @@ $J=(a_0,\infty)$, with $S=\R$. For $a$ in $J$ and every $x$,
 since $a>a_0$ and $x^2\ge0$ give $-ax^2\le-a_0x^2$, and the exponential
 is increasing.
 
-\bigskip\noindent\emph{A preliminary fact: for every integer $m\ge0$, the function
+\bigskip\noindent\emph{A preliminary fact: for every integer $m\ge0$, the
+function
 $x^{2m}e^{-a_0x^2}$ is integrable on $\R$.} The polynomial grows, but the
 exponential decays faster. To make this precise, split the exponential
 into two halves:
@@ -700,7 +716,8 @@ $x\,\phi(x)=-\sigma^2\phi'(x)$ and the antiderivative $\phi$ of $\phi'$,
 \end{align*}
 since the derivative of $\sin(ax)$ is $a\cos(ax)$. As $n\to\infty$, the
 bracket tends to $0$, since $\abs{\sin(ax)}\le1$ and $\phi(\pm n)\to0$.
-For the two integrals, both integrands are integrable on $\R$: $\abs{x\sin(ax)\,\phi(x)}\le
+For the two integrals, both integrands are integrable on $\R$:
+$\abs{x\sin(ax)\,\phi(x)}\le
 \abs x\,\phi(x)$ and $\abs{\cos(ax)\,\phi(x)}\le\phi(x)$ (Step~3). So, by
 \cref{lem:growing}, both integrals over $[-n,n]$ tend to the integrals
 over $\R$.
@@ -759,6 +776,17 @@ where $\theta\sim\Normal(0,\sigma^2)$ has the density $\phi$ of
         variable, $\frac{\mathrm d}{\mathrm dt}e^{w(t)}=w'(t)\,e^{w(t)}$,
         as for real exponentials.
 \end{itemize}
+All three come from the definition $e^w=\sum_{n\ge0}w^n/n!$, a series
+that converges absolutely for every complex $w$. Multiplying the two
+absolutely convergent series and grouping the terms of the same total
+degree by the binomial formula gives $e^{w_1}e^{w_2}=e^{w_1+w_2}$. For
+real $y$ the series splits into its even and odd terms, the series of
+$\cos y$ and $\ii\sin y$; so $e^{x+\ii y}=e^x(\cos y+\ii\sin y)$, whose
+modulus is $e^x$. Finally
+$\bigl(e^{w(t+h)}-e^{w(t)}\bigr)/h=e^{w(t)}\,\frac{e^v-1}v\,\frac vh$
+with $v=w(t+h)-w(t)$ (when $v\neq0$), where
+$\abs{(e^v-1)/v-1}\le\sum_{n\ge2}\abs v^{n-1}/n!\le\abs v\,e^{\abs v}\to0$
+and $v/h\to w'(t)$.
 
 \paragraph{One exponential for two expectations.} By Euler's
 formula $e^{\ii y}=\cos y+\ii\sin y$, and the definition of the integral
@@ -770,7 +798,8 @@ So the real part of the result will be $\E[\cos(a\theta)]$, and its
 imaginary part $\E[\sin(a\theta)]$.
 
 \paragraph{Completing the square.} In
-$\E[e^{\ii a\theta}]=\int_\R e^{\ii ax}\phi(x)\,\mathrm dx$, the integrand is a constant times one exponential,
+$\E[e^{\ii a\theta}]=\int_\R e^{\ii ax}\phi(x)\,\mathrm dx$, the integrand is
+a constant times one exponential,
 \[
   e^{\ii ax}\phi(x)=\frac1{\sigma\sqrt{2\pi}}\,e^{\ii ax-x^2/(2\sigma^2)} ,
 \]
@@ -789,7 +818,8 @@ $e^{w_1+w_2}=e^{w_1}e^{w_2}$,
    \int_\R e^{-(x-\ii c)^2/(2\sigma^2)}\,\mathrm dx .
 \]
 
-\paragraph{The obstacle: an imaginary shift.} If $c$ were $0$, the last integral would
+\paragraph{The obstacle: an imaginary shift.} If $c$ were $0$, the last
+integral would
 be $\int_\R e^{-x^2/(2\sigma^2)}\,\mathrm dx=\sigma\sqrt{2\pi}$, the
 normalisation of the Gaussian density, and the answer would be
 $e^{-a^2\sigma^2/2}$. But the Gaussian is shifted by the imaginary amount
@@ -841,7 +871,8 @@ $\frac{\mathrm d}{\mathrm dt}e^{w(t)}=w'(t)e^{w(t)}$,
 Comparing the two, $\partial_ck=-\ii\,\partial_xk$: a derivative in $c$
 is a derivative in $x$.
 
-\medskip\noindent\emph{(c) Differentiating under the integral sign.} Fix $C>0$ and take
+\medskip\noindent\emph{(c) Differentiating under the integral sign.} Fix $C>0$
+and take
 $J=(-C,C)$, $S=\R$. Apply \cref{prop:diffint} to the real part and to the
 imaginary part of $k$, which are real functions:
 \begin{enumerate}
@@ -875,15 +906,18 @@ As $n\to\infty$, the right-hand side tends to $0$ by (a). The
 left-hand side tends to $\int_\R\partial_xk\,\mathrm dx$ by
 \cref{lem:growing}, applied to the real and the imaginary parts of
 $\partial_xk$, which are integrable since
-$\abs{\partial_xk}=\abs{\partial_ck}\le g$, by (c). So $\int_\R\partial_xk(c,x)\,\mathrm dx=0$, and $H'(c)=0$.
+$\abs{\partial_xk}=\abs{\partial_ck}\le g$, by (c). So
+$\int_\R\partial_xk(c,x)\,\mathrm dx=0$, and $H'(c)=0$.
 
-\medskip\noindent\emph{(e) Conclusion.} $H$ has derivative $0$ on $(-C,C)$, so it is
+\medskip\noindent\emph{(e) Conclusion.} $H$ has derivative $0$ on $(-C,C)$, so
+it is
 constant there, and $H(c)=H(0)=\int_\R e^{-x^2/(2\sigma^2)}\,\mathrm dx
 =\sigma\sqrt{2\pi}$, the normalisation of the Gaussian density. Since $C$
 was arbitrary, this holds for every real $c$.
 \end{proof}
 
-\paragraph{Back to the expectations.} With the lemma, the formula found by completing the square gives
+\paragraph{Back to the expectations.} With the lemma, the formula found by
+completing the square gives
 \[
   \E[e^{\ii a\theta}]=e^{-a^2\sigma^2/2}\cdot\frac{\sigma\sqrt{2\pi}}
   {\sigma\sqrt{2\pi}}=e^{-a^2\sigma^2/2}.

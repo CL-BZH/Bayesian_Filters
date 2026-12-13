@@ -15,9 +15,13 @@ Each scenario is repeated over several random seeds. A filter is
 the KF uses the compass and the GPS (Chapter~\ref{ch:kalman}), so its
 numbers measure a different sensor suite. The figures below are averages
 over several runs; in the tracking and uncertain-start scenarios each run
-is started from an initial estimate drawn at random around the truth. They therefore differ slightly from those quoted in the
-previous chapters, which were for the single standard run started from
-the exact pose (for the EKF, $1.16$ here against $1.01$ there).
+is started from an initial estimate drawn at random around the truth.
+The RMSE and the mean NEES are computed over the steps after step 20, so
+that the initial transient does not dominate them. The figures therefore
+differ slightly from those quoted in the previous chapters, which were
+for the single standard run: for the EKF, $\cnum{sdekftrackrmse}$ here
+against $\cnum{sdekfseedone}$ for the standard run (seed 1), the ten runs
+ranging from $\cnum{sdekfrunmin}$ to $\cnum{sdekfrunmax}$.
 
 \paragraph{Tracking.} A good initial estimate, drawn from
 $\Normal(\x_0,P_0)$, four landmarks always visible and identified, 10
@@ -27,17 +31,22 @@ runs:
 \toprule
 & RMSE & mean NEES & ms/step & lost\\
 \midrule
-KF (compass + GPS) & 2.01 & 1.81 ($n=2$) & 0.03 & 0/10\\
-EKF & 1.16 & 3.03 & 0.10 & 0/10\\
-UKF & 1.16 & 2.92 & 0.15 & 0/10\\
-PF ($N=1000$) & 1.22 & 2.68 & 0.72 & 0/10\\
+KF (compass + GPS) & \cnum{sdkftrackrmse} & \cnum{sdkftracknees} ($n=2$)
+  & \cnum{sdkftrackms} & 0/10\\
+EKF & \cnum{sdekftrackrmse} & \cnum{sdekftracknees} & \cnum{sdekftrackms}
+  & 0/10\\
+UKF & \cnum{sdukftrackrmse} & \cnum{sdukftracknees} & \cnum{sdukftrackms}
+  & 0/10\\
+PF ($N=1000$) & \cnum{sdpftrackrmse} & \cnum{sdpftracknees}
+  & \cnum{sdpftrackms} & 0/10\\
 \bottomrule
 \end{tabular}
 \end{center}
 The times depend on the machine; their ratios are what matter. The three
 landmark filters are equally accurate and all consistent: their mean NEES
 is close to $3$, the dimension of the pose ($2$ for the KF, which
-estimates only the position). The EKF is the cheapest. This is the common case, and the EKF is the right
+estimates only the position). The EKF is the cheapest of the three. This is
+the common case, and the EKF is the right
 tool for it.
 
 \paragraph{Uncertain start.} $\sigma_{xy}=30$, $\sigma_\theta=0.8$, sensor
@@ -46,22 +55,28 @@ over the lawn and needs no guess at all:
 \begin{center}
 \begin{tabular}{@{}lrrr@{}}
 \toprule
-& RMSE & mean NEES (after step 20) & lost\\
+& RMSE & mean NEES & lost\\
 \midrule
-EKF & 1.83 & 3.0 & 0/10\\
-UKF & 1.83 & 2.9 & 0/10\\
-PF ($N=5000$, uniform prior) & 2.13 & 11.3 & 0/10\\
+EKF & \cnum{sdekfuncrmse} & \cnum{sdekfuncnees} & 0/10\\
+UKF & \cnum{sdukfuncrmse} & \cnum{sdukfuncnees} & 0/10\\
+PF ($N=5000$, uniform prior) & \cnum{sdpfuncrmse} & \cnum{sdpfuncnees}
+  & 0/10\\
 \bottomrule
 \end{tabular}
 \end{center}
 Everybody converges. The EKF's over-confident transient
-(\cref{fig:ekftransient}) dies out soon after step 20, and the NEES of the
-table, averaged over the steps after 20, no longer shows it. The particle filter, starting
-from nothing, takes longer to settle. Its mean NEES of $11.3$ (against
-$3$) comes from two of the ten runs, in which the first update left the
-cloud on a wrong spot about 17 units away for some thirty steps, the
-sample impoverishment of \cref{fig:global}; in the other eight runs it is
-between $2.2$ and $3.1$ (the notebook lists the ten values).
+(\cref{fig:ekftransient}) dies out at about step \cnum{nbneesband}, and the
+NEES of the
+table, averaged over the steps after 20, hardly shows it. The particle
+filter, starting from nothing, takes longer to settle. Its mean NEES of
+$\cnum{sdpfuncnees}$ (against $3$) comes from two of the ten runs, in which
+the first update left the cloud on a wrong spot,
+$\cnum{sdrunsixstart}$ and $\cnum{sdruneightstart}$ units away, the sample
+impoverishment of \cref{fig:global}: their errors stay above 10 until
+steps $\cnum{sdrunsixten}$ and $\cnum{sdruneightten}$, and above 5 until
+steps $\cnum{sdrunsixfive}$ and $\cnum{sdruneightfive}$. In the other
+eight runs it is between $\cnum{sdpfneesmin}$ and $\cnum{sdpfneesmax}$
+(the notebook lists the ten values and the errors of the two runs).
 
 \paragraph{Kidnapped, landmarks identified.} At step 200 the robot is
 moved to $(100,-100)$ and turned to face west; 8 runs. Steps until the
@@ -71,9 +86,9 @@ error stays below 10:
 \toprule
 & median & all runs\\
 \midrule
-EKF & 66 & 88, 43, 48, 60, 75, 83, 33, 71\\
-UKF & 66 & identical to the EKF\\
-PF (augmented MCL) & 21 & 18, 76, 20, 18, 22, 26, 25, 14\\
+EKF & \cnum{sdkidekfmedian} & \cnum{sdkidekfall}\\
+UKF & \cnum{sdkidekfmedian} & identical to the EKF\\
+PF (augmented MCL) & \cnum{sdkidpfmedian} & \cnum{sdkidpfall}\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -84,7 +99,9 @@ Gaussian is pulled towards it, step after step. The pull is slow because
 the covariance is small (the filter was confident before the kidnapping),
 so the filter keeps trusting its prediction and moves only a little at
 each update. The particle filter injects random particles over the lawn
-(\cref{sec:amcl}) and reaches the new pose in about twenty steps, three times sooner. The real lesson is that \emph{identified landmarks
+(\cref{sec:amcl}) and reaches the new pose in about twenty steps (median
+$\cnum{sdkidpfmedian}$), three times sooner. The real lesson is that
+\emph{identified landmarks
 make the problem unimodal}, the situation in which a Gaussian filter is
 at home.
 
@@ -97,8 +114,9 @@ mixture likelihood with augmented MCL (\cref{sec:pf-association,sec:amcl});
 \toprule
 & EKF (nearest neighbour) & PF (mixture + recovery)\\
 \midrule
-uncertain start ($\sigma_{xy}=80$, any heading) & lost 4/8 & lost 0/8\\
-kidnapped & lost 3/8 & lost 0/8\\
+uncertain start ($\sigma_{xy}=80$, any heading) & lost
+  \cnum{sdassocuncekf}/8 & lost \cnum{sdassocuncpf}/8\\
+kidnapped & lost \cnum{sdassockidekf}/8 & lost \cnum{sdassockidpf}/8\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -108,6 +126,15 @@ with the wrong landmarks, each wrong update pulls it further away and
 shrinks its covariance, and it often does not come back. The particle filter
 never commits to an association and, with random injection, finds the
 robot again after a kidnapping.
+
+\begin{practice}[\nb{06\_showdown.ipynb}]
+The notebook runs the four scenarios above with every filter, prints the
+tables of this chapter and plots the error curves of the kidnapping and
+unknown-association runs. \code{run\_filter} drives any filter of the
+package over a \code{Run} and records its means, covariances and timing,
+so a new filter only needs \code{predict}, \code{update}, \code{mean} and
+\code{cov} to join the comparison.
+\end{practice}
 
 \section{Scorecard}
 
@@ -119,7 +146,8 @@ robot again after a kidnapping.
 \midrule
 needs & linear models & Jacobians & model evaluations &
   a likelihood to evaluate\\
-tracking & good & good, cheapest & good & good, $7$ to $8\times$ the cost\\
+tracking & good & good, cheapest & good & good, about
+  $\cnum{sdpfcost}\times$ the cost\\
 uncertain start & --- & converges, over-confident at first &
   converges, consistent & no guess needed; slower, sometimes stuck for a
   while on a wrong spot\\
@@ -157,31 +185,41 @@ On a robot at work the filter is \emph{in the loop}. At each step a
 controller looks at the filter's current estimate $\hx_t$ and chooses the
 command, the robot moves, its sensors read, and the filter is updated:
 \[
-  \uu_t=\pi(\hx_t),\qquad
+  \uu_t=\pi_t(\hx_{0:t}),\qquad
   \x_{t+1}=f(\x_t,\uu_t+\bepsilon_t),\qquad
   \z_{t+1}=h(\x_{t+1})+\vv_{t+1},\qquad
   \hx_{t+1}\ \text{from}\ (\hx_t,\uu_t,\z_{t+1}).
 \]
-The controller $\pi$ never sees the true pose $\x_t$. It can only correct
+The rule $\pi_t$ may use all the past estimates (the path follower below
+remembers how far along the path it has come). Since each estimate is
+computed from the measurements, the command is again computed from the
+measurements, $\uu_t=\pi'_t(\z_{1:t})$ for some rule $\pi'_t$, as in
+\cref{sec:bayesnet-mower}. The controller never sees the true pose
+$\x_t$. It can only correct
 the error it sees, the distance between the \emph{estimate} and the
 planned path. What matters for the task is the distance between the
 \emph{true} position and the planned path, called the \emph{cross-track
 error}. The two agree only as far as the estimate is good.
 
 The experiment uses the task of a robot lawnmower: drive along parallel
-stripes, 40 units apart, back and forth across the lawn (a path of 2060
-units, about 500 steps). The controller is a simple path follower: it aims
+stripes, 40 units apart, back and forth across the lawn (a path of
+$\cnum{clpath}$ units, $\cnum{clsteps}$ steps). The controller is a simple
+path follower: it aims
 at the point of the path 12 units ahead of the estimated position, with a
-turn limited to $0.5$\,rad per step.
+turn limited to $0.5$\,rad per step. It needs a heading too: the
+estimated one, or, for the KF, which estimates only the position, the
+latest compass reading.
 
 \begin{figure}[ht]
 \centering
 \includegraphics[width=\linewidth]{figures/ch07_closed_loop.pdf}
 \caption{The filter in the loop, on a mowing pattern (seed 1): parallel
 stripes 40 units apart, followed by a controller that aims 12 units ahead
-of the estimated position. Grey: the planned stripes. Colour: where the robot believes it is. Black: where it
+of the estimated position. Grey: the planned stripes. Colour: where the robot
+believes it is. Black: where it
 really is. Left: with dead reckoning the believed path lies on the plan
-(up to the corners, which the controller cuts by up to 3 units), while the
+(up to the corners, which the controller cuts by up to
+$\cnum{clfreemax}$ units), while the
 true robot drifts and leaves the lawn. Right: with the
 EKF the estimate follows the truth, so correcting the estimate corrects
 the robot.}
@@ -196,23 +234,32 @@ it does not. With a filter in the loop, an error of the true position
 shows up in the measurements, then in the estimate, and the controller
 removes it. Over 10 runs (notebook~07):
 \begin{center}
-\begin{tabular}{@{}lrrr@{}}
+\begin{tabular}{@{}lrrrr@{}}
 \toprule
-filter in the loop & cross-track RMS & estimation RMSE & left the lawn\\
+ & \multicolumn{2}{c}{cross-track error} & estimation & left\\
+\cmidrule(lr){2-3}
+filter in the loop & RMS & max & RMSE & the lawn\\
 \midrule
-dead reckoning & 27.3 & 90.5 & 10/10\\
-KF (compass + GPS) & 1.24 & 2.11 & 0/10\\
-EKF & 0.83 & 1.18 & 0/10\\
-UKF & 0.82 & 1.18 & 0/10\\
-PF ($N=1000$) & 0.85 & 1.27 & 0/10\\
+dead reckoning & \cnum{cldrct} & \cnum{cldrmax} & \cnum{cldrrmse} & 10/10\\
+KF (compass + GPS) & \cnum{clkfct} & \cnum{clkfmax} & \cnum{clkfrmse}
+  & 0/10\\
+EKF & \cnum{clekfct} & \cnum{clekfmax} & \cnum{clekfrmse} & 0/10\\
+UKF & \cnum{clukfct} & \cnum{clukfmax} & \cnum{clukfrmse} & 0/10\\
+PF ($N=1000$) & \cnum{clpfct} & \cnum{clpfmax} & \cnum{clpfrmse} & 0/10\\
 \bottomrule
 \end{tabular}
 \end{center}
-Every filter keeps the robot on its stripes to within about one unit. The
+Every filter keeps the robot on its stripes to within about one unit in
+RMS, with larger deviations, up to 4 or 5 units, at the corners. The
 estimation errors are close to those of the tracking scenario above (for
-the EKF, $1.18$ against $1.16$): being in the loop does not make the filter's task
-harder here. The cross-track error is smaller than the estimation error
-because it counts only the part of the error that lies across the path.
+the EKF, $\cnum{clekfrmse}$ against $\cnum{sdekftrackrmse}$): being in the
+loop does not make the filter's task harder here. The cross-track error
+is smaller than the estimation error because it counts only the part of
+the error that lies across the path: for the EKF, the component of the
+estimation error across the path has an RMS of $\cnum{clacross}$. The
+controller itself adds a little at the corners, which it cuts even with
+a perfect estimate: without any noise the distance to the path has an RMS
+of $\cnum{clfreerms}$.
 
 Two remarks. First, in the loop the command is computed from the filter's
 own estimate, hence from the measurements that the filter has received.
@@ -252,7 +299,9 @@ standard deviations of a noise of covariance $A$.
 For the linear-Gaussian model of \cref{def:lgmodel},
 $\x_{t+1}=F_t\x_t+B_t\uu_t+\w_t$ and $\z_t=H_t\x_t+\vv_t$, with
 $\x_0\sim\Normal(\hx_0,P_0)$, $\w_t\sim\Normal(\vect0,Q_t)$,
-$\vv_t\sim\Normal(\vect0,R_t)$, all independent, the trajectory
+$\vv_t\sim\Normal(\vect0,R_t)$, all independent, with $P_0$, the $Q_t$
+and the $R_t$ invertible and the controls $\uu=\uu_{0:T-1}$ given, the
+trajectory
 $\x^\star_{0:T}$ that minimises
 \[
   J(\x_{0:T})=\tfrac12\norm{\x_0-\hx_0}_{P_0}^2+\tfrac12\sum_{t=0}^{T-1}
@@ -263,8 +312,8 @@ has $\x^\star_T=\hx_T$, the Kalman filter's estimate at time $T$.
 \end{proposition}
 
 \begin{proof}
-Assume $P_0$, the $Q_t$ and the $R_t$ invertible, so that every factor
-below has a density. By Bayes' rule the posterior of the trajectory,
+Since $P_0$, the $Q_t$ and the $R_t$ are invertible, every factor below
+has a density. By Bayes' rule the posterior of the trajectory,
 $p(\x_{0:T}\mid\z_{1:T},\uu)$, is the joint density
 $p(\x_{0:T},\z_{1:T}\mid\uu)$ divided by a number that does not depend on
 the trajectory. By \cref{prop:joint} that joint density is a product of
@@ -277,40 +326,41 @@ constant, so $-\log p(\x_{0:T}\mid\z_{1:T},\uu)=J(\x_{0:T})
 \emph{$J$ is a quadratic with a positive definite part.} Stack the
 trajectory into one vector $\vect X=\x_{0:T}$. Every term of $J$ is the
 square of an affine function of $\vect X$, so
-$J(\vect X)=\tfrac12\vect X\T A\vect X-\vect b\T\vect X+c$ for some
-symmetric matrix $A$, vector $\vect b$ and number $c$. The quadratic part
-$\tfrac12\vect X\T A\vect X$ is $J$ with $\hx_0$, the controls and the
+$J(\vect X)=\tfrac12\vect X\T\Lambda\vect X-\vect b\T\vect X+c$ for some
+symmetric matrix $\Lambda$, vector $\vect b$ and number $c$. The quadratic part
+$\tfrac12\vect X\T\Lambda\vect X$ is $J$ with $\hx_0$, the controls and the
 measurements set to zero. It is a sum of squares, so it is never
 negative, and it vanishes only if every term does: $\x_0=\vect0$ (prior
 term), then $\x_1=F_0\x_0=\vect0$ (first motion term), and so on along the
-chain. So $A$ is positive definite, hence invertible.
+chain. So $\Lambda$ is positive definite, hence invertible.
 
-\emph{Completing the square.} With $\vect X^\star=A^{-1}\vect b$,
+\emph{Completing the square.} With $\vect X^\star=\Lambda^{-1}\vect b$,
 \[
-  \tfrac12(\vect X-\vect X^\star)\T A(\vect X-\vect X^\star)
-  =\tfrac12\vect X\T A\vect X-\vect X\T A\vect X^\star
-   +\tfrac12\vect X^{\star\mathsf T}A\vect X^\star
-  =\tfrac12\vect X\T A\vect X-\vect b\T\vect X+\text{const},
+  \tfrac12(\vect X-\vect X^\star)\T\Lambda(\vect X-\vect X^\star)
+  =\tfrac12\vect X\T\Lambda\vect X-\vect X\T\Lambda\vect X^\star
+   +\tfrac12\vect X^{\star\mathsf T}\Lambda\vect X^\star
+  =\tfrac12\vect X\T\Lambda\vect X-\vect b\T\vect X+\text{const},
 \]
-because $A\vect X^\star=\vect b$ (and $A$ is symmetric, so
-$\vect X^{\star\mathsf T}A\vect X=\vect X\T A\vect X^\star$). Hence
-$J(\vect X)=\tfrac12(\vect X-\vect X^\star)\T A(\vect X-\vect X^\star)
+because $\Lambda\vect X^\star=\vect b$ (and $\Lambda$ is symmetric, so
+$\vect X^{\star\mathsf T}\Lambda\vect X=\vect X\T\Lambda\vect X^\star$). Hence
+$J(\vect X)=\tfrac12(\vect X-\vect X^\star)\T\Lambda(\vect X-\vect X^\star)
 +\text{const}$. This is smallest, and only there, at $\vect X=\vect
 X^\star=\x^\star_{0:T}$.
 
 \emph{The posterior is Gaussian.} The posterior is proportional to
 $e^{-J}$, that is to
-$e^{-\frac12(\vect X-\vect X^\star)\T A(\vect X-\vect X^\star)}$. A
+$e^{-\frac12(\vect X-\vect X^\star)\T\Lambda(\vect X-\vect X^\star)}$. A
 Gaussian density with mean $\bmu$ and covariance $\Sigma$ is
 \eqref{eq:gaussdensity}
 \[
   \Normal(\x;\bmu,\Sigma)=\det(2\pi\Sigma)^{-1/2}
   e^{-\frac12(\x-\bmu)\T\Sigma^{-1}(\x-\bmu)},
 \]
-so, with $\bmu=\vect X^\star$ and $\Sigma=A^{-1}$, the posterior is this
+so, with $\bmu=\vect X^\star$ and $\Sigma=\Lambda^{-1}$, the posterior is this
 density up to a constant factor, and the factor is $1$ since both
 integrate to $1$: the posterior is the Gaussian density with mean
-$\vect X^\star$ and covariance $A^{-1}$, whose mode is its mean. The mean of one block of
+$\vect X^\star$ and covariance $\Lambda^{-1}$, whose mode is its mean. The
+mean of one block of
 a random vector is the corresponding block of its mean, so
 $\x^\star_T=\E[\x_T\mid\z_{1:T},\uu]$, which is the mean of
 $\bel(\x_T)$: $\hx_T$ by \cref{thm:kf}.
@@ -342,7 +392,7 @@ $\bel(\x_T)$: $\hx_T$ by \cref{thm:kf}.
   \node[font=\scriptsize,above] at (5,0.45) {motion factors
     $p(\x_{t+1}\mid\x_t,\uu_t)$};
   \draw[decorate,decoration={brace,amplitude=4pt,mirror},black!60]
-    (-0.4,-1.65) -- (8.4,-1.65) node[midway,below=4pt,font=\scriptsize]
+    (-0.4,-2.3) -- (10.4,-2.3) node[midway,below=4pt,font=\scriptsize]
     {smoothing: estimate all of them};
   \draw[decorate,decoration={brace,amplitude=4pt,mirror},black!60]
     (9.6,-1.65) -- (10.4,-1.65) node[midway,below=4pt,font=\scriptsize]
@@ -382,7 +432,8 @@ is \emph{smoothing}, and it is the basis of modern localisation and
 mapping (SLAM): the cost is a sum of small terms, each involving a few
 variables (\cref{prop:joint}), so its Hessian is sparse, and the problem
 can be drawn as a \emph{factor graph} and solved efficiently even with
-thousands of poses. Filtering remains the right tool when only the current
+thousands of poses (Dellaert and Kaess, in the references). Filtering remains
+the right tool when only the current
 state matters and the models are nearly linear over the uncertainty, or
 when the belief is multimodal and a particle filter is needed; smoothing
 when the past can still be corrected and the cost of keeping it is
@@ -393,15 +444,6 @@ up exactly this point of view, with the same robot lawnmower as its running
 example: the SLAM problem as nonlinear least squares over a factor graph,
 rigid motion and Lie groups, cameras, bundle adjustment, loop closure, and
 fusion with an IMU, wheel odometry and RTK-GNSS.
-
-\begin{practice}[\nb{06\_showdown.ipynb}]
-The notebook runs the four scenarios above with every filter, prints the
-tables of this chapter and plots the error curves of the kidnapping and
-unknown-association runs. \code{run\_filter} drives any filter of the
-package over a \code{Run} and records its means, covariances and timing,
-so a new filter only needs \code{predict}, \code{update}, \code{mean} and
-\code{cov} to join the comparison.
-\end{practice}
 
 \begin{mower}
 A practical mower uses several of these filters at once. An EKF (or UKF)
@@ -417,8 +459,10 @@ place, or localising with a camera, is a smoothing problem.
 \addcontentsline{toc}{section}{Exercises}
 
 \begin{enumerate}[label=\textbf{7.\arabic*},ref=7.\arabic*]
-\item\label{ex:smoothvar} For the scalar random walk of \cref{prop:steady}, $x_{t+1}=x_t+w_t$ and
-$z_t=x_t+v_t$ with the noise variances $q$ and $r$, compare the variance of the filtered estimate
+\item\label{ex:smoothvar} For the scalar random walk of \cref{prop:steady},
+$x_{t+1}=x_t+w_t$ and
+$z_t=x_t+v_t$ with the noise variances $q$ and $r$, compare the variance of
+the filtered estimate
   $\hat x_t$ in steady state with that of the smoothed estimate of
   $x_t$ given measurements on both sides, far from the ends. Use the
   information form: what does the measurement at $t+1$ add?
@@ -470,16 +514,17 @@ $B=P_\infty$ and $b=\bar P_\infty$.
 \emph{The numbers.} With $q=0.16$ and $r=64$, $P_\infty=3.12$ and
 $\bar P_\infty=3.28$ (\cref{sec:linmower}), and
 \[
-  \frac1{P^{\mathrm s}}=\frac1{3.12}+\frac1{3.28}=0.321+0.305=0.625,
+  \frac1{P^{\mathrm s}}=\frac1{3.12}+\frac1{3.28}=0.3205+0.3049=0.6254,
   \qquad P^{\mathrm s}=1.60 .
 \]
 The smoother halves the variance, because it uses about as many
 measurements from the future as the filter uses from the past.
 
-\solution{7.2} Add a class \code{IEKF} that subclasses \code{EKF} and
-overrides \code{update} to iterate \eqref{eq:iekf} from $\x_0=\bx$ until
-the step is small, using the covariance $(I-K_iH_i)\bar P$ of the last
-iterate; then add it to the list of filters in the notebook. It should
+\solution{7.2} Add a class \code{IEKF} (for iterated EKF) that subclasses
+\code{EKF} and overrides \code{update} to iterate \eqref{eq:iekf} from
+$\x^{(0)}=\bx$ until the step is small, using the covariance
+$(I-K^{(i)}H^{(i)})\bar P$ of the last iterate; then add it to the list of
+filters in the notebook. It should
 improve the uncertain start (it re-linearises at a better point, reducing
 the over-confidence of \cref{fig:ekftransient}) and possibly the
 identified kidnapping. It will not fix unknown data association: the
@@ -491,7 +536,8 @@ with a few iterations of weighted $k$-means ($k=2$), and call it unimodal
 when the lighter cluster carries little weight (say under $1\%$) or the
 two cluster means are within a few standard deviations of each other. If
 that holds for several consecutive steps, initialise the EKF with the
-cloud's mean and covariance and stop the particle filter. When the EKF's NIS exceeds its band for
+cloud's mean and covariance and stop the particle filter. When the EKF's NIS
+exceeds its band for
 several steps (or a lift sensor fires), re-initialise the particle filter,
 globally or from a wide Gaussian around the EKF's estimate. A test
 based on the mean and covariance alone does not work: with two distant,

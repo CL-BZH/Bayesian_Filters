@@ -37,7 +37,8 @@ longer fits the cells.
 
 If all the mass of a cell sits at its centre, the move takes it to one
 point, which is not the centre of any cell, and the simplest answer is to
-put all the mass in the cell where that point lands. Take cell $0$, the interval $[0,1)$ in units of cells, with its
+put all the mass in the cell where that point lands. Take cell $0$, the
+interval $[0,1)$ in units of cells, with its
 mass at the centre $0.5$, and a move of $0.87$ cell. The mass should be at
 $0.5+0.87=1.37$, which lies in cell $1$, $[1,2)$. Putting the mass in
 cell $1$ puts it at the centre $1.5$ of that cell: the mass has moved by
@@ -167,7 +168,8 @@ The mean is $m=i+f$ cell:
 \begin{center}
 \begin{tabular}{cccc}
   \toprule
-  position $x_j$ (cell) & probability $p_j$ & $x_j-m$ (cell) & $(x_j-m)^2$ (cell$^2$)\\
+  position $x_j$ (cell) & probability $p_j$ & $x_j-m$ (cell) & $(x_j-m)^2$
+  (cell$^2$)\\
   \midrule
   $i$   & $1-f$ & $i-(i+f)=-f$    & $f^2$\\
   $i+1$ & $f$   & $(i+1)-(i+f)=1-f$ & $(1-f)^2$\\
@@ -186,7 +188,8 @@ the two positions $0$ and $1$ are at the distances $-0.7$ and $0.3$ cell
 from it, and
 \[
   \Var=0.3\times0.49\ \text{cell}^2+0.7\times0.09\ \text{cell}^2
-  =(0.147+0.063)\ \text{cell}^2=0.21\ \text{cell}^2=0.7\times0.3\ \text{cell}^2 .
+  =(0.147+0.063)\ \text{cell}^2=0.21\ \text{cell}^2=0.7\times0.3\
+  \text{cell}^2 .
 \]
 For $f=0.87$ it is $0.87\times0.13=0.11$\,cell$^2$; its largest value is
 $0.25$\,cell$^2$, for $f=0.5$, a standard deviation of half a cell.
@@ -199,7 +202,8 @@ probability of each cell, $1-f$ and $f$, and forgets where inside the cell
 that probability lies: the part of length $1-f$, which lay at the end of
 the cell $i$, is read again as spread over the whole cell $i$, and the
 part of length $f$ over the whole cell $i+1$. That forgetting, made at
-every step, is what adds the variance $f(1-f)$\,cell$^2$. The robot did not become
+every step, is what adds the variance $f(1-f)$\,cell$^2$. The robot did not
+become
 more uncertain: this spread is an artefact of the grid.
 
 \emph{It adds up over the steps.} Follow now the whole belief, not one
@@ -266,7 +270,8 @@ after $t$ shifts. (A whole number $k$ of cells would add $k$ to $S$,
 which changes neither its variance nor this result.)
 \Cref{fig:gsspread} shows it for $f=0.87$, where
 $f(1-f)=0.87\times0.13=0.1131$\,cell$^2$: the belief starts in one cell,
-so $\Var X_0=0$, and the variance measured on the grid is $0.1131$\,cell$^2$ after
+so $\Var X_0=0$, and the variance measured on the grid is $0.1131$\,cell$^2$
+after
 one shift and $5\times0.1131=0.5655$\,cell$^2$ after five.
 
 \begin{figure}[t]
@@ -276,7 +281,8 @@ one shift and $5\times0.1131=0.5655$\,cell$^2$ after five.
 $2$. (a) After one shift the mass is shared between two cells, $0.13$ and
 $0.87$; the dashed line is the true position. (b) After five shifts it is
 spread over six cells, four of them visible (the other two hold
-$0.00004$ and $0.0012$), with the variance $5f(1-f)$\,cell$^2$. (c) The mean position
+$0.00004$ and $0.0012$), with the variance $5f(1-f)$\,cell$^2$. (c) The mean
+position
 over ten shifts: with rounding (each mass goes to the nearest cell centre)
 the belief moves one cell per step and drifts away from the true position;
 with sharing its mean stays on it (the dashed line runs over the blue one).}
@@ -383,7 +389,8 @@ moved in all and its error (moved minus true).
 \begin{center}
 \begin{tabular}{cc@{\qquad}cc@{\qquad}cc}
   \toprule
-  & & \multicolumn{2}{c}{rounding each step} & \multicolumn{2}{c}{rounding the total}\\
+  & & \multicolumn{2}{c}{rounding each step} & \multicolumn{2}{c}{rounding the
+  total}\\
   \cmidrule(r{2em}){3-4}\cmidrule{5-6}
   step $t$ & true $0.87\,t$ & moved & error & moved & error\\
   \midrule

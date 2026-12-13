@@ -94,7 +94,8 @@ $f(\x,\uu)=(2,\,5,\,\pi/2)$.
   % reference direction and old heading
   \draw[ref] (P) -- ++(2.0,0);
   \draw[ref] (P) -- ++(\th:2.6);
-  \draw[->,black!80] (P) ++(0:1.65) arc[start angle=0,end angle=\th,radius=1.65];
+  \draw[->,black!80] (P) ++(0:1.65) arc[start angle=0,end
+  angle=\th,radius=1.65];
   \node at ($(P)+({\th/2}:1.95)$) {$\theta_t$};
   \draw[->,blue!70!black] (P) ++(\th:1.1) arc[start angle=\th,
     end angle=\th+\de,radius=1.1];
@@ -215,7 +216,8 @@ along the circle of radius $s$ centred at the start, and the heading points
 along the radius of that circle.
 
 Now turn by a small extra $\Delta\theta$. The end point moves from $\p'$
-to a new point $\p''$ on the same circle (\cref{fig:tangent}). The triangle $\p\,\p'\,\p''$ has two
+to a new point $\p''$ on the same circle (\cref{fig:tangent}). The triangle
+$\p\,\p'\,\p''$ has two
 sides of length $s$ and the angle $\Delta\theta$ between them: it is
 isosceles, so its two other angles are equal, each
 $(\pi-\Delta\theta)/2=\pi/2-\Delta\theta/2$. Two facts follow.
@@ -573,11 +575,13 @@ $\Pr(\x_{t+1}\in A)=\int_Ag\,\mathrm d\lambda^3$, where $\lambda^3$ is
 the volume, so every set of zero volume would have probability zero. The
 helicoid has zero volume: each horizontal slice of it, at a fixed heading,
 is a line, of zero area, and the volume is the integral of the areas of the
-slices (Tonelli's theorem, Theorem~18.12 of the companion book). Yet the helicoid has probability one: no density can exist.
+slices (Tonelli's theorem, Theorem~18.12 of the companion book). Yet the
+helicoid has probability one: no density can exist.
 
 (ii) A Gaussian on $\R^3$ either has a density or lies in a plane, a line
 or a point (\cref{lem:dichotomy}, proved in Chapter~\ref{ch:kalman}
-independently of this chapter). By (i) there is no density. Suppose the distribution lay in a plane $\Pi$ (a line or a point lies in a plane,
+independently of this chapter). By (i) there is no density. Suppose the
+distribution lay in a plane $\Pi$ (a line or a point lies in a plane,
 so it is enough to exclude a plane). By (iii), given the heading $\varphi$
 the pose follows a Gaussian on the whole line $L_\varphi$ through
 $(\p,\varphi)$ in the horizontal direction $(\cos\varphi,\sin\varphi,0)$,
@@ -611,7 +615,8 @@ After one step from a known pose, the reachable poses form a twisted sheet,
 and every pose off the sheet is impossible. On the sheet, position and
 heading are tied exactly: slices at a fixed heading are straight lines
 (iii), and above each point of the lawn the part of the sheet where the
-robot drives forwards has a single height (iv). A Gaussian, whose level sets are ellipsoids, cannot follow a twisted
+robot drives forwards has a single height (iv). A Gaussian, whose level sets
+are ellipsoids, cannot follow a twisted
 sheet; the Gaussian of \cref{prop:firstorder} replaces the sheet by the
 plane that touches it at the intended pose.
 \end{inwords}
@@ -932,7 +937,8 @@ meet the surface: its probability is zero, however close to the surface
 the candidate is. If the candidate is on the surface, a ball of radius $r$
 contains a piece of the surface whose area is proportional to $r^2$, and
 so is its probability, while its volume is proportional to $r^3$: the
-ratio grows without bound as $r\to0$. The probability per unit volume is zero or infinite, and
+ratio grows without bound as $r\to0$. The probability per unit volume is zero
+or infinite, and
 the candidates cannot be compared in this way.
 
 \emph{The filters of this book ask only the first question of the motion
@@ -965,7 +971,8 @@ own surface, and these surfaces, side by side, fill a volume again
 $\x\mapsto f(\x,\uu+\bepsilon)$ is a bijection of the pose space (its
 inverse is $\theta=\varphi-\delta-\varepsilon_\delta$,
 $\p=\q-d\,(\cos\varphi,\sin\varphi)$) whose Jacobian $F$ has determinant
-$1$, so it preserves volumes and sends a density to a density, and the next belief
+$1$, so it preserves volumes and sends a density to a density, and the next
+belief
 is the average of these densities over the noise. So the beliefs of the
 filters ($\bel$ and $\belbar$ in Chapter~\ref{ch:bayes}) are ordinary
 densities at every step, although the transition is not.
@@ -1016,7 +1023,8 @@ $\vect e\T Q_t^{-1}\vect e$ with $\vect e=\x_{t+1}-f(\x_t,\uu_t)$, which
 contains the inverse of $Q_t$. For such
 a method the remedy is to put the question to the noise instead of the
 pose. If $\x_{t+1}$ is on the surface, exactly one value of the noise with
-$\abs{\varepsilon_\delta}<\pi$ leads to it from $\x_t$: by \eqref{eq:actual}, $\varepsilon_s=d-s$ and
+$\abs{\varepsilon_\delta}<\pi$ leads to it from $\x_t$: by \eqref{eq:actual},
+$\varepsilon_s=d-s$ and
 $\varepsilon_\delta=\varphi-\theta'$. And the noise does have an ordinary
 Gaussian density on $\R^2$, with the invertible covariance $M$; it is a
 density \emph{on the surface}, in its own two coordinates $(d,\varphi)$.
@@ -1054,7 +1062,8 @@ being a free unknown.
 
 The motion model says where the robot goes. This section describes what it
 sees: the sensors, and how their readings depend on the pose. It starts
-with two functions needed to compute with angles, then defines the main sensor of the
+with two functions needed to compute with angles, then defines the main sensor
+of the
 book, which measures the distance and the direction of beacons placed
 around the lawn.
 
@@ -1123,7 +1132,8 @@ The plain difference $a-b$ of two wrapped angles can be off by $\pm2\pi$.
 The rotations taking $b$ to $a$ are $a-b+2\pi k$, $k\in\mathbb{Z}$; exactly
 one lies in $[-\pi,\pi)$, and it has the smallest magnitude (up to the tie
 at $\pm\pi$): every other one differs from it by a non-zero multiple of
-$2\pi$, so its magnitude is at least $2\pi-\pi=\pi$. Since $\wrap(a)-a$ and $\wrap(b)-b$ are multiples of $2\pi$,
+$2\pi$, so its magnitude is at least $2\pi-\pi=\pi$. Since $\wrap(a)-a$ and
+$\wrap(b)-b$ are multiples of $2\pi$,
 so is their difference, which $\wrap$ removes. For the last claim take
 $a=3.10$ and $b=-3.12$: $a-b=6.22$, whereas $\wrap(a-b)=-0.063$
 (exchange $a$ and $b$ for an error of $-2\pi$).
@@ -1234,7 +1244,8 @@ A filter often needs the average of several angles: the mean heading of
 a cloud of particles (\cref{ch:particle}), or of the sigma points of the
 unscented Kalman filter (\cref{ch:ukf}). The plain average of the numbers
 does not work. The plain average of the headings $3.1$ and $-3.1$ is
-$0$: pointing the wrong way (\cref{fig:circmean}). The two headings are almost the same
+$0$: pointing the wrong way (\cref{fig:circmean}). The two headings are almost
+the same
 direction, just on either side of the cut at $\pm\pi$, and averaging the
 numbers ignores that. The remedy is to average \emph{directions} instead
 of numbers: give the angles weights $w_j$ (often all equal), replace each
@@ -1253,7 +1264,8 @@ defined when $(C,S)\neq(0,0)$ (\cref{def:atan2}).
 The length $\varrho=\sqrt{C^2+S^2}$ of the sum says how much the circular
 mean can be trusted, when the weights are non-negative and not all zero.
 The sum of the vectors is at most as long as the sum of their lengths, so,
-the unit vectors having the lengths $w_j\ge0$ once weighted, $\varrho\le\sum_jw_j$, with equality only when all the angles with
+the unit vectors having the lengths $w_j\ge0$ once weighted,
+$\varrho\le\sum_jw_j$, with equality only when all the angles with
 a positive weight are the same direction. The ratio
 $\varrho/\sum_jw_j$, between $0$ and $1$, therefore measures how
 concentrated the angles are. Near $1$ they point nearly the same way, and
@@ -1351,27 +1363,33 @@ for $\abs \alpha=0.2$ the two bounds differ by $1\%$.
   \coordinate (H) at (90:{sin(\mm)});
   \draw[black!35] (O) circle (1);
   \draw[black!35,->] (-1.3,0) -- (1.35,0) node[right,font=\small] {$x$};
-  \draw[thick,black!70] (O) -- (A) node[pos=0.55,below left=-1pt,font=\small] {$1$};
-  \draw[thick,black!70] (O) -- (M) node[pos=0.55,below right=-1pt,font=\small] {$1$};
+  \draw[thick,black!70] (O) -- (A) node[pos=0.55,below left=-1pt,font=\small]
+  {$1$};
+  \draw[thick,black!70] (O) -- (M) node[pos=0.55,below right=-1pt,font=\small]
+  {$1$};
   \draw[very thick,blue!70!black] (A) -- (M);
   \draw[very thick,orange!85!black,dashed] (M)
     arc[start angle=\mm,end angle=\aa,radius=1];
   \draw[black!70,densely dotted] (O) -- (H);
   \draw[thin,black!60] ($(H)+(0,-0.06)$) -- ++(0.06,0) -- ++(0,0.06);
-  \draw[->,green!45!black] (\mm:0.28) arc[start angle=\mm,end angle=\aa,radius=0.28];
+  \draw[->,green!45!black] (\mm:0.28) arc[start angle=\mm,end
+  angle=\aa,radius=0.28];
   \node[font=\small,green!45!black] at (105:0.4) {$\alpha$};
   \fill (A) circle (0.8pt) node[left=2pt,font=\small] {$A=(\cos a,\sin a)$};
   \fill (M) circle (0.8pt) node[right=2pt,font=\small] {$M=(\cos m,\sin m)$};
   \fill (O) circle (0.6pt) node[below left,font=\small] {$O$};
   \node[font=\small,blue!70!black,anchor=north west] at (0.66,0.66)
     {chord $2\sin(\abs \alpha/2)$};
-  \node[font=\small,orange!85!black,anchor=south] at (90:1.02) {arc $\abs \alpha$};
+  \node[font=\small,orange!85!black,anchor=south] at (90:1.02) {arc $\abs
+  \alpha$};
 \end{tikzpicture}
 \caption{Two directions $a$ and $m$ as points $A$ and $M$ of the unit
-circle. The chord (blue) has length $2\sin(\abs \alpha/2)$, where $\alpha$ is the
+circle. The chord (blue) has length $2\sin(\abs \alpha/2)$, where $\alpha$ is
+the
 angle between the two directions: the perpendicular from $O$ (dotted) cuts
 the isosceles triangle $OAM$ into two right triangles with hypotenuse $1$
-and angle $\abs \alpha/2$. The arc (orange, dashed) has length $\abs \alpha$; for
+and angle $\abs \alpha/2$. The arc (orange, dashed) has length $\abs \alpha$;
+for
 nearby directions the two are almost equal.}
 \label{fig:chord}
 \end{figure}
@@ -1383,7 +1401,8 @@ The direction $m$ that minimises
   \sum_jw_j\bigl(2-2\cos(\theta_j-m)\bigr)
 \]
 is the circular mean $\bar\theta$, provided $(C,S)\neq(0,0)$, whatever the
-signs of the weights (Exercise~\ref{ex:circmean}, where the factor $2$ is dropped, since it
+signs of the weights (Exercise~\ref{ex:circmean}, where the factor $2$ is
+dropped, since it
 does not change the minimiser). So the circular mean is the ordinary mean
 with the squared difference of the numbers replaced by the squared chord
 between the directions. When the $\theta_j$ are close to one another and
@@ -1401,7 +1420,8 @@ direction it appears relative to where the robot is facing (the
 
 \begin{definition}{Range--bearing sensor}{rb}
 The lawn holds $n_\ell$ landmarks (beacons) at known positions
-$\bell_1,\dots,\bell_{n_\ell}$. For landmark $j$ let $\vect{d}=\bell_j-\p=(d_x,d_y)$, where
+$\bell_1,\dots,\bell_{n_\ell}$. For landmark $j$ let
+$\vect{d}=\bell_j-\p=(d_x,d_y)$, where
 $\p=(p^x,p^y)\neq\bell_j$. The sensor returns
 \begin{equation}\label{eq:h}
   \z_{t,j}=h_j(\x_t)+\vv_{t,j},\qquad
@@ -1529,7 +1549,8 @@ $h_j$ itself, not through $R_1$.
   \end{scope}
 \end{tikzpicture}
 \caption{The same $R_1$, two landmarks; distances and regions are drawn
-to scale with the simulation values (the robot is enlarged). Each orange region contains the positions at which the robot would
+to scale with the simulation values (the robot is enlarged). Each orange
+region contains the positions at which the robot would
 place the landmark for readings within two standard deviations of the
 exact one ($\pm2\sigma_r$ on the range, $\pm2\sigma_\phi$ on the bearing).
 Along the line of sight (dashed) the two regions have the same length.
@@ -1574,7 +1595,8 @@ Some notation first. A range of indices denotes a sequence:
 $\x_{0:t}=(\x_0,\x_1,\dots,\x_t)$, and likewise $\uu_{0:t}$ and
 $\z_{1:t}$. The sequence of poses $\x_{0:t}$ is the \emph{trajectory} of
 the robot up to time $t$: where it was at each step, not the continuous
-path between the steps. The letter $p$ denotes a probability distribution: $p(a)$
+path between the steps. The letter $p$ denotes a probability distribution:
+$p(a)$
 that of $a$, and $p(a\mid b)$ that of $a$ given $b$; which one is meant is
 told by its arguments. As in most texts, it is written as a density, a
 function to integrate. When the distribution has a density, $p$ is that
@@ -1613,7 +1635,8 @@ advance. The next pose is $\x_{t+1}=f(\x_t,\uu_t+\bepsilon_t)$,
 and the new noise $\bepsilon_t$ is independent of all of these. So once
 $\x_t$ and $\uu_t$ are fixed, the distribution of $\x_{t+1}$ is that of
 $f(\x_t,\uu_t+\bepsilon_t)$ whatever the rest of the past was: this is
-\ref{A1}. In the same way $\z_t=h(\x_t)+\vv_t$ with $\vv_t$ independent of $\x_0$
+\ref{A1}. In the same way $\z_t=h(\x_t)+\vv_t$ with $\vv_t$ independent of
+$\x_0$
 and of all the noises that the past is computed from, which gives
 \ref{A2}. (With controls fixed in advance, $\z_t$ is also independent of
 the later variables given $\x_t$; when the controls are computed from the
@@ -1625,7 +1648,8 @@ per variable, and an arrow into each variable from the variables it is
 computed from. The pose $\x_{t+1}=f(\x_t,\uu_t+\bepsilon_t)$ has the
 parents $\x_t$ and $\uu_t$; the measurement $\z_t$ has the single parent
 $\x_t$. The noises are not drawn: each one feeds a single variable, and
-is independent of everything else. The network is a picture of the two assumptions
+is independent of everything else. The network is a picture of the two
+assumptions
 \ref{A1}--\ref{A2}. \Cref{app:bayesnet} shows how to read off such a
 graph the independences that \emph{follow} from the assumptions, and
 derives in this way the ones used in this chapter and the next.
@@ -1644,7 +1668,8 @@ variable, given its parents.}
 \paragraph{Information, not influence.} The network of
 \cref{fig:bayesnet} was drawn by following the model, so its arrows show
 \emph{influence}: what each variable is computed from (\cref{sec:bn} says
-what an arrow means in general). They all point forwards in time. A conditional distribution is about
+what an arrow means in general). They all point forwards in time. A
+conditional distribution is about
 something else. $p(a\mid b)$ describes what is known about $a$ once $b$ is
 known: it is about \emph{information}, and information has no direction.
 The product rule shows it:
@@ -1811,7 +1836,8 @@ The same statement can be made with ordinary densities only. A run is
 computed from the start pose $\x_0$ and the noises
 $\bepsilon_0,\bepsilon_1,\dots$ and $\vv_1,\vv_2,\dots$. The noises are
 independent of each other and of $\x_0$, and have Gaussian densities;
-their joint density, given $\x_0$, is a plain product, and \eqref{eq:joint} says the same thing in terms of the poses
+their joint density, given $\x_0$, is a plain product, and \eqref{eq:joint}
+says the same thing in terms of the poses
 and the measurements. \Cref{sec:shape} explains why the filters are not
 affected by the missing density.
 
@@ -1933,7 +1959,8 @@ $\E[a_t]\approx\tfrac s2\sigma_\delta^2\sum_{k=1}^tk
 For large $t$ the variance \eqref{eq:drlateral} is about
 $s^2\sigma_\delta^2\,t^3/3$, so the lateral error (its standard deviation)
 grows like $t^{3/2}$, not like $\sqrt t$ as a sum of independent errors
-would: each heading error is \emph{integrated} along the rest of the path. Worse, the robot is
+would: each heading error is \emph{integrated} along the rest of the path.
+Worse, the robot is
 \emph{on average} short of where dead reckoning puts it, because a wrong
 heading always shortens the forward progress. That bias, the
 $\E[\cos\theta]<1$ effect, is invisible to any method that linearises the
@@ -1944,12 +1971,16 @@ With the noise of the simulations ($s=4$, $\sigma_\delta=0.03$) and
 $t=100$, \eqref{eq:drlateral} predicts a lateral standard deviation of
 $\cnum{nbdrside}$ and \eqref{eq:drshort} a shortfall of $\cnum{nbdrshort}$.
 Notebook~00 simulates 20\,000 robots driving these 100 steps and finds
-$\cnum{nbdrsidemc}$ and $\cnum{nbdrshortmc}$. On the figure-eight path of the simulations the loops partly cancel
+$\cnum{nbdrsidemc}$ and $\cnum{nbdrshortmc}$. On the figure-eight path of the
+simulations the loops partly cancel
 the error (rotating a closed loop about its start leaves its end in
 place): over 200 runs, the median error after 100 steps is
 $\cnum{nbdrmedone}$ (notebook~00 again). It still grows: the median is
 $\cnum{nbdrmedtwo}$, $\cnum{nbdrmedfour}$ and $\cnum{nbdrmedeight}$ after
-200, 400 and 800 steps (\cref{fig:deadreckoning} shows one run).
+200, 400 and 800 steps (\cref{fig:deadreckoning} shows one run). That
+run is the \emph{standard run} of the book: the default world, 400 steps
+of the figure-eight commands from the pose $(0,0,0)$, with the random
+seed~1; most figures of the following chapters use it.
 
 \begin{figure}[ht]
 \centering
@@ -1963,7 +1994,8 @@ nothing pulls it back.}
 A single GPS fix has the opposite problem: its error never grows, but it
 never shrinks either (an RMS position error of
 $\sigma_{\mathrm{gps}}\sqrt2\approx11$ with $\sigma_{\mathrm{gps}}=8$,
-the $\sqrt2$ because the error has two coordinates). A \emph{filter} combines the two: it uses the
+the $\sqrt2$ because the error has two coordinates). A \emph{filter} combines
+the two: it uses the
 motion model to carry information forward in time, and each new
 measurement to correct the drift.
 
@@ -2059,7 +2091,8 @@ RTK-GNSS or a camera.
   the two
   components of the sum of the weighted unit vectors, as in the definition
   of the circular mean (\cref{sec:circular}), not both zero. Show that the
-  circular mean $\bar\theta=\operatorname{atan2}(S,C)$ minimises $\sum_jw_j(1-\cos(\theta_j-m))$. What goes wrong
+  circular mean $\bar\theta=\operatorname{atan2}(S,C)$ minimises
+  $\sum_jw_j(1-\cos(\theta_j-m))$. What goes wrong
   if $C=S=0$?
 \end{enumerate}
 
@@ -2509,7 +2542,8 @@ gives $\rho_t=\sqrt{18/22}=\cnum{nbcorrfiveformula}$ and
 $\sqrt{78/102}=\cnum{nbcorrtwentyfiveformula}$. Notebook~00 checks this
 with $20\,000$ simulated robots and the noise of the simulations: it finds
 $\cnum{nbcorrone}$, $\cnum{nbcorrfive}$ and $\cnum{nbcorrtwentyfive}$ after
-1, 5 and 25 steps (not exactly $1$ after one step, because the simulation also has
+1, 5 and 25 steps (not exactly $1$ after one step, because the simulation also
+has
 distance noise and the exact, nonlinear motion).
 
 \emph{Why the coupling never vanishes.} With the covariance rule above,
@@ -2585,7 +2619,8 @@ independently and uniformly over the circle. This is what a particle
 filter holds when it knows nothing about the heading: when it starts
 without knowing where the robot is (\cref{sec:global}), or when it has
 lost the robot and spreads particles over the
-whole lawn to find it again (\cref{sec:amcl}). Write $\vect u_j=(\cos\theta_j,\sin\theta_j)$ for the
+whole lawn to find it again (\cref{sec:amcl}). Write $\vect
+u_j=(\cos\theta_j,\sin\theta_j)$ for the
 unit vector of heading $\theta_j$. With these weights the definitions of
 $C$ and $S$ read
 \[
