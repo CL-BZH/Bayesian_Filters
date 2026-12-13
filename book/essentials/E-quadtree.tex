@@ -1,0 +1,51 @@
+% Essentials of Appendix E: Quadtrees
+\esschapter{app:quadtree}{Quadtrees}{A quadtree stores a lawn mask with
+large cells where the answer does not change and small cells only along
+the edge: it is as precise as the uniform grid of its smallest side, and
+its number of leaves grows like the perimeter divided by that side, not
+like the area divided by its square. Its leaves suit the map, not the
+belief.}
+
+\begin{essdef}[2]{Quadtree of a lawn}{def:quadtree}
+Let $Q_0$ be a square of side $s_0$ containing the lawn, and
+$h=s_0/2^m$. A cell is in (all its points on the lawn), out (none) or
+mixed. Starting from $Q_0$, split every mixed cell of side larger than
+$h$ into its four quadrants. The cells left are the leaves; every leaf is
+in, out, or mixed of side $h$ (\bk{prop:qtbasic}).
+\end{essdef}
+
+\begin{essthm}[2]{The quadtree is as precise as the uniform grid}{prop:qtexact}
+For the uniform grid of side $h$ on $Q_0$: a mixed cell of the grid is a
+leaf, and an in (out) cell lies inside an in (out) leaf. A mask on the
+leaves gives the same answer at every point as the mask on the grid.
+\end{essthm}
+
+\begin{essthm}[2]{Number of leaves}{prop:qtcount}
+If the edge is made of $r$ closed curves of total length $P$, and every
+cell of side larger than $h$ that meets the edge is split, the number of
+leaves is at most $1+12P/h+12rm$. Halving $h$ doubles the main term,
+where it quadruples the number of cells of a uniform grid. On average a
+curve of length $\ell$ meets about $4\ell/(\pi s)$ cells of side $s$
+(Cauchy--Crofton; Santal\'o, Part~I, Chapter~8, Section~3), which makes
+the real count about three times smaller than the bound.
+\end{essthm}
+
+\essfig[0.9\linewidth]{figures/appE_quadtree.pdf}{The quadtree of a curved
+lawn with a tree, and the number of cells as $h$ is halved: the leaves
+follow the edge (book, Figure~\bk{fig:quadtree}).}
+
+\begin{essmethod}[1]{classify a cell against a polygonal edge}
+\begin{steps}
+  \item If the edge crosses the cell, the cell is mixed.
+  \item Otherwise all its points have the status of its centre: count
+        the crossings of a half-line from the centre with the edge; odd
+        means on the lawn (in), even means off (out).
+\end{steps}
+\end{essmethod}
+
+\begin{essthm}[1]{A grid filter on a quadtree}{sec:qt-filter}
+The leaves can serve as the cells of the grid filter (update at the leaf
+centres, prediction by the transition probabilities between leaves), but
+in a leaf much larger than one step the belief does not move: the leaves
+of the map are not the right cells for the belief.
+\end{essthm}

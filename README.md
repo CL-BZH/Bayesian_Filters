@@ -25,6 +25,11 @@ figures from the `bayesian_filters` package, with the notebooks' random seeds. E
 that the book quotes from a computation is printed by a notebook or by the figure script and
 read into the book by `make numbers`, so it cannot drift from the code.
 
+[`book/essentials.pdf`](book/essentials.pdf) is a short companion volume: chapter by chapter,
+what to retain (definitions, results, methods, the proofs worth knowing, classic examples,
+pitfalls and typical exercises), with stars for importance and a few figures, each item pointing
+to its page in the book.
+
 ## The notebooks
 
 Read them in order. Each one derives its filter, implements it, and tests it on the mower.
@@ -63,6 +68,7 @@ pip install -r requirements.txt
 jupyter lab notebooks/          # the notebooks add the repo root to sys.path themselves
 python -m pytest                # 21 tests: Jacobians, unscented transform, filter accuracy and consistency
 make book                       # compiles book/main.pdf (needs a TeX Live install with latexmk)
+make essentials                 # compiles book/essentials.pdf, the summary volume
 ```
 
 ### Running the notebooks without changing the repository

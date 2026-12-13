@@ -1,0 +1,116 @@
+% Essentials of Chapter 7: Choosing a filter
+\esschapter{ch:choosing}{Choosing a filter}{On the same robot and data:
+with identified landmarks the EKF, the UKF and the particle filter are
+equally accurate and consistent, and the EKF is the cheapest; identified
+landmarks make the problem unimodal, so even the Kalman filters recover
+from a kidnapping, slowly; without identities the EKF is fragile and the
+particle filter is the robust choice. In the loop, a filter keeps the
+robot on its path to within its own accuracy. The Kalman filter is the
+last pose of a least-squares problem over the whole trajectory, and
+smoothing that problem is the basis of modern SLAM.}
+
+\esssection{The showdown}
+
+\begin{essthm}[2]{What the comparison shows}{sec:showdown}
+Averaged over several runs of the book's simulation (RMSE and NEES after
+step 20):
+\begin{tight}
+  \item \emph{Tracking, identified landmarks}: RMSE
+        $\cnum{sdekftrackrmse}$ (EKF), $\cnum{sdukftrackrmse}$ (UKF),
+        $\cnum{sdpftrackrmse}$ (PF, $N=1000$); mean NEES close to $3$ for
+        all three; the UKF costs about $\cnum{sdukfcost}\%$ more than
+        the EKF per step, the particle filter about $\cnum{sdpfcost}$
+        times as much.
+  \item \emph{Uncertain start}: everybody converges; the EKF is
+        over-confident at first; the particle filter needs no initial
+        guess but can sit for a while on a wrong spot.
+  \item \emph{Kidnapped, identified landmarks}: the Kalman filters
+        recover, slowly (median $\cnum{sdkidekfmedian}$ steps); the
+        particle filter with augmented MCL in about
+        $\cnum{sdkidpfmedian}$ steps.
+  \item \emph{Unknown association}: the EKF with nearest neighbour is
+        lost in $\cnum{sdassocuncekf}$ of 8 uncertain starts and
+        $\cnum{sdassockidekf}$ of 8 kidnappings; the particle filter in
+        none.
+\end{tight}
+The times depend on the machine; their ratios are what matter.
+\end{essthm}
+
+\begin{essmethod}[3]{choosing a filter}
+\begin{steps}
+  \item Belief roughly Gaussian, smooth models, small uncertainty: the
+        EKF (check its Jacobians by finite differences).
+  \item Large uncertainty compared with the curvature of the models, or
+        painful Jacobians: the UKF.
+  \item Belief possibly multimodal (global localisation, ambiguous or
+        unidentified landmarks, kidnapping) and a low-dimensional state:
+        the particle filter, with augmented MCL.
+  \item Whatever the filter: test its consistency (NEES in simulation,
+        NIS on real data), not only its accuracy.
+\end{steps}
+\end{essmethod}
+
+\begin{essthm}[2]{Closing the loop}{sec:closedloop}
+On a robot at work the controller computes the command from the filter's
+estimate, $\uu_t=\pi_t(\hx_{0:t})$, hence from the measurements, and the
+Bayes filter stays exact. What matters for the task is the cross-track
+error of the true robot. With dead reckoning in the loop the estimate
+stays on the plan while the robot drifts away; with a filter in the loop
+the robot follows its stripes to within about one unit in RMS (book,
+Figure~\bk{fig:closedloop}). A lost filter steers the robot with the same
+confidence: monitor the NIS.
+\end{essthm}
+
+\essfig[0.85\linewidth]{figures/ch07_closed_loop.pdf}{Mowing stripes in the
+loop: dead reckoning believes it is on the plan while the robot leaves the
+lawn (left); with the EKF the estimate follows the truth, so correcting
+the estimate corrects the robot (right; book,
+Figure~\bk{fig:closedloop}).}
+
+\esssection{From filtering to smoothing}
+
+\begin{essthm}[3]{The Kalman filter solves a least-squares problem}{prop:batch}
+For the linear-Gaussian model with $P_0$, the $Q_t$ and the $R_t$
+invertible and the controls given, the trajectory minimising
+\[
+  J(\x_{0:T})=\tfrac12\norm{\x_0-\hx_0}_{P_0}^2
+  +\tfrac12\sum_{t=0}^{T-1}\norm{\x_{t+1}-F_t\x_t-B_t\uu_t}_{Q_t}^2
+  +\tfrac12\sum_{t=1}^T\norm{\z_t-H_t\x_t}_{R_t}^2
+\]
+($\norm{\vect e}_A^2=\vect e\T A^{-1}\vect e$) has its last pose equal to
+the Kalman estimate $\hx_T$.
+\esswords{$J$ is minus the log of the posterior of the trajectory, a
+Gaussian whose mean is its mode; the filter's estimate is the last block
+of that mean. Non-linear models, re-linearised at every past pose by
+Gauss--Newton, give smoothing over a factor graph: modern SLAM.}
+\end{essthm}
+
+\begin{essproof}[2]{Complete the square}{prop:batch}
+$-\log p(\x_{0:T}\mid\z_{1:T},\uu)=J+\text{const}$, a quadratic in the
+stacked trajectory with positive definite Hessian $\Lambda$ (it vanishes
+only for the zero trajectory once the data are set to zero). Completing
+the square shows that the posterior is Gaussian with mean the minimiser
+$\Lambda^{-1}\vect b$; its last block is $\E[\x_T\mid\z_{1:T},\uu]$, the
+mean of the belief, $\hx_T$.
+\end{essproof}
+
+\begin{esspitfall}
+\begin{tight}
+  \item Comparing filters on different sensors (the KF uses GPS and
+        compass, the others landmarks) or on a single run.
+  \item In a simulation, steering from the true pose: it makes every
+        filter look better than it can be.
+  \item $J$ divides by $Q_t$: for the robot $Q_t$ has rank $2$, so the
+        motion term is written with the control noise as the unknown.
+\end{tight}
+\end{esspitfall}
+
+\begin{essexercises}
+\begin{tight}
+  \item \exr{ex:smoothvar}: the smoother halves the steady-state variance
+        of the random walk (information from both sides).
+  \item \exr{ex:addfilter}: adding an iterated EKF to the comparison.
+  \item \exr{ex:hybrid}: a particle filter handing over to an EKF, and
+        how to decide that a cloud is unimodal.
+\end{tight}
+\end{essexercises}

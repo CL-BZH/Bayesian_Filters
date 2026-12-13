@@ -1,0 +1,176 @@
+% Essentials of Chapter 2: The Bayes filter
+\esschapter{ch:bayes}{The Bayes filter}{The belief is the distribution of
+the current state given everything observed. Under the two assumptions it
+obeys a two-step recursion: predict (push the belief through the motion
+model, which blurs it) and update (multiply by the likelihood of the new
+measurement and normalise, which sharpens it). The normaliser is the
+filter's own measure of surprise. A grid computes the recursion directly:
+with a known heading the prediction is a shift and a blur. The true
+belief can have several bumps, and the cost of a grid grows exponentially
+with the dimension.}
+
+\esssection{Belief and recursion}
+
+\begin{essdef}[3]{Belief and predicted belief}{def:belief}
+The belief is $\bel(\x_t)=p(\x_t\mid\z_{1:t},\uu_{0:t-1})$, the
+distribution of the current state given all the measurements and
+controls so far. The predicted belief is
+$\belbar(\x_{t+1})=p(\x_{t+1}\mid\z_{1:t},\uu_{0:t})$: after the next
+control, before the next measurement.
+\end{essdef}
+
+\begin{essthm}[3]{Bayes filter}{thm:bayes}
+Assume Markov motion and conditionally independent measurements (given
+$\x_t,\uu_t$ the next state does not depend on the past; given $\x_t$ the
+measurement $\z_t$ does not depend on anything else), with controls fixed
+in advance or computed from the measurements already received. Then
+\begin{align*}
+  \text{predict:}\quad&\belbar(\x_{t+1})=\int p(\x_{t+1}\mid\x_t,\uu_t)\,
+  \bel(\x_t)\,\mathrm d\x_t,\\
+  \text{update:}\quad&\bel(\x_{t+1})=\eta_{t+1}\,p(\z_{t+1}\mid\x_{t+1})\,
+  \belbar(\x_{t+1}),\qquad
+  \eta_{t+1}^{-1}=\int p(\z_{t+1}\mid\x)\,\belbar(\x)\,\mathrm d\x .
+\end{align*}
+\esswords{predict: every possible pose spreads into the poses it could
+move to, and the belief blurs. Update: reweight every pose by how well it
+explains what was seen, renormalise, and the belief sharpens.}
+\end{essthm}
+
+\essfig[0.95\linewidth]{figures/ch02_bayes_cycle.pdf}{One cycle on a 1-D
+grid: the two-bump belief is shifted and blurred (predict), then
+multiplied by the likelihood (dashed) and renormalised (update); the bump
+that agrees with the measurement wins (book,
+Figure~\bk{fig:bayescycle}).}
+
+\begin{essproof}[3]{Bayes' rule and the law of total probability}{thm:bayes}
+\emph{Predict.} Integrate over the current state:
+$p(\x_{t+1}\mid\z_{1:t},\uu_{0:t})=\int p(\x_{t+1}\mid\x_t,\z_{1:t},
+\uu_{0:t})\,p(\x_t\mid\z_{1:t},\uu_{0:t})\,\mathrm d\x_t$. The first factor
+is $p(\x_{t+1}\mid\x_t,\uu_t)$ by Markov motion; in the second, $\uu_t$
+can be removed (it carries no information about $\x_t$ given the past,
+a d-separation fact of Appendix~C), which leaves $\bel(\x_t)$.
+
+\emph{Update.} Bayes' rule in $\z_{t+1}$, with everything else behind
+the bar: the likelihood $p(\z_{t+1}\mid\x_{t+1},\z_{1:t},\uu_{0:t})$ is
+$p(\z_{t+1}\mid\x_{t+1})$ by conditional independence, the prior is
+$\belbar$, and the denominator is the normaliser.
+\end{essproof}
+
+\begin{essex}[2]{A two-state filter}{ex:grassgravel}
+Grass $G$ or gravel $P$; the robot stays on the same surface with
+probability $0.9$; the sensor says ``rough'' with probability $0.8$ on
+gravel, $0.3$ on grass. From $\bel=(0.8,0.2)$: predict
+$\belbar(G)=0.9\times0.8+0.1\times0.2=0.74$, $\belbar(P)=0.26$; on
+``rough'', multiply by $0.3$ and $0.8$: $0.222$ and $0.208$, which add
+up to $\eta^{-1}=0.43$; normalise: $\bel=(0.516,0.484)$.
+\end{essex}
+
+\begin{essthm}[2]{The normaliser is the predictive likelihood}{prop:evidence}
+In the Bayes filter, $\eta_{t+1}^{-1}=p(\z_{t+1}\mid\z_{1:t},\uu_{0:t})$:
+the density that the filter gave to the measurement before seeing it.
+For controls fixed in advance, $\log p(\z_{1:T}\mid\uu_{0:T-1})=
+-\sum_{t=1}^T\log\eta_t$ (and $\log p(\z_{1:T})$ when the controls are
+computed from the measurements).
+\esswords{the filter's own surprise, computed anyway as the normaliser;
+its collapse reveals a kidnapping (Chapter~6), and the sum of the logs
+scores a model.}
+\end{essthm}
+
+\begin{essmethod}[3]{one cycle of the Bayes filter}
+Given $\bel(\x_t)$, the control $\uu_t$ and the measurement $\z_{t+1}$:
+\begin{steps}
+  \item Predict: push each possible pose through the noisy motion model
+        (integral, or sampling: draw $\x\sim\bel$, $\bepsilon\sim
+        \Normal(\vect0,M)$, compute $f(\x,\uu_t+\bepsilon)$); the
+        transition itself never needs to be evaluated.
+  \item Update: multiply by the likelihood $p(\z_{t+1}\mid\x)$ at every
+        pose.
+  \item Normalise; keep the normaliser $\eta_{t+1}^{-1}$ as a check of
+        surprise.
+\end{steps}
+\end{essmethod}
+
+\esssection{The grid filter}
+
+\begin{essdef}[2]{Grid belief}{def:grid}
+With the heading read from an accurate compass, only the position is
+uncertain. Cut the lawn into $n$ square cells $C_i$ with centres
+$\vect c_i$; the grid belief is the vector
+$b_i\approx\Pr(\p_t\in C_i\mid\z_{1:t},\uu_{0:t-1})$, $\sum_ib_i=1$.
+Cells off the lawn get $0$ (a mask).
+\end{essdef}
+
+\begin{essthm}[3]{Prediction with a known heading is a convolution}{prop:conv}
+If the heading $\psi_t$ during the drive is known and
+$\p_{t+1}=\p_t+\vect d_t+\w_t$, with $\vect d_t=s_t(\cos\psi_t,
+\sin\psi_t)$ and $\w_t\sim\Normal(\vect0,\Sigma_t)$ independent of
+$\p_t$, then $\belbar=\bel(\,\cdot-\vect d_t)\ast\Normal(\vect0,
+\Sigma_t)$: the belief shifted by $\vect d_t$ and blurred by the noise
+density. The convolution is $(a\ast g)(\p)=\int a(\p-\vect q)\,
+g(\vect q)\,\mathrm d\vect q$, the density of the sum of two independent
+vectors with densities $a$ and $g$. Two Gaussian blurs make one, with the
+covariances added (\exr{ex:blur}).
+\end{essthm}
+
+\begin{essmethod}[2]{the grid filter}
+\begin{steps}
+  \item Shift the grid belief by $\vect d_t$: each cell's mass goes to
+        the cells that its moved copy overlaps, in proportion to the
+        overlapping areas (Appendix~F).
+  \item Blur with a sampled Gaussian kernel; set the cells off the lawn
+        to $0$.
+  \item Multiply by the likelihood of the measurement at the cell
+        centres, and normalise.
+\end{steps}
+\end{essmethod}
+
+\esssection{Several bumps}
+
+\begin{essthm}[2]{Mirror ambiguity}{prop:mirror}
+Let $\sigma$ be the reflection across the line through two landmarks
+$\bell_1$, $\bell_2$. Then $\norm{\bell_j-\sigma(\p)}=\norm{\bell_j-\p}$
+for $j=1,2$: two ranges cannot tell $\p$ from $\sigma(\p)$, and a belief
+invariant under $\sigma$ stays invariant after a range-only update.
+Motion breaks the tie: the robot and its mirror image move by the same
+$\vect d$, which is not reflected.
+\esswords{the true posterior can have several bumps, and the right one
+need not be the biggest for a while; a Gaussian belief would put its mean
+between them, where the robot certainly is not.}
+\end{essthm}
+
+\essfig[0.95\linewidth]{figures/ch02_grid_bimodal.pdf}{Range-only grid
+belief with two landmarks (stars) at measurements 1, 4, 5, 8 and 10: two
+mirror bumps, and the motion slowly picks the right one (red circle;
+book, Figure~\bk{fig:gridbimodal}).}
+
+\begin{essthm}[1]{The cost of a grid}{sec:twobumps}
+A grid with $n$ intervals per coordinate has $n^d$ cells for a
+$d$-dimensional state, and every step touches every cell: $6\,400$ cells
+for a position with $n=80$, about half a million for a pose, $2.6\times
+10^{11}$ for a pose with velocities. The two ways out: assume a shape (a
+Gaussian: the Kalman filters) or sample (the particle filter).
+\end{essthm}
+
+\begin{esspitfall}
+\begin{tight}
+  \item Forgetting the normalisation, or the mask, on a grid.
+  \item Committing early to the most probable bump: with symmetric
+        landmarks or range-only sensing, carry several hypotheses.
+  \item Reading the update as ``the measurement causes the pose'': it is
+        information flowing back, not influence.
+\end{tight}
+\end{esspitfall}
+
+\begin{essexercises}
+\begin{tight}
+  \item \exr{ex:twostate}: two updates of the two-state filter by hand
+        (the recursion).
+  \item \exr{ex:blur}: blurs compose by adding covariances; width after
+        $t$ predictions without updates (convolution).
+  \item \exr{ex:nomotion}: without motion the mirror ambiguity never
+        resolves (symmetry).
+  \item \exr{ex:gridcost}: memory and operations of a pose grid
+        (curse of dimension).
+  \item \exr{ex:potato}: a lawn with a curved edge and a tree (masking).
+\end{tight}
+\end{essexercises}

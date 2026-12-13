@@ -1,0 +1,38 @@
+% Essentials of Appendix F: Moving a belief on a grid
+\esschapter{app:gridshift}{Moving a belief on a grid}{A grid belief moved
+by a step that is not a whole number of cells must share each cell's mass
+between the cells its moved copy overlaps. Sharing is exact for a robot
+spread evenly in its cell, but it widens the belief at every step;
+rounding each step drifts. Rounding the total displacement, with one
+leftover number, keeps the belief within half a cell of the truth.}
+
+\begin{essthm}[2]{Sharing in one and two dimensions}{sec:gs-1d}
+A move by $k+f$ cells ($k$ whole, $0\le f<1$) sends the mass of cell $i$
+to cells $i+k$ and $i+k+1$, in the proportions $1-f$ and $f$: the overlap
+of the moved copy of the cell. In two dimensions the shares are products,
+$(1-f_x)(1-f_y)$, $f_x(1-f_y)$, $(1-f_x)f_y$, $f_xf_y$
+(\bk{sec:gs-2d}).
+\end{essthm}
+
+\essfig[0.6\linewidth]{figures/appF_shift_1d.pdf}{A move by $0.7$ cell:
+the moved copy of cell 0 covers $0.3$ of cell 0 and $0.7$ of cell 1 (book,
+Figure~\bk{fig:gs1d}).}
+
+\begin{essthm}[2]{What sharing costs, and the leftover rule}{sec:gs-filter}
+Each shared step adds up to $f(1-f)\le\tfrac14$\,cell$^2$ of variance per
+axis, much more than the motion noise of one step: the grid filter is
+more cautious than the model. Rounding each step instead drifts (steps of
+$0.87$ cell moved by $1$ are $0.13t$ cells too far after $t$ steps).
+Rounding the total, $M_t=\lfloor D_t\rceil$, stays within half a cell; it
+needs only the leftover $r_t=D_t-M_t$:
+$M_t=M_{t-1}+\lfloor r_{t-1}+a\rceil$ for steps of $a$ cell.
+\end{essthm}
+
+\begin{essmethod}[2]{moving a grid belief by whole cells}
+\begin{steps}
+  \item Add the step to the leftover: $r\leftarrow r+a$.
+  \item Move the belief by the whole number of cells nearest to $r$, and
+        subtract it from $r$.
+  \item Let the motion noise (the blur) do the spreading.
+\end{steps}
+\end{essmethod}

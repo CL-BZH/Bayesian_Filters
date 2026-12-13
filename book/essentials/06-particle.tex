@@ -1,0 +1,219 @@
+% Essentials of Chapter 6: The particle filter
+\esschapter{ch:particle}{The particle filter}{A particle filter represents
+the belief by weighted samples. It is importance sampling applied step by
+step: move every particle with the noisy motion model, weight it by the
+likelihood of the measurement, and resample when the weights become
+uneven. It handles any shape of belief, a uniform start and unknown
+landmark identities. Its failure modes are weight degeneracy (cured by
+resampling), sample impoverishment (a likelihood sharper than the
+spacing of the particles), the random loss of modes (genetic drift), and
+a cost that explodes with the dimension. A kidnapping is detected by the
+collapse of the predictive likelihood, and augmented MCL then injects
+random particles.}
+
+\esssection{Importance sampling}
+
+\begin{essdef}[3]{Importance sampling, self-normalised}{def:is}
+To average $\varphi$ under a target $\pi$ known up to a constant, draw
+$X^{(1)},\dots,X^{(N)}$ independently from a proposal $q$ with
+$\pi\ll q$, compute weights $w(X^{(i)})\propto\pi(X^{(i)})/q(X^{(i)})$
+(the density $\mathrm d\pi/\mathrm dq$, known up to a constant), normalise
+them, $w^{(i)}=w(X^{(i)})/\sum_kw(X^{(k)})$, and estimate
+$\E_\pi[\varphi]$ by $\hat\varphi_N=\sum_iw^{(i)}\varphi(X^{(i)})$.
+\end{essdef}
+
+\begin{essthm}[2]{Consistency}{prop:isconsistent}
+If $\E_\pi\abs\varphi<\infty$, then $\hat\varphi_N\to\E_\pi[\varphi]$
+almost surely (strong law of large numbers for the numerator and the
+denominator). The self-normalised estimate is biased for finite $N$, with
+a bias $O(1/N)$; with the normalising constant known, the unnormalised
+estimate is unbiased.
+\end{essthm}
+
+\begin{essex}[1]{Two outcomes}{ex:istwo}
+Target $(0.2,0.8)$ on $\{a,b\}$, proposal $(0.5,0.5)$, $\varphi(a)=0$,
+$\varphi(b)=10$, so $\E_\pi\varphi=8$. Ten draws: $a$ six times, $b$ four
+times. Plain average $4$; weights $0.4$ and $1.6$; weighted average
+$64/8.8=7.3$.
+\end{essex}
+
+\esssection{From the Bayes filter to particles}
+
+\essfig[0.95\linewidth]{figures/ch06_pf_cycle.pdf}{One cycle with 60
+particles: move each particle with its own noise (left), weight it by the
+likelihood (middle, area of the dots), resample (right: heavy particles
+copied, light ones dropped; book, Figure~\bk{fig:pfcycle}).}
+
+\begin{essthm}[3]{Sequential importance sampling with the motion proposal}{prop:sis}
+Take as target the posterior of the path,
+$\varpi_t(\x_{0:t})=p(\x_{0:t}\mid\z_{1:t},\uu_{0:t-1})$, whose marginal on
+$\x_t$ is the belief, and extend the proposal by the motion model,
+$q_{t+1}=q_t\,p(\x_{t+1}\mid\x_t,\uu_t)$, from $q_0=p(\x_0)$. Then the
+weights obey $\tilde w_{t+1}\propto\tilde w_t\,p(\z_{t+1}\mid\x_{t+1})$:
+the transition cancels, and it is only ever sampled, never evaluated.
+\end{essthm}
+
+\begin{essdef}[3]{Particle filter (sequential importance resampling)}{def:pf}
+Given particles and normalised weights $(\x_t^{(i)},w_t^{(i)})$:
+\begin{steps}
+  \item Predict: draw $\bepsilon^{(i)}\sim\Normal(\vect0,M)$ and set
+        $\x_{t+1}^{(i)}=f(\x_t^{(i)},\uu_t+\bepsilon^{(i)})$.
+  \item Weight: $w_{t+1}^{(i)}\propto w_t^{(i)}\,p(\z_{t+1}\mid
+        \x_{t+1}^{(i)})$, normalised.
+  \item Resample if the ESS falls below a threshold: draw $N$ particles
+        with probabilities $w^{(i)}$, and reset the weights to $1/N$.
+\end{steps}
+Estimate: weighted mean (circular mean for the heading) and weighted
+covariance. With resampling at every step this is the bootstrap filter
+(Gordon, Salmond and Smith).
+\end{essdef}
+
+\begin{essmethod}[2]{weights in practice}
+\begin{steps}
+  \item Keep log-weights: add the log-likelihoods, which are sums over
+        the visible landmarks.
+  \item Normalise with $\log\sum_ie^{a_i}=a_{\max}+\log\sum_ie^{a_i-
+        a_{\max}}$: a particle 50 units off can have a likelihood as small
+        as $e^{-\cnum{farmax}}$ relative to the true pose, far below the
+        smallest double.
+  \item If every particle has likelihood $0$, restart from a uniform
+        cloud rather than divide by zero.
+\end{steps}
+\end{essmethod}
+
+\esssection{Degeneracy and resampling}
+
+\begin{essdef}[3]{Effective sample size}{def:ess}
+For normalised weights, $\ESS=1/\sum_i(w^{(i)})^2\in[1,N]$: $N$ for equal
+weights, $1$ when one particle carries all the weight. It estimates
+$N/(1+\mathrm{cv}^2)$, the number of independent draws from the target
+that would give the same variance ($\mathrm{cv}$: coefficient of
+variation of the weights; Kong, Liu and Wong). Resample when
+$\ESS<N/2$, say.
+\end{essdef}
+
+\begin{essthm}[2]{Without resampling the weights degenerate}{fig:ess}
+The variance of the unnormalised weights, with the measurements treated
+as random, can only grow over time (Doucet, Godsill and Andrieu,
+Proposition~1). In the book's run, sequential importance sampling has
+$\ESS<2$ from step $\cnum{nbessstep}$: one particle carries almost all
+the weight and the estimate drifts with it (book, Figure~\bk{fig:ess}).
+\end{essthm}
+
+\begin{essthm}[2]{Multinomial and systematic resampling}{prop:resampling}
+Let $N_i$ be the number of copies of particle $i$. Multinomial resampling
+($N$ independent draws) gives $N_i\sim\operatorname{Bin}(N,w^{(i)})$,
+$\Var N_i=Nw^{(i)}(1-w^{(i)})$. Systematic resampling (one uniform $U$,
+pointers $(U+k)/N$, $k=0,\dots,N-1$, on the cumulative weights) gives
+$N_i\in\{\lfloor Nw^{(i)}\rfloor,\lceil Nw^{(i)}\rceil\}$, $\Var N_i=
+\zeta_i(1-\zeta_i)\le\tfrac14$, $\zeta_i$ the fractional part of
+$Nw^{(i)}$. Both are unbiased: $\E N_i=Nw^{(i)}$.
+\end{essthm}
+
+\esstikz{\begin{tikzpicture}[x=10cm,y=1cm]
+  \foreach \a/\b/\c in {0/0.08/blue!25,0.08/0.38/orange!35,
+    0.38/0.43/green!30,0.43/0.55/violet!25,0.55/0.80/teal!25,
+    0.80/1/red!20}{\fill[\c] (\a,0) rectangle (\b,0.5);
+    \draw[black!50] (\a,0) rectangle (\b,0.5);}
+  \foreach \i/\x in {1/0.04,2/0.23,3/0.405,4/0.49,5/0.675,6/0.9}
+    {\node[font=\scriptsize] at (\x,0.25){\i};}
+  \foreach \k in {0,...,5}{\draw[->,thick] ({(0.06+\k)/6},1.0) --
+    ({(0.06+\k)/6},0.55);}
+  \node[font=\scriptsize,anchor=west] at (1.01,0.8){pointers $(U+k)/N$};
+\end{tikzpicture}}{Systematic resampling with $N=6$: the weights laid end
+to end, and six evenly spaced pointers with one random offset; particle
+2 gets two copies, particle 3 none (book, Figure~\bk{fig:systematic}).}
+
+\esssection{Global localisation and sample impoverishment}
+
+\begin{essthm}[2]{Sample impoverishment}{sec:global}
+From a uniform start, the posterior after one good measurement occupies a
+tiny fraction of the pose space ($\cnum{nbboxvol}$ units of volume out of
+$6.4\times10^5$ in the book's example), so the expected number of
+uniform particles inside it is far below one: the filter collapses onto
+the best particle and must crawl to the robot through the motion noise.
+Remedies widen the effective likelihood or move particles towards it:
+roughening (jitter after resampling), a tempered likelihood
+$p(\z\mid\x)^\beta$ with $\beta<1$, sensor resetting. The volume ratio
+explodes with the dimension: the particle filter's real weakness.
+\end{essthm}
+
+\essfig[0.95\linewidth]{figures/ch06_global.pdf}{Global localisation with
+5\,000 particles: the uniform prior, then the cloud after steps 1, 5 and
+30 (book, Figure~\bk{fig:global}).}
+
+\esssection{Several modes}
+
+\begin{essthm}[2]{Unknown association: the mixture likelihood}{sec:pf-association}
+When the sensor does not say which of the $n_\ell$ landmarks it saw, the
+likelihood of one measurement is
+$p(\z_k\mid\x)=\frac1{n_\ell}\sum_j\Normal(\z_k;h_j(\x),R_1)$ (landmarks
+equally likely a priori). A particle filter evaluates it and never
+commits to an association; with symmetric landmarks the posterior has
+several bumps, which the cloud represents.
+\end{essthm}
+
+\begin{essthm}[2]{Mode masses are martingales with absorbing ends}{prop:wrightfisher}
+Idealise: two modes whose particles all have the same likelihood, and
+multinomial resampling at every step. The fraction $m_t$ of particles in
+the first mode is a martingale, $\E[m_{t+1}\mid m_t]=m_t$,
+$\Var(m_{t+1}\mid m_t)=m_t(1-m_t)/N$; it reaches $0$ or $1$ in finite time
+with probability one, and $1$ with probability $m_0$.
+\esswords{genetic drift (Wright--Fisher): without evidence the particle
+population still picks one mode at random, and a lost mode never comes
+back. More particles slow it down; nothing stops it. Report a multimodal
+belief by its modes, not its mean.}
+\end{essthm}
+
+\essfig[0.95\linewidth]{figures/ch06_modes.pdf}{Four symmetric modes
+whose true masses stay $0.25$ forever: the particle masses drift, and
+modes die (book, Figure~\bk{fig:modes}).}
+
+\esssection{The kidnapped robot}
+
+\begin{essthm}[2]{Estimating the predictive likelihood}{prop:avglik}
+For a predicted cloud $(\x^{(i)},w^{(i)})$ approximating $\belbar$,
+$\hat\ell_{t+1}=\sum_iw^{(i)}p(\z_{t+1}\mid\x^{(i)})$ tends to
+$\int p(\z_{t+1}\mid\x)\belbar(\x)\,\mathrm d\x=\eta_{t+1}^{-1}$, the
+Bayes filter's normaliser, as $N\to\infty$ (assuming the cloud is a
+consistent approximation). After a kidnapping it collapses.
+\end{essthm}
+
+\begin{essdef}[2]{Augmented MCL}{def:amcl}
+Keep two exponential averages of $\hat\ell_t$, $w_{\mathrm{slow}}$ and
+$w_{\mathrm{fast}}$, with rates $0<\alpha_{\mathrm{slow}}\ll
+\alpha_{\mathrm{fast}}<1$ ($w\leftarrow w+\alpha(\hat\ell_t-w)$), both
+started at the first $\hat\ell$. Whenever
+$p=\max(0,1-w_{\mathrm{fast}}/w_{\mathrm{slow}})>0$, resample and replace
+each particle, with probability $p$, by a pose drawn uniformly over the
+lawn (Thrun, Burgard and Fox, Section~8.3.5). Averaging the per-landmark
+likelihood $\hat\ell_t^{1/n_v}$ ($n_v$ visible landmarks) keeps the scale
+stable.
+\esswords{``usual'' surprise (slow average) against ``now'' (fast): when
+the measurements are suddenly explained much worse than usual, scatter
+some particles; some land near the robot and are amplified.}
+\end{essdef}
+
+\begin{esspitfall}
+\begin{tight}
+  \item Raw weights underflow: use log-weights.
+  \item Resampling at every step throws away diversity; resample when the
+        ESS is low.
+  \item The weighted mean of a multimodal cloud lies between the modes.
+  \item A converged filter has no particles near a new pose: without
+        injection it cannot recover from a kidnapping.
+  \item The cost grows with $N$, and the $N$ needed grows fast with the
+        dimension.
+\end{tight}
+\end{esspitfall}
+
+\begin{essexercises}
+\begin{tight}
+  \item \exr{ex:ess}: $1\le\ESS\le N$ and $\ESS=N/(1+N^2s^2)$ (weights).
+  \item \exr{ex:isbias}: the self-normalised estimate is biased.
+  \item \exr{ex:stratified}: stratified resampling, unbiased and with
+        lower variance than multinomial.
+  \item \exr{ex:fixation}: how fast drift halves the spread of a split
+        (martingales).
+\end{tight}
+\end{essexercises}

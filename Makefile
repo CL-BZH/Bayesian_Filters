@@ -1,7 +1,12 @@
-.PHONY: book figures numbers media test notebooks notebooks-refresh clean
+.PHONY: book essentials figures numbers media test notebooks notebooks-refresh clean
 
 book:
 	cd book && latexmk -pdf -interaction=nonstopmode main.tex
+
+# The Essentials volume reads the book's numbers and pages from main.aux,
+# so the book is built first.
+essentials: book
+	cd book && latexmk -pdf -interaction=nonstopmode essentials.tex
 
 figures:
 	python3 book/figures/make_figures.py

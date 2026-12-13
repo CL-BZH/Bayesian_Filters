@@ -1,0 +1,103 @@
+% Essentials of Appendix C: Bayesian networks and d-separation
+\esschapter{app:bayesnet}{Bayesian networks and d-separation}{Conditional
+independence is what lets a filter remove variables from behind the bar.
+A Bayesian network draws the independences assumed by a model as missing
+arrows; d-separation reads the independences that follow from them off
+the graph. Chains and forks pass information until their middle node is
+given; colliders block it until they, or a descendant, are given.}
+
+\begin{essdef}[3]{Independence, conditional independence}{def:condind}
+$A\indep B$ if $p(a,b)=p(a)p(b)$ for all $a,b$; $A\indep B\mid C$ if
+$p(a,b\mid c)=p(a\mid c)p(b\mid c)$ for all $a,b$ and all $c$ with
+$p(c)>0$. Equivalently, where $p(b,c)>0$, $p(a\mid b,c)=p(a\mid c)$: once
+$C$ is known, $B$ can be removed from behind the bar. It is a statement
+about information, not about which variable acts on which. Neither kind
+of independence implies the other.
+\end{essdef}
+
+\begin{essdef}[3]{Bayesian network}{def:bn}
+Take the variables in an order; the parents $\mathrm{pa}(v)$ of a variable
+are those left behind the bar of its chain-rule factor after the
+removals the model allows. The network has an arrow from each parent to
+its child and stands for $p(v_1,\dots,v_n)=\prod_kp(v_k\mid
+\mathrm{pa}(v_k))$. A missing arrow is an assumption; an arrow that is
+present assumes nothing.
+\end{essdef}
+
+\esstikz{\begin{tikzpicture}[>=Stealth,node distance=0.9cm,
+    v/.style={circle,draw,minimum size=6mm,inner sep=0pt,font=\small},
+    g/.style={v,fill=black!20}]
+  \node[v] (a1) {$A$}; \node[g,right=of a1] (b1) {$B$};
+  \node[v,right=of b1] (c1) {$C$};
+  \draw[->] (a1) -- (b1); \draw[->] (b1) -- (c1);
+  \node[font=\scriptsize,below=0.25 of b1]{chain: blocked};
+  \node[v,right=1.4 of c1] (a2) {$A$}; \node[g,right=of a2] (b2) {$B$};
+  \node[v,right=of b2] (c2) {$C$};
+  \draw[->] (b2) -- (a2); \draw[->] (b2) -- (c2);
+  \node[font=\scriptsize,below=0.25 of b2]{fork: blocked};
+  \node[v,right=1.4 of c2] (a3) {$A$}; \node[g,right=of a3] (b3) {$B$};
+  \node[v,right=of b3] (c3) {$C$};
+  \draw[->] (a3) -- (b3); \draw[->] (c3) -- (b3);
+  \node[font=\scriptsize,below=0.25 of b3]{collider: open};
+\end{tikzpicture}}{The three connections with the middle node $B$ given
+(shaded). Without $B$ given, chain and fork are open and the collider is
+blocked (book, Figure~\bk{fig:connections}).}
+
+\begin{essthm}[3]{The three small networks}{sec:three}
+Chain $A\rightarrow B\rightarrow C$ and fork $A\leftarrow B\rightarrow C$:
+$A\indep C\mid B$ (an assumption), and in general $A$ and $C$ are dependent
+when nothing is given. Collider $A\rightarrow B\leftarrow C$: $A\indep C$
+(an assumption), and in general they are dependent given $B$, or given a
+descendant of $B$.
+\esswords{explaining away: the grass is wet; learning that the sprinkler
+was on makes rain less likely (\bk{ex:explain}: from $0.56$ back to
+$0.2$).}
+\end{essthm}
+
+\begin{essdef}[3]{Blocked path, d-separation}{def:dsep}
+Given a set $\mathcal S$ of variables, a path (arrows ignored in
+direction) is blocked if one of its intermediate nodes is a chain or fork
+node in $\mathcal S$, or a collider such that neither it nor any of its
+descendants is in $\mathcal S$. $X$ and $Y$ are d-separated by $\mathcal
+S$ if every path between them is blocked.
+\end{essdef}
+
+\begin{essthm}[3]{d-separation implies conditional independence}{thm:dsep}
+If $X$ and $Y$ (or two sets of variables) are d-separated by $\mathcal S$
+in a Bayesian network, then $X\indep Y\mid\mathcal S$ for every
+distribution that factorises along the network. There is no converse: an
+open path does not prove a dependence (Bishop, Section~8.2.2; proof in
+Lauritzen, 1996).
+\end{essthm}
+
+\begin{essmethod}[3]{deciding $X\indep Y\mid\mathcal S$ on a graph}
+\begin{steps}
+  \item Shade the nodes of $\mathcal S$.
+  \item List the paths between $X$ and $Y$, ignoring the directions.
+  \item On each path, look for a blocking node: a shaded chain or fork
+        node, or a collider that is unshaded and has no shaded
+        descendant.
+  \item If every path is blocked, the independence holds; if one is
+        open, the graph does not guarantee it.
+\end{steps}
+\end{essmethod}
+
+\begin{essthm}[2]{The robot's network}{sec:bayesnet-mower}
+In the network of the robot (poses in a chain, each measurement hanging
+from its pose, controls into the next pose): (a) and (b) give back the
+assumptions A2 and A1; (c) the next control says nothing about the
+current pose given the past, because its only path goes through the
+collider $\x_{t+1}$, whose descendants are not given; (d) a later
+measurement does say something about an earlier pose (the path through
+$\x_{t+1}$ is a chain), which is what a smoother uses. Controls computed
+from the measurements leave the filter exact; controls computed from the
+true pose do not.
+\end{essthm}
+
+\begin{esspitfall}
+\begin{tight}
+  \item ``Comes later'' or ``cannot influence'' is not ``carries no
+        information'': $\z_{t+1}$ tells something about $\x_t$.
+  \item Giving a descendant of a collider opens the path.
+\end{tight}
+\end{esspitfall}

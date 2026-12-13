@@ -1,0 +1,65 @@
+% Essentials of Appendix D: Differentiating under the integral sign
+\esschapter{app:feynman}{Differentiating under the integral sign}{To
+compute an integral, put a parameter into it, differentiate with respect
+to the parameter, and solve what comes out. It is legal when one
+integrable function bounds the derivative of the integrand for all values
+of the parameter. The device gives $\E[\cos\theta]=e^{-\sigma^2/2}$ for a
+Gaussian angle, used throughout the book, and the Gaussian moments.}
+
+\begin{essthm}[3]{Differentiation under the integral sign}{prop:diffint}
+Let $J$ be an open interval, $S\subset\R$ and $f:J\times S\to\R$ with
+(1) $x\mapsto f(a,x)$ integrable on $S$ for each $a\in J$; (2)
+$a\mapsto f(a,x)$ differentiable on $J$ for each $x\in S$; (3) an
+integrable $g$ on $S$ with $\abs{\partial_af(a,x)}\le g(x)$ for all
+$a\in J$, $x\in S$. Then $F(a)=\int_Sf(a,x)\,\mathrm dx$ is
+differentiable on $J$ and $F'(a)=\int_S\partial_af(a,x)\,\mathrm dx$.
+\esswords{the difference quotients of $f$ are all bounded by $g$ (mean
+value theorem), so dominated convergence lets the limit go inside the
+integral. Hypothesis (3), one bound for all $a$, is the one to check.}
+\end{essthm}
+
+\begin{essthm}[2]{Dominated convergence}{thm:dct}
+If integrable $q_n$ on $S$ converge pointwise to $q$ and
+$\abs{q_n}\le g$ for one integrable $g$, then $q$ is integrable and
+$\int_Sq_n\to\int_Sq$.
+\end{essthm}
+
+\begin{essex}[2]{When (3) fails}{fig:feynescape}
+$f(a,x)=a^3x\,e^{-a^2x^2}$ on $S=(0,\infty)$, $J=(-1,1)$: $F(a)=a/2$, so
+$F'(0)=\tfrac12$, but $\partial_af(0,x)=0$ for every $x$. The derivative
+is a bump that moves off to infinity as $a\to0$: no integrable $g$ bounds
+it. And $\int_0^\infty\sin(ax)/x\,\mathrm dx$ is only an improper
+integral, to which the rule does not apply.
+\end{essex}
+
+\begin{essmethod}[3]{Feynman's trick}
+To compute one number $I$ given as an integral:
+\begin{steps}
+  \item Embed it in a family: $I=F(a_1)$ with $F(a)=\int f(a,x)\,
+        \mathrm dx$, the parameter placed where differentiating removes
+        the obstacle.
+  \item Choose the family so that some $F(a_0)$ is easy.
+  \item Differentiate under the integral sign, after checking the
+        hypotheses: either $F'$ is easy, or it is expressed through $F$.
+  \item Integrate $F'$ from $a_0$, or solve the differential equation with
+        the initial value $F(a_0)$; evaluate at $a_1$.
+\end{steps}
+\end{essmethod}
+
+\begin{essex}[3]{The mean of the cosine of a Gaussian angle}{sec:feyn-ode}
+For $\theta\sim\Normal(0,\sigma^2)$, let $F(a)=\E[\cos(a\theta)]$. Then
+$F'(a)=-\E[\theta\sin(a\theta)]=-a\sigma^2F(a)$ (integration by parts
+against the Gaussian density), $F(0)=1$, so
+$\E[\cos(a\theta)]=e^{-a^2\sigma^2/2}$ and $\E[\cos\theta]=
+e^{-\sigma^2/2}$; $\E[\sin(a\theta)]=0$ by symmetry. The complex route
+gives both at once: $\E[e^{\ii a\theta}]=e^{-a^2\sigma^2/2}$
+(\bk{sec:feyn-complex}).
+\end{essex}
+
+\begin{essex}[2]{Two more examples}{ex:lntwo}
+$\int_0^1\frac{x-1}{\ln x}\,\mathrm dx=\ln2$: with $F(a)=\int_0^1\frac{x^a
+-1}{\ln x}\,\mathrm dx$, $F'(a)=\frac1{a+1}$ and $F(0)=0$. The moments of
+$\theta\sim\Normal(0,\sigma^2)$: $\E[\theta^{2k}]=1\cdot3\cdots(2k-1)\,
+\sigma^{2k}$, so $\E[\theta^4]=3\sigma^4$; the odd moments are $0$
+(\bk{ex:gaussmoments}).
+\end{essex}

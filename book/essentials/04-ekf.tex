@@ -1,0 +1,156 @@
+% Essentials of Chapter 4: The extended Kalman filter
+\esschapter{ch:ekf}{The extended Kalman filter}{The EKF linearises the
+motion and sensor models at the current estimate and applies the Kalman
+recursion to the tangent models. It is cheap and accurate when the
+uncertainty is small compared with the curvature of the models. Otherwise
+the linearised mean is biased by half the trace of the Hessian times the
+covariance, and the filter becomes over-confident. Its update is one
+Gauss--Newton step on the posterior's negative log; iterating gives the
+iterated EKF, which needs step control to be safe. Nearest-neighbour data
+association fails when the estimate is far off.}
+
+\esssection{Linearisation}
+
+\begin{essthm}[3]{Jacobians of the robot's models}{prop:jacobians}
+For the pose $\x=(p^x,p^y,\theta)$, the control $\uu=(s,\delta)$,
+$\theta'=\theta+\delta$, and a landmark at $\bell$ with $\vect d=\bell-\p
+=(d_x,d_y)\neq\vect0$, $q=\norm{\vect d}^2$, away from the jumps of
+$\wrap$:
+\[
+  F=\frac{\partial f}{\partial\x}=\begin{pmatrix}1&0&-s\sin\theta'\\
+  0&1&s\cos\theta'\\0&0&1\end{pmatrix},\quad
+  V=\frac{\partial f}{\partial\uu}=\begin{pmatrix}\cos\theta'&
+  -s\sin\theta'\\\sin\theta'&s\cos\theta'\\0&1\end{pmatrix},\quad
+  H=\frac{\partial h}{\partial\x}=\begin{pmatrix}-d_x/\sqrt q&-d_y/\sqrt q
+  &0\\ d_y/q&-d_x/q&-1\end{pmatrix}.
+\]
+\esswords{moving towards the landmark shortens the range by the distance
+moved; moving by $a$ across the line of sight turns it by about $a/r$;
+turning the robot by $\Delta\theta$ turns the bearing by $-\Delta\theta$.}
+\end{essthm}
+
+\begin{essdef}[3]{Extended Kalman filter}{def:ekf}
+For $\x_{t+1}=f(\x_t,\uu_t+\bepsilon_t)$, $\bepsilon_t\sim
+\Normal(\vect0,M)$, and $\z=h(\x)+\vv$, $\vv\sim\Normal(\vect0,R)$:
+\begin{align*}
+  &\text{predict:}&\bx&=f(\hx,\uu),&\bar P&=FPF\T+VMV\T,\\
+  &\text{update:}&\y&=\z-h(\bx)\ (\text{bearings wrapped}),&S&=H\bar PH\T+R,
+  \\&&K&=\bar PH\T S^{-1},&\hx&=\bx+K\y\ (\theta\text{ wrapped}),
+\end{align*}
+$P=(I-KH)\bar P(I-KH)\T+KRK\T$, with $F$, $V$ at $(\hx,\uu)$ and $H$ at
+$\bx$. Several landmarks: stack the measurements and the rows of $H$, with
+$R$ block diagonal.
+\esswords{the EKF pretends the world is flat over the region where the
+robot probably is, and applies the exact Kalman update to that flat
+world.}
+\end{essdef}
+
+\esssection{What linearisation throws away}
+
+\begin{essthm}[3]{Second-order mean of a non-linear map}{prop:secondorder}
+Let $X\sim\Normal(\bmu,\Sigma)$ and let $g$ be four times continuously
+differentiable with bounded fourth derivatives. For each component,
+\[
+  \E[g_i(X)]=g_i(\bmu)+\tfrac12\tr\bigl(\nabla^2g_i(\bmu)\,\Sigma\bigr)
+  +O(\norm\Sigma^2),
+\]
+with $\nabla^2g_i$ the Hessian and $\norm\Sigma$ the operator norm. The
+linearised mean $g(\bmu)$ is off by $-\tfrac12\tr(\nabla^2g_i\Sigma)$ to
+first order in $\Sigma$.
+\end{essthm}
+
+\begin{essproof}[2]{Average the Taylor expansion}{prop:secondorder}
+Expand $g_i(\bmu+\vect e)$ to third order with a fourth-order remainder
+and take expectations with $\vect e\sim\Normal(\vect0,\Sigma)$: the
+first- and third-order terms vanish (odd moments of a centred Gaussian),
+the second-order term gives $\tfrac12\E[\vect e\T\nabla^2g_i\vect e]=
+\tfrac12\tr(\nabla^2g_i\Sigma)$ by the trace identity, and the remainder
+is bounded by a constant times $\E\norm{\vect e}^4\le3n^2\norm\Sigma^2$.
+\end{essproof}
+
+\essfig[0.85\linewidth]{figures/ch04_arc.pdf}{Forty units driven with a
+$45^\circ$ heading uncertainty: the true positions (grey) lie on an arc,
+whose mean is well inside it; the EKF's prediction (blue) puts the mean
+on the arc and an ellipse that does not follow it (book,
+Figure~\bk{fig:arc}).}
+
+\begin{essthm}[2]{Over-confidence after an uncertain start}{fig:ekftransient}
+Started far from the truth, the EKF linearises at a wrong point: its
+covariance shrinks faster than its error, and its NEES stays far above the
+band for tens of steps before it converges (book,
+Figure~\bk{fig:ekftransient}). The linearised range also underestimates
+the mean range, by about $\sigma_\perp^2/(2r)$ for a position variance
+$\sigma_\perp^2$ across the line of sight (\exr{ex:rangebias}).
+\end{essthm}
+
+\esssection{The update as a Gauss--Newton step}
+
+\begin{essthm}[3]{EKF and iterated EKF updates are Gauss--Newton steps}{prop:gaussnewton}
+The posterior mode of $\Normal(\x;\bx,\bar P)\,\Normal(\z;h(\x),R)$
+minimises
+\[
+  J(\x)=\tfrac12\norm{\x-\bx}_{\bar P}^2+\tfrac12\norm{\z-h(\x)}_R^2,
+  \qquad\norm{\vect e}_A^2=\vect e\T A^{-1}\vect e .
+\]
+One Gauss--Newton step from $\x^{(i)}$, with $H^{(i)}$ the Jacobian of $h$
+at $\x^{(i)}$, is
+$\x^{(i+1)}=\bx+K^{(i)}\bigl(\z-h(\x^{(i)})-H^{(i)}(\bx-\x^{(i)})\bigr)$,
+$K^{(i)}=\bar P{H^{(i)}}\T\bigl(H^{(i)}\bar P{H^{(i)}}\T+R\bigr)^{-1}$.
+From $\x^{(0)}=\bx$ the first step is the EKF update; iterating is the
+iterated EKF.
+\esswords{the EKF is an optimiser stopped after one step; iterating
+re-linearises at better points.}
+\end{essthm}
+
+\begin{essex}[2]{Gauss--Newton without step control need not converge}{ex:gndiverge}
+Scalar state, $h=\arctan$, $R=1$, $z=0$, $\bar x=0$, start at
+$x^{(0)}=2$. Without the prior, each step is
+$x\mapsto x-(1+x^2)\arctan x$ and $\abs{x^{(i)}}\ge2\times1.1^i\to\infty$.
+With $\bar P=100$, the iterates end up alternating between $\pm
+\cnum{gncycle}$, although $0$ is the only minimiser of $J$. With a line
+search satisfying the Wolfe conditions, Gauss--Newton converges here
+(Nocedal and Wright, Theorem~10.1).
+\end{essex}
+
+\esssection{Data association}
+
+\begin{essmethod}[2]{nearest-neighbour (maximum-likelihood) association}
+For each measurement $\z_k$ whose landmark is unknown:
+\begin{steps}
+  \item For each candidate landmark $j$, compute the innovation
+        $\y_{kj}=\z_k-h_j(\bx)$ (bearing wrapped) and
+        $S_j=H_j\bar PH_j\T+R_1$.
+  \item Choose $j^\star=\arg\min_j\y_{kj}\T S_j^{-1}\y_{kj}+\log\det S_j$,
+        the landmark under which the measurement is most likely.
+  \item Optionally gate: reject the measurement if the best squared
+        Mahalanobis distance exceeds a high quantile of $\chi^2_2$.
+\end{steps}
+\end{essmethod}
+
+\begin{esspitfall}
+\begin{tight}
+  \item Nearest-neighbour association fails when the estimate is off by
+        more than about half the spacing of the landmarks: each wrong
+        update pulls further away and shrinks the covariance
+        (\bk{sec:ekf-association}).
+  \item An innovation or a heading update without $\wrap$.
+  \item Trusting the EKF's covariance just after an uncertain start or a
+        kidnapping: it is over-confident exactly when it matters.
+  \item Iterating the update without step control.
+\end{tight}
+\end{esspitfall}
+
+\begin{essexercises}
+\begin{tight}
+  \item \exr{ex:ekfexact}: for affine models the EKF is the Kalman
+        filter.
+  \item \exr{ex:cosvar}: linearised and true mean and variance of
+        $\cos\theta$ (linearisation bias).
+  \item \exr{ex:rangebias}: the range bias $\sigma_\perp^2/(2r)$ from the
+        second-order mean.
+  \item \exr{ex:gate}: what a $99\%$ gate rejects, for a consistent and an
+        over-confident filter ($\chi^2_2$ tails).
+  \item \exr{ex:gndiverge}: Gauss--Newton without step control
+        (iterated EKF).
+\end{tight}
+\end{essexercises}

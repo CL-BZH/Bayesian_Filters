@@ -1,0 +1,208 @@
+% Essentials of Chapter 3: The Kalman filter
+\esschapter{ch:kalman}{The Kalman filter}{Gaussians are closed under
+affine maps, sums of independent terms and conditioning. In a
+linear-Gaussian model every belief is therefore Gaussian, and the Bayes
+filter reduces to the Kalman recursion on a mean and a covariance:
+predict with $F$ and $Q$, update with the gain $K=\bar PH\T S^{-1}$ times
+the innovation. Information adds; the gain settles to a steady state;
+and the NEES tests whether the covariance tells the truth.}
+
+\esssection{Gaussians}
+
+\begin{essdef}[3]{Multivariate Gaussian}{def:gaussian}
+A random vector $X\in\R^n$ is Gaussian, $X\sim\Normal(\bmu,\Sigma)$ with
+$\Sigma$ symmetric positive semi-definite, if every linear combination
+$\vect a\T X$ is a scalar Gaussian (possibly a constant) with mean
+$\vect a\T\bmu$ and variance $\vect a\T\Sigma\vect a$. Then
+$\E[X]=\bmu$, $\Cov(X)=\Sigma$, and $(\bmu,\Sigma)$ determine the
+distribution, which exists for every such pair (\bk{lem:gaussparams}).
+If $\Sigma\succ0$ it has the density
+$\det(2\pi\Sigma)^{-1/2}\exp\bigl(-\tfrac12(\x-\bmu)\T\Sigma^{-1}
+(\x-\bmu)\bigr)$; if $\Sigma$ is singular, $X$ lies in the affine
+subspace $\bmu+\operatorname{range}\Sigma$ and has no density
+(\bk{lem:dichotomy}).
+\end{essdef}
+
+\begin{essthm}[3]{Affine maps and sums}{lem:affine}
+If $X\sim\Normal(\bmu,\Sigma)$, then $AX+\vect b\sim\Normal(A\bmu+
+\vect b,A\Sigma A\T)$; if moreover $W\sim\Normal(\vect0,Q)$ is independent
+of $X$, then $AX+\vect b+W\sim\Normal(A\bmu+\vect b,A\Sigma A\T+Q)$. For
+jointly Gaussian $(X,Y)$, $\Cov(X,Y)=0$ implies independence
+(\bk{lem:uncorr}).
+\end{essthm}
+
+\begin{essthm}[3]{Conditioning a Gaussian}{thm:conditioning}
+Let $(X,Y)$ be jointly Gaussian with means $\bmu_x,\bmu_y$ and covariance
+blocks $\Sigma_{xx},\Sigma_{xy},\Sigma_{yx}=\Sigma_{xy}\T,\Sigma_{yy}$,
+and $\Sigma_{yy}\succ0$. Given $Y=\y$,
+\[
+  X\mid Y=\y\;\sim\;\Normal\bigl(\bmu_x+\Sigma_{xy}\Sigma_{yy}^{-1}
+  (\y-\bmu_y),\;\Sigma_{xx}-\Sigma_{xy}\Sigma_{yy}^{-1}\Sigma_{yx}\bigr).
+\]
+\esswords{gain times surprise: the guess moves by the regression
+coefficient $\Sigma_{xy}\Sigma_{yy}^{-1}$ times how far $\y$ is from what
+was expected, and the uncertainty shrinks by what $Y$ explains,
+whatever the value $\y$.}
+\end{essthm}
+
+\begin{essproof}[3]{Remove from $X$ what $Y$ explains}{thm:conditioning}
+Let $Z=X-\Sigma_{xy}\Sigma_{yy}^{-1}Y$. Then $\Cov(Z,Y)=\Sigma_{xy}-
+\Sigma_{xy}\Sigma_{yy}^{-1}\Sigma_{yy}=0$, and $(Z,Y)$ is jointly Gaussian
+(an affine map of $(X,Y)$), so $Z$ is independent of $Y$. Given $Y=\y$,
+$X=Z+\Sigma_{xy}\Sigma_{yy}^{-1}\y$ with $Z$ unchanged: its mean is
+$\bmu_x-\Sigma_{xy}\Sigma_{yy}^{-1}\bmu_y$ and its covariance
+$\Sigma_{xx}-\Sigma_{xy}\Sigma_{yy}^{-1}\Sigma_{yx}$.
+\end{essproof}
+
+\essfig[0.85\linewidth]{figures/ch03_gaussian.pdf}{Left: a slice of a joint
+Gaussian is a Gaussian, centred on the regression line, with a width that
+does not depend on where the slice is taken. Right: the update in one
+dimension, $\Normal(0,4)$ and a reading $z=2$ with $R=1$ give
+$\Normal(1.6,0.8)$ (book, Figure~\bk{fig:gaussian}).}
+
+\esssection{The filter}
+
+\begin{essdef}[3]{Linear-Gaussian model}{def:lgmodel}
+$\x_{t+1}=F_t\x_t+B_t\uu_t+\w_t$, $\w_t\sim\Normal(\vect0,Q_t)$;
+$\z_t=H_t\x_t+\vv_t$, $\vv_t\sim\Normal(\vect0,R_t)$, $R_t\succ0$;
+$\x_0\sim\Normal(\hx_0,P_0)$; all noises independent of one another and of
+$\x_0$. A hat ($\hx$, $P$) marks the updated belief, a bar ($\bx$,
+$\bar P$) the predicted one.
+\end{essdef}
+
+\begin{essthm}[3]{Kalman filter}{thm:kf}
+In the linear-Gaussian model every belief is Gaussian,
+$\bel(\x_t)=\Normal(\hx_t,P_t)$, $\belbar(\x_{t+1})=
+\Normal(\bx_{t+1},\bar P_{t+1})$, with
+\begin{align*}
+  &\text{predict:}&\bx_{t+1}&=F_t\hx_t+B_t\uu_t,&\bar P_{t+1}&=F_tP_tF_t\T
+  +Q_t,\\
+  &\text{update:}&\y&=\z_{t+1}-H\bx_{t+1},&S&=H\bar P_{t+1}H\T+R,\\
+  &&K&=\bar P_{t+1}H\T S^{-1},&\hx_{t+1}&=\bx_{t+1}+K\y,\quad
+  P_{t+1}=(I-KH)\bar P_{t+1},
+\end{align*}
+with $H$ and $R$ taken at time $t+1$. $\y$ is the innovation, $S$ its
+covariance, $K$ the gain.
+\end{essthm}
+
+\begin{essproof}[3]{Two Gaussian facts}{thm:kf}
+Predict: the new state is an affine map of the Gaussian $\x_t$ plus an
+independent Gaussian noise (affine maps and sums). Update: $(\x_{t+1},
+\z_{t+1})$ is jointly Gaussian with $\Cov(\x,\z)=\bar PH\T$ and
+$\Cov(\z)=H\bar PH\T+R=S$; conditioning on $\z_{t+1}$ gives the mean
+$\bx+\bar PH\T S^{-1}\y$ and the covariance $\bar P-\bar PH\T S^{-1}
+H\bar P=(I-KH)\bar P$.
+\end{essproof}
+
+\begin{essex}[3]{One update in one dimension}{ex:scalarkf}
+Prediction $\Normal(0,4)$, sensor variance $R=1$, reading $z=2$. Then
+$K=\bar P/(\bar P+R)=4/5=0.8$, $\hat x=0+0.8\times2=1.6$,
+$P=(1-K)\bar P=0.8$, smaller than both $4$ and $1$: in precisions,
+$1/0.8=1/4+1/1$.
+\end{essex}
+
+\begin{essthm}[3]{Information form}{prop:information}
+If $\bar P$ and $R$ are invertible, the update gives
+$P^{-1}=\bar P^{-1}+H\T R^{-1}H$ and $K=PH\T R^{-1}$.
+\esswords{information adds: what was known plus what the measurement
+tells. An update never increases the uncertainty in any direction, and a
+direction $\vect n$ that the sensor does not see ($H\vect n=\vect0$)
+gains nothing from it.}
+\end{essthm}
+
+\begin{essthm}[2]{Joseph form}{prop:joseph}
+If the prediction error $\x-\bx$ has mean $\vect0$ and covariance
+$\bar P$ and is independent of the measurement noise $\vv$
+($\Cov\vv=R$), then for any gain $K$ the estimate $\bx+K(\z-H\bx)$ has the
+error covariance $(I-KH)\bar P(I-KH)\T+KRK\T$, positive semi-definite;
+for the Kalman gain it equals $(I-KH)\bar P$. The Joseph form keeps a
+computed covariance symmetric and positive semi-definite despite
+rounding.
+\end{essthm}
+
+\begin{essmethod}[3]{design a Kalman filter}
+\begin{steps}
+  \item Choose the state and write the model in the linear-Gaussian
+        form: $F$, $B$, $Q$ for the motion, $H$, $R$ for the sensor, and
+        an initial $\hx_0$, $P_0$.
+  \item Compute $Q$ from the physical noises: $Q=GMG\T$ with $G$ the
+        derivative of the motion with respect to the noise.
+  \item Run predict and update; wrap every angle in the innovation.
+  \item Check consistency: average NEES over runs in simulation, NIS on
+        real data.
+\end{steps}
+\end{essmethod}
+
+\begin{essex}[2]{A linear robot: compass plus GPS}{sec:linmower}
+With the heading read from the compass, $c_{t+1}$, the position obeys
+$\p_{t+1}=\p_t+s_t(\cos c_{t+1},\sin c_{t+1})\T+\w_t$ and the GPS gives
+$\z_{t+1}=\p_{t+1}+\vv_{t+1}$: $F=B=H=I$, $R=\sigma_{\mathrm{gps}}^2I$,
+and, to first order, $Q_t=G_t\diag(\sigma_s^2,\sigma_c^2)G_t\T$ with
+$G_t=\begin{psmallmatrix}\cos c&-s_t\sin c\\ \sin c&s_t\cos c
+\end{psmallmatrix}$, $c=c_{t+1}$: the step noise along the heading, the
+compass noise times $s_t$ across it.
+\end{essex}
+
+\esssection{The gain settles}
+
+\begin{essthm}[2]{Steady state of a random walk observed in noise}{prop:steady}
+For $x_{t+1}=x_t+w_t$, $z_t=x_t+v_t$ with variances $q>0$, $r>0$, the
+variances converge to
+\[
+  \bar P_\infty=\frac{q+\sqrt{q^2+4qr}}2,\qquad
+  P_\infty=\frac{\bar P_\infty r}{\bar P_\infty+r}=\bar P_\infty-q ,
+\]
+whatever $P_0$. In general, for a time-invariant model, the Riccati
+recursion $\bar P\mapsto F(\bar P-\bar PH\T(H\bar PH\T+R)^{-1}H\bar P)
+F\T+Q$ converges to the unique positive semi-definite solution of the
+algebraic Riccati equation when the model is detectable and stabilisable
+(not proved in the book; Simon, Section~7.3, and S\"arkk\"a and
+Svensson, Section~6.3).
+\esswords{$P_t$ and $K_t$ do not depend on the measurements: the filter
+forgets its start and settles to a constant gain.}
+\end{essthm}
+
+\essfig[0.6\linewidth]{figures/ch03_riccati.pdf}{The variance $P_t$ for
+$q=0.16$, $r=64$, from $P_0=40$ and from $P_0=0$: both converge to the same
+$P_\infty$ (book, Figure~\bk{fig:riccati}).}
+
+\esssection{Is the filter honest?}
+
+\begin{essdef}[3]{NEES}{def:nees}
+The normalised estimation error squared is
+$\NEES_t=(\x_t-\hx_t)\T P_t^{-1}(\x_t-\hx_t)$ (with the heading difference
+wrapped).
+\end{essdef}
+
+\begin{essthm}[3]{NEES of a consistent filter}{prop:neeschi2}
+If $\x_t-\hx_t\sim\Normal(\vect0,P_t)$ with $P_t\succ0$ in $\R^n$, then
+$\NEES_t\sim\chi^2_n$ and $\E[\NEES_t]=n$; over $N$ independent runs,
+$N$ times the average NEES is $\chi^2_{nN}$, which gives a $95\%$ band
+for the average. On real data the same test is applied to the
+innovations: $\y\T S^{-1}\y\sim\chi^2_{\dim\z}$ (the NIS).
+\esswords{are the errors as big as the filter says? Too large an NEES:
+over-confident (too small $R$ or $Q$); too small: too cautious.}
+\end{essthm}
+
+\begin{esspitfall}
+\begin{tight}
+  \item A covariance computed as $(I-KH)\bar P$ can lose symmetry or
+        positivity with rounding; use the Joseph form or symmetrise.
+  \item An optimistic $R$ makes a filter jumpy and certain at once; the
+        NEES or NIS shows it, the RMSE alone does not.
+  \item The NEES needs the truth; on a real robot, monitor the NIS.
+\end{tight}
+\end{esspitfall}
+
+\begin{essexercises}
+\begin{tight}
+  \item \exr{ex:innov}: the innovation has mean $\vect0$, covariance $S$,
+        and is uncorrelated with the updated error (orthogonality).
+  \item \exr{ex:fusion}: fusing two sensors by adding precisions
+        (information form).
+  \item \exr{ex:steadynum}: the steady-state gain of the robot and how
+        many fixes it averages (Riccati).
+  \item \exr{ex:wrongR}: reported and actual covariances with a wrong $R$
+        (consistency).
+\end{tight}
+\end{essexercises}

@@ -1,0 +1,138 @@
+% Essentials of Chapter 5: The unscented Kalman filter
+\esschapter{ch:ukf}{The unscented Kalman filter}{The unscented transform
+propagates $2n+1$ well-placed points through the non-linear model instead
+of linearising it. The points match the mean and covariance and have no
+odd central moments, so the transformed mean is exact for cubic
+polynomials and catches the curvature term the EKF misses. The UKF uses
+the transform in both steps; its update is a Kalman update for the best
+regression line through the points, with the measurement noise inflated
+by what the line cannot explain. It needs no Jacobian and costs about as
+much as the EKF.}
+
+\esssection{The unscented transform}
+
+\begin{essdef}[3]{Scaled sigma points and the unscented transform}{def:sigma}
+Let $\bmu\in\R^n$, $\Sigma\succ0$ with Cholesky factor $LL\T=\Sigma$
+(columns $L_i$), and parameters $\alpha>0$, $\beta\ge0$, $\kappa$, with
+$\lambda=\alpha^2(n+\kappa)-n>-n$. The $2n+1$ sigma points are
+$\chi_0=\bmu$, $\chi_{\pm i}=\bmu\pm\sqrt{n+\lambda}\,L_i$, with weights
+\[
+  W^{(m)}_0=\frac\lambda{n+\lambda},\quad
+  W^{(c)}_0=W^{(m)}_0+1-\alpha^2+\beta,\quad
+  W^{(m)}_{\pm i}=W^{(c)}_{\pm i}=\frac1{2(n+\lambda)} .
+\]
+The unscented transform approximates the mean and covariance of
+$Y=g(X)$, $X\sim\Normal(\bmu,\Sigma)$, by
+$\hat\bmu_Y=\sum_jW^{(m)}_jg(\chi_j)$ and
+$\hat\Sigma_Y=\sum_jW^{(c)}_j(g(\chi_j)-\hat\bmu_Y)(g(\chi_j)-
+\hat\bmu_Y)\T$. The book uses $\alpha=1$, $\beta=2$, $\kappa=0$.
+\end{essdef}
+
+\essfig[0.45\linewidth]{figures/ch05_sigma_points.pdf}{The five sigma
+points of a 2-D Gaussian: the mean, and the mean plus or minus
+$\sqrt{n+\lambda}$ times each column of the Cholesky factor (book,
+Figure~\bk{fig:sigmapoints}).}
+
+\begin{essthm}[2]{Sigma points match the first two moments}{prop:moments}
+With the points and weights above, $\sum_jW^{(m)}_j=1$,
+$\sum_jW^{(m)}_j\chi_j=\bmu$, $\sum_jW^{(c)}_j(\chi_j-\bmu)(\chi_j-\bmu)\T
+=\Sigma$ (also with the mean weights), and every odd central moment of
+the weighted points is zero: the points come in symmetric pairs.
+\end{essthm}
+
+\begin{essthm}[3]{The unscented mean is exact up to third order}{thm:utorder}
+Let $X\sim\Normal(\bmu,\Sigma)$. If every component of $g$ is a
+polynomial of degree at most $3$, then $\hat\bmu_Y=\E[g(X)]$. For a
+smooth $g$ with bounded fourth derivatives,
+$\hat\bmu_Y-\E[g(X)]=O(\norm\Sigma^2)$, while the linearised mean
+$g(\bmu)$ is off by a term of order $\norm\Sigma$. The covariance is
+exact only for polynomials of degree one; $\beta$ adds information about
+the fourth moment (S\"arkk\"a and Svensson, Section~8.7).
+\esswords{a few evaluations of the model at well-placed points capture
+the curvature term that the EKF misses, without any derivative.}
+\end{essthm}
+
+\begin{essproof}[2]{Compare Taylor expansions term by term}{thm:utorder}
+Average the Taylor expansion of $g_i$ around $\bmu$ over $X$ and over the
+weighted points. Constant terms agree (weights add up to $1$); first- and
+third-order terms vanish on both sides (odd moments); second-order terms
+are both $\tfrac12\tr(\nabla^2g_i\Sigma)$ (the points match $\Sigma$).
+Only the fourth-order remainders differ, each $O(\norm\Sigma^2)$.
+\end{essproof}
+
+\begin{essex}[2]{The mean of a cosine}{ex:utcos}
+$\theta\sim\Normal(0.5,0.8^2)$, $g=\cos$, $n=1$, $\lambda=0$: sigma points
+$-0.3$, $0.5$, $1.3$ with mean weights $\tfrac12,0,\tfrac12$. Unscented
+mean $\tfrac12(\cos(-0.3)+\cos1.3)=0.611$; true mean
+$e^{-0.32}\cos0.5=0.637$; linearised $\cos0.5=0.878$. The error falls from
+$0.241$ to $0.026$.
+\end{essex}
+
+\essfig[0.85\linewidth]{figures/ch05_arc.pdf}{The arc of the EKF chapter
+(forty units with a $45^\circ$ heading uncertainty): the unscented
+transform (orange) puts its mean close to the true one, where the EKF's
+(blue) sits on the arc (book, Figure~\bk{fig:utarc}).}
+
+\esssection{The filter}
+
+\begin{essdef}[3]{Unscented Kalman filter}{def:ukf}
+\emph{Predict}: sigma points of the augmented Gaussian of the state and
+the control noise; push each through $f(\chi^x_j,\uu+\chi^\varepsilon_j)$;
+$(\bx,\bar P)$ is the unscented transform of the results. \emph{Update}:
+fresh sigma points $\chi_j$ of $\Normal(\bx,\bar P)$, $Z_j=h(\chi_j)$,
+\begin{gather*}
+  \hat\z=\sum_jW^{(m)}_jZ_j,\quad
+  S=\sum_jW^{(c)}_j(Z_j-\hat\z)(Z_j-\hat\z)\T+R,\quad
+  P_{xz}=\sum_jW^{(c)}_j(\chi_j-\bx)(Z_j-\hat\z)\T,\\
+  K=P_{xz}S^{-1},\qquad\hx=\bx+K(\z-\hat\z),\qquad P=\bar P-KSK\T .
+\end{gather*}
+Headings and bearings are averaged with the circular mean, and every
+residual is wrapped.
+\end{essdef}
+
+\begin{essthm}[2]{The UKF update is a Kalman update with an inflated $R$}{thm:slr}
+In the UKF update above, assume all $W^{(c)}_j\ge0$. Let
+$\tilde H=P_{xz}\T\bar P^{-1}$ (the statistically linearised measurement
+matrix) and $\vect\zeta_j=Z_j-\hat\z-\tilde H(\chi_j-\bx)$. Then
+$P_{xz}=\bar P\tilde H\T$ and $S=\tilde H\bar P\tilde H\T+R+\Omega$ with
+$\Omega=\sum_jW^{(c)}_j\vect\zeta_j\vect\zeta_j\T\succeq0$: the update is
+the Kalman update for $\z=\hat\z+\tilde H(\x-\bx)+\vv'$ with noise
+covariance $R+\Omega\succeq R$ (Lefebvre et al.; S\"arkk\"a and Svensson,
+Sections~9.5--9.6).
+\esswords{the UKF fits the best straight line to $h$ over the points,
+and adds what the line cannot explain to the measurement noise: it
+trusts the measurement less exactly where the EKF trusted it too much.}
+\end{essthm}
+
+\essfig[0.85\linewidth]{figures/ch05_regression.pdf}{The regression line
+through the three sigma points of $\cos$ (slope $\tilde H$), against the
+tangent of the EKF; the scatter of the points about the line is $\Omega$
+(book, Figure~\bk{fig:regression}).}
+
+\begin{essthm}[1]{Where the UKF earns its keep}{fig:ukftransient}
+With identified landmarks and a good start, the UKF and the EKF are equally
+accurate; the UKF costs about $\cnum{sdukfcost}\%$ more per step. After an
+uncertain start the UKF is consistent within a few steps, where the EKF
+stays over-confident (book, Figure~\bk{fig:ukftransient}).
+\end{essthm}
+
+\begin{esspitfall}
+\begin{tight}
+  \item A negative centre weight (for instance $\lambda=3-n$ with $n>3$)
+        can make $\hat\Sigma_Y$ indefinite (\exr{ex:negative}).
+  \item Averaging angle components of sigma points as numbers, or
+        forgetting to wrap residuals.
+  \item The UKF is still Gaussian: it cannot represent several bumps.
+\end{tight}
+\end{esspitfall}
+
+\begin{essexercises}
+\begin{tight}
+  \item \exr{ex:square}: exact mean and variance of $x^2$ and the choice
+        $\beta=2$ (parameters).
+  \item \exr{ex:kurtosis}: $n+\kappa=3$ reproduces the Gaussian fourth
+        moment.
+  \item \exr{ex:negative}: an indefinite ``covariance'' from a negative
+        weight.
+\end{tight}
+\end{essexercises}
