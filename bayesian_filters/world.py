@@ -42,7 +42,7 @@ def circular_mean(angles, weights=None, axis=0):
         w = w.reshape(w.shape + (1,) * (angles.ndim - w.ndim)) if axis == 0 else w
         s = np.sum(w * np.sin(angles), axis=axis)
         c = np.sum(w * np.cos(angles), axis=axis)
-    return np.arctan2(s, c)
+    return wrap_angle(np.arctan2(s, c))     # atan2 returns pi for -pi
 
 
 # --------------------------------------------------------------------------

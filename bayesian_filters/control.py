@@ -164,7 +164,9 @@ def simulate_closed_loop(
     means[0], covs[0] = flt.mean, flt.cov
     x = np.array(x0, dtype=float)
     run.truth[0] = x
-    heading = float(x0[2])  # used only by position-only filters
+    # used only by position-only filters: the heading the filter starts from,
+    # then the latest compass reading (never the true heading)
+    heading = float(getattr(flt, "heading", x0[2]))
     t_end = T
     t0 = time.perf_counter()
     for t in range(T):

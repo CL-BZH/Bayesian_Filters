@@ -7,7 +7,8 @@ not. Most of these cells say nothing interesting: a cell deep inside the
 lawn is on the lawn, and so are all its neighbours. The mask needs small
 cells only along the edge, where the answer changes. A \emph{quadtree}
 uses large cells where the answer is the same over a large region and
-small ones along the edge. This appendix defines it
+small ones along the edge (Samet's survey, in the references, covers the
+structure and its uses). This appendix defines it
 (\cref{sec:qt-def}), counts its cells (\cref{sec:qt-count}), shows how to
 find the cell of a point (\cref{sec:qt-find}), and discusses a grid
 filter whose cells are the cells of a quadtree (\cref{sec:qt-filter}).
@@ -191,8 +192,9 @@ centre; a half-line from the centre crosses the edge once, an odd number
 of times, so the centre is on the lawn and the cell is in. (b) The edge
 crosses the cell: the segment from the lawn point $a$ to the off-lawn
 point $b$ meets the edge (cross) inside the cell; the cell is mixed.
-(c) The edge only runs along a side of the cell, which is out; the rule
-calls it mixed all the same.}
+(c) The edge only runs along a side of the cell, which is in (the lawn is
+closed, so its edge belongs to it); the rule calls it mixed all the
+same.}
 \label{fig:qtclassify}
 \end{figure}
 
@@ -242,9 +244,12 @@ consequences:
   \item every mixed cell meets the edge, so the rule calls it mixed.
 \end{itemize}
 
-\emph{Where the rule errs, and why it does not matter.} A cell that the
-edge meets without crossing it, for example along one of its sides, is
-in or out, but the rule calls it mixed (\cref{fig:qtclassify}c). If its
+\emph{Where the rule errs, and why it does not matter.} A cell of the
+lawn that the edge meets without crossing it, for example along one of
+its sides, is in, but the rule calls it mixed (\cref{fig:qtclassify}c).
+(A cell that meets the lawn only along its edge, from outside, is mixed
+by \cref{def:quadtree}, although none of its area is on the lawn: the
+rule is right there, and the cell is split for little.) If its
 side is larger than $h$, it is split for nothing: its quadrants are
 classified in turn, which costs a few leaves. If its side is $h$, it
 stays a leaf called mixed, and the mask of \cref{ch:bayes}, by its centre
@@ -359,17 +364,18 @@ doubles the bound on the number of leaves, where it quadruples the number
 of cells of a uniform grid. The other term, $12rm$, stays small. Since $h=s_0/2^m$, the number of
 depths is $m=\log_2(s_0/h)$: halving $h$ adds $1$ to $m$, so it adds only
 $12r$ to this term, while it doubles $12P/h$. For the potato lawn at
-$h=2.5$: $12rm=12\times2\times7=168$, against
-$12P/h=12\times899.2/2.5=4\,316$.
+$h=2.5$: $12rm=12\times2\times7=\cnum{qtrm}$, against
+$12P/h=12\times\cnum{qtP}/2.5=\cnum{qtPh}$.
 \end{inwords}
 
 \emph{The potato lawn.} Its edge is made of two closed curves: the outer
-curve, of length $798.7$, and the circle around the tree, of length
-$2\pi\times16=100.5$. So $r=2$ and $P=899.2$; each further hole would add
-one closed curve. The area of the lawn is $A=44\,084$. The root $Q_0$ is the square
+curve, of length $\cnum{qtouter}$, and the circle around the tree, of
+length $2\pi\times16=\cnum{qttree}$. So $r=2$ and $P=\cnum{qtP}$; each
+further hole would add one closed curve. The area of the lawn is
+$A=\cnum{qtA}$. The root $Q_0$ is the square
 $[-160,160]^2$ on which the grid filter of \cref{ch:bayes} works: it
-contains the lawn, which spans $-149$ to $146$ along $x$ and $-113$ to
-$96$ along $y$, and its side is $s_0=320$. Each value of $h$ in the
+contains the lawn, which spans $\cnum{qtxmin}$ to $\cnum{qtxmax}$ along
+$x$ and $\cnum{qtymin}$ to $\cnum{qtymax}$ along $y$, and its side is $s_0=320$. Each value of $h$ in the
 table is $320/2^m$, from $h=40$ ($m=3$) to $h=2.5$ ($m=7$), as the
 definition requires. For each
 $h$, the table gives the number of leaves of the quadtree, the number of
@@ -385,11 +391,16 @@ and the bound of \cref{prop:qtcount}.
 $h$ & leaves & whole square & cells meeting the lawn &
 \cref{prop:qtcount}\\
 \midrule
-$40$  & $55$    & $64$     & $41$    & $343$\\
-$20$  & $139$   & $256$    & $138$   & $637$\\
-$10$  & $313$   & $1\,024$ & $494$   & $1\,200$\\
-$5$   & $661$   & $4\,096$ & $1\,871$ & $2\,303$\\
-$2.5$ & $1\,351$ & $16\,384$ & $7\,277$ & $4\,485$\\
+$40$ & $\cnum{qtleaves3}$ & $\cnum{qtgrid3}$ & $\cnum{qtlawn3}$ &
+  $\cnum{qtbound3}$\\
+$20$ & $\cnum{qtleaves4}$ & $\cnum{qtgrid4}$ & $\cnum{qtlawn4}$ &
+  $\cnum{qtbound4}$\\
+$10$ & $\cnum{qtleaves5}$ & $\cnum{qtgrid5}$ & $\cnum{qtlawn5}$ &
+  $\cnum{qtbound5}$\\
+$5$ & $\cnum{qtleaves6}$ & $\cnum{qtgrid6}$ & $\cnum{qtlawn6}$ &
+  $\cnum{qtbound6}$\\
+$2.5$ & $\cnum{qtleaves7}$ & $\cnum{qtgrid7}$ & $\cnum{qtlawn7}$ &
+  $\cnum{qtbound7}$\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -397,19 +408,22 @@ For large cells the quadtree gains nothing: almost every cell is near the
 edge. As $h$ shrinks, each halving of $h$ about doubles the number of
 leaves and quadruples the number of lawn cells of the uniform grid
 (\cref{fig:quadtree}b), so their ratio, lawn cells of the uniform grid
-per leaf, about doubles too: $494/313=1.6$ at $h=10$, $1\,871/661=2.8$
-at $h=5$, $7\,277/1\,351=5.4$ at $h=2.5$.
+per leaf, about doubles too: $\cnum{qtlawn5}/\cnum{qtleaves5}=\cnum{qtratio5}$
+at $h=10$, $\cnum{qtlawn6}/\cnum{qtleaves6}=\cnum{qtratio6}$ at $h=5$,
+$\cnum{qtlawn7}/\cnum{qtleaves7}=\cnum{qtratio7}$ at $h=2.5$.
 
 \emph{Why the bound is about three times too large.} Step~2 allows four
 cells for each arc of length $s$, the worst case; a typical arc meets
 fewer. How many, on average, is a classical result of integral geometry,
-quoted here without proof (it is Buffon's needle problem): averaged over
+quoted here without proof (it is Buffon's needle problem, extended to
+curves by the Cauchy--Crofton formula; see Santal\'o in the references): averaged over
 the position and the orientation of a grid of side $s$, a curve of length
 $\ell$ crosses $2\ell/(\pi s)$ of its vertical lines and as many of its
 horizontal lines. Each crossing takes the curve into a new cell, so it
 meets about $4\ell/(\pi s)\approx1.27\,\ell/s$ cells. For the edge and
 the side $h$, that is $1.27\,P/h$ mixed leaves, and the script finds
-between $1.25\,P/h$ and $1.29\,P/h$ at the values of $h$ of the table.
+between $\cnum{qtmixedmin}\,P/h$ and $\cnum{qtmixedmax}\,P/h$ at the values
+of $h$ of the table.
 Putting $1.27\,P/s_k$ instead of $4(P/s_k+r)$ in Step~4:
 \[
   \text{number of splits}\approx\sum_{k=0}^{m-1}1.27\,\frac P{s_k}
@@ -417,8 +431,8 @@ Putting $1.27\,P/s_k$ instead of $4(P/s_k+r)$ in Step~4:
   \qquad
   \text{number of leaves}\approx1+3\times1.27\,\frac Ph\approx3.8\,\frac Ph ,
 \]
-which is about $3.8\times899.2/2.5\approx1\,370$ for $h=2.5$, against
-$1\,351$ in the table.
+which is about $3.8\times\cnum{qtP}/2.5\approx\cnum{qtapprox}$ for $h=2.5$,
+against $\cnum{qtleaves7}$ in the table.
 
 \emph{When the quadtree pays off.} A leaf costs more memory than a cell
 of a uniform grid, which is just an entry of an array: it needs its
@@ -428,7 +442,7 @@ about $A/h^2$ cells, the quadtree about $3.8\,P/h$ leaves, a ratio of
   \frac{A/h^2}{3.8\,P/h}=\frac{A}{3.8\,P\,h}.
 \]
 The quadtree pays off when this ratio is large, that is when $h$ is much
-smaller than $A/P$, here $44\,084/899.2=49$: when the cells are small
+smaller than $A/P$, here $\cnum{qtA}/\cnum{qtP}=\cnum{qtAP}$: when the cells are small
 compared with the lawn.
 
 \section{Finding the leaf of a point}
@@ -537,8 +551,9 @@ where $\vect d_t=s_t(\cos\psi_t,\sin\psi_t)$ is the displacement of the
 step, of length $s_t$ along the compass heading $\psi_t$, and $\w_t$ is a
 Gaussian noise independent of $\p_t$. Take the noise round,
 $\w_t\sim\Normal(\vect0,\sigma^2I)$, with the same spread $\sigma$ in
-every direction, as the grid filter of \cref{ch:bayes} does ($\sigma=1.2$
-for its steps of $4$). The condition $\p_t\in\ell$ does not fix $\p_t$, so approximate it by
+every direction, as the grid filter of \cref{ch:bayes} does; take
+$\sigma=1.2$, the kernel parameter of its code ($0.3$ cell of $4$ units,
+\cref{sec:grid}), for its steps of $4$. The condition $\p_t\in\ell$ does not fix $\p_t$, so approximate it by
 putting the robot at the centre of its leaf, $\p_t=\vect c_\ell$:
 \[
   T_{\ell\ell'}\approx\Pr(\p_{t+1}\in\ell'\mid\p_t=\vect c_\ell).

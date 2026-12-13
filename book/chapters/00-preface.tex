@@ -103,12 +103,15 @@ and~\ref{ch:bayes}).
 
 From the repository root, \code{make book} compiles \code{book/main.pdf}
 and \code{make figures} regenerates every figure from the
-\code{bayesian\_filters} package. The figures use the same random seeds as
-the notebooks. Every number in the text that comes from a simulation is
-printed by a notebook, so that the reader can check it and see how the
-simulation is coded; the text names the notebook where it is not the
-chapter's own. The figures are drawn by the figure script, with the same
-seeds.
+\code{bayesian\_filters} package; the figures that also appear in a
+notebook use the same random seeds. Every number in the text that comes
+from a simulation is printed by a notebook, or by the figure script
+(\code{book/figures/make\_figures.py}) for the experiments that only draw a
+figure, so that the reader can check it and see how the simulation is
+coded; the text names the notebook where it is not the chapter's own.
+These numbers are not typed: \code{make numbers} reads them from the
+notebooks' stored outputs, and the figure script writes those of its own
+experiments, into files that the book reads.
 
 \section*{Where to go next}
 

@@ -130,14 +130,15 @@ def main(argv=None):
         u = figure_eight_control(step)
         u[1] += fence_correction(world, x_pilot)  # the pilot never sees the true pose
         x = world.move(x, u, rng)
-        x_pilot = np.append(world.sense_gps(x, rng), world.sense_compass(x, rng))
+        gps, compass = world.sense_gps(x, rng), world.sense_compass(x, rng)
+        x_pilot = np.append(gps, compass)       # the KF reads the same fixes
         robot.goto(x[0], x[1])
         robot.setheading(x[2])
         robot.pendown()
         z, visible = world.sense_range_bearing(x, rng)
         if name == "KF":
-            flt.predict(u, heading=world.sense_compass(x, rng))
-            flt.update(world.sense_gps(x, rng))
+            flt.predict(u, heading=compass)
+            flt.update(gps)
         else:
             flt.predict(u)
             flt.update(z, visible)

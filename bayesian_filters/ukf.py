@@ -96,8 +96,8 @@ def meas_residual(a, b):
 class UKF(Filter):
     """UKF on the pose ``(px, py, theta)``.
 
-    The control noise enters non-additively (it is turned before it is
-    driven), so the prediction uses an **augmented** state
+    The control noise enters non-additively (the turn error is applied
+    before the robot drives), so the prediction uses an **augmented** state
     ``(px, py, theta, n_step, n_turn)`` with covariance ``diag(P, M)``.  The
     measurement noise is additive.
     """

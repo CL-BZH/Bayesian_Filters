@@ -316,12 +316,12 @@ distributions of L.~Schwartz and the $\delta$ notation in which
 The average of $g$ over the predicted pose can be computed in two ways.
 With the density $\belbar$, it is $\int g(\x)\,\belbar(\x)\,\mathrm d\x$.
 With the recipe, the predicted pose is $f(\x,\uu_t+\bepsilon)$, where the
-pair $(\x,\bepsilon)$ has the density $\bel(\x)\,\rho(\bepsilon)$ (a
-product, since the two are drawn independently; $\rho$ is the Gaussian
+pair $(\x,\bepsilon)$ has the density $\bel(\x)\,\gamma(\bepsilon)$ (a
+product, since the two are drawn independently; $\gamma$ is the Gaussian
 density of the noise). The two must agree:
 \begin{equation}\label{eq:predictnoise}
   \int g(\x)\,\belbar(\x)\,\mathrm d\x
-  =\iint g\bigl(f(\x,\uu_t+\bepsilon)\bigr)\,\bel(\x)\,\rho(\bepsilon)\,
+  =\iint g\bigl(f(\x,\uu_t+\bepsilon)\bigr)\,\bel(\x)\,\gamma(\bepsilon)\,
   \mathrm d\x\,\mathrm d\bepsilon .
 \end{equation}
 Every function in this equation can be evaluated: it is \eqref{eq:predict}
@@ -365,8 +365,8 @@ use in \cref{sec:amcl}.
 \begin{proposition}{The normaliser is the predictive likelihood}{evidence}
 $\eta_{t+1}^{-1}=p(\z_{t+1}\mid\z_{1:t},\uu_{0:t})$, the value of the
 density that the filter assigned to the measurement before seeing it.
-For controls fixed in advance, the whole sequence of measurements has the
-density
+For controls fixed in advance, the density of the whole sequence of
+measurements satisfies
 \[
   \log p(\z_{1:T}\mid\uu_{0:T-1})=-\sum_{t=1}^T\log\eta_t ,
 \]
@@ -493,8 +493,9 @@ $a(y)$, centred at $p$. Row~3: the product of the two, whose area is
 $(a\ast g)(p)$. Row~4: $a\ast g$ at every $p$ (blue) over $a$ (grey); the
 dot is the value of the column. At $p=2$ the peak is lowered ($0.157$ against $0.399$); at $p=5$, where the plateau starts, half of the weight
 falls on it, and the value is half its height ($0.088$ against
-$0.175$); at $p=7$, in the middle of the plateau, the value is its height
-($0.174$).}
+$0.175$); at $p=7$, in the middle of the plateau, the value is almost its height
+($0.174$ against $0.175$: the blur loses its far tails beyond the ends
+of the plateau).}
 \label{fig:convread}
 \end{figure}
 \emph{How to read it.} To get the value at the point $\p$, look at the
@@ -555,7 +556,7 @@ go line by line; the reason for each line is given on its right.%
 % on the same page as their marks
 \addtocounter{footnote}{1}%
 \footnotetext{The order of two integrals can be swapped when the
-integrand is non-negative (Tonelli's theorem); here it is a product of an
+integrand is non-negative (Tonelli's theorem, Theorem~18.12 of the companion book); here it is a product of an
 indicator and two densities.}%
 \addtocounter{footnote}{1}%
 \footnotetext{The integral in brackets is the definition of
@@ -792,7 +793,14 @@ interpolation: a shift by a fraction $f$ of a cell sends the fraction
 $1-f$ of the mass of each cell to one cell and $f$ to its neighbour. That
 is a blur of its own, of up to half a cell, whereas the motion noise, with
 a standard deviation of about $0.4$ units, is a tenth of a cell 4 units
-wide. So the predicted belief spreads faster than the noise warrants.
+wide. So the predicted belief spreads faster than the noise warrants. The
+blur itself is simplified too: the code uses a round kernel, with the
+combined standard deviation $\sqrt{\sigma_s^2+(s\sigma_c)^2}$
+($\cnum{nbkernelunits}$ units, $\cnum{nbkernelcell}$ cell) instead of the
+elongated $\Sigma_t$, and raises it to $0.3$ cell ($1.2$ units), because a
+narrower kernel would leave every cell unchanged on the grid; sampled on
+the cells, that kernel has a standard deviation of only
+$\cnum{nbkernelsampled}$ units.
 This costs little at this resolution, since the grid cannot place the
 robot more precisely than a cell anyway. \Cref{app:gridshift} explains
 this sharing with figures, and notebook~01 shows the code of the
@@ -835,24 +843,32 @@ to zero and renormalises (\cref{fig:potato}, right); and it updates as
 before. The step after the prediction is an update in disguise. Knowing
 that the robot is on the lawn is an observation whose likelihood is $1$
 on the lawn and $0$ elsewhere, and multiplying by it and renormalising is
-Bayes' rule. It is correct as long as the robot cannot leave the lawn,
-which a real mower guarantees by a boundary wire or by a geofence (see
-the box below). Near
+Bayes' rule. It is exact for a robot that moves as if there were no
+edge and is then known to be on the lawn. A real mower, which a boundary
+wire or a geofence (see the box below) stops or turns back near the
+edge, moves differently there, so for it the mask is an approximation,
+good when little of the belief is near the edge
+(Exercise~\ref{ex:potato}). Near
 the edge, the convolution of \cref{prop:conv} is therefore no longer the
 whole prediction: the blur puts probability where the robot cannot be,
 and the mask removes it. Away from the edge it is exact, as before. The
-square lawn of the simulations is the simplest case of this: there, the
-probability that leaves the lawn is the part outside a square.
+grid filter of the package works on the square lawn of the simulations,
+whose cells are all on the lawn: the probability that leaves the table is
+dropped and the rest renormalised, the simplest case of this mask. (The
+package implements only the square; the potato lawn below is drawn by the
+figure script.)
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/ch02_potato.pdf}
-\caption{A potato-shaped lawn with a tree. Left: the mask on a grid of
+\caption{A potato-shaped lawn with a tree. (a) The mask on a grid of
 16-unit cells (the filter uses 4-unit cells): cells entirely on the lawn
 (dark), cells cut by the edge or by the tree (light), the others (white).
-Right: a predicted belief next to the edge, with 4-unit cells. The dashed
-circles are the levels of the Gaussian blur; the $27\%$ of it that falls
-off the lawn is set to zero, and the rest is renormalised.}
+(b) A predicted belief next to the edge, with 4-unit cells, after masking:
+the dashed circles are its $1\sigma$ and $2\sigma$ levels before masking
+(a Gaussian of standard deviation $14$ units); the
+$\cnum{potatolost}\%$ of it that falls off the lawn is set to zero, and
+the rest is renormalised.}
 \label{fig:potato}
 \end{figure}
 
@@ -1037,25 +1053,30 @@ one, and after renormalisation the wrong bump has lost mass to the right
 one.
 
 Neither step works alone. Without motion, or with a motion parallel to
-the axis, the belief stays $\sigma$-invariant and, by
+the axis, the belief stays $\sigma$-invariant (the shift by a
+displacement parallel to the axis commutes with $\sigma$, and the blur
+keeps the symmetry because $\Sigma_t$, whose axes are along and across
+the heading, is itself symmetric about the axis; the edge of the lawn
+breaks the symmetry a little, as the caption of
+\cref{fig:gridbimodal} says) and, by
 \cref{prop:mirror}, every update keeps the two bumps as they are. Without
 the likelihood, the prediction only moves and blurs the bumps.
 
 \emph{Why it takes several steps.} Write $\rho_j(\vect x)=
 \norm{\bell_j-\vect x}$ for the distance from a point $\vect x$ to the
 landmark $\bell_j$. The measured range is $z_j=\rho_j(\p)+v_j$, with a
-noise $v_j\sim\Normal(0,\sigma_r^2)$, $\sigma_r=5$. Call $\vect w$ the
-position of the wrong bump, and $e_j=\rho_j(\vect w)-\rho_j(\p)$ its
+noise $v_j\sim\Normal(0,\sigma_r^2)$, $\sigma_r=5$. Call $\tilde{\p}$ the
+position of the wrong bump, and $e_j=\rho_j(\tilde{\p})-\rho_j(\p)$ its
 \emph{range errors}.
 
 First, the update acts on the ratio of the two masses through the ratio
-of the likelihoods. Treat each bump as if its mass were at one point: $m_{\vect w}$
-at $\vect w$ and $m_{\p}$ at $\p$ before the update. The update
+of the likelihoods. Treat each bump as if its mass were at one point: $m_{\tilde{\p}}$
+at $\tilde{\p}$ and $m_{\p}$ at $\p$ before the update. The update
 \eqref{eq:update} multiplies each mass by the likelihood at its point and
 by the same constant $\eta$, so after the update
 \[
-  \frac{\eta\,p(\z\mid\vect w)\,m_{\vect w}}{\eta\,p(\z\mid\p)\,m_{\p}}
-  =\frac{p(\z\mid\vect w)}{p(\z\mid\p)}\cdot\frac{m_{\vect w}}{m_{\p}} :
+  \frac{\eta\,p(\z\mid\tilde{\p})\,m_{\tilde{\p}}}{\eta\,p(\z\mid\p)\,m_{\p}}
+  =\frac{p(\z\mid\tilde{\p})}{p(\z\mid\p)}\cdot\frac{m_{\tilde{\p}}}{m_{\p}} :
 \]
 $\eta$ cancels, and the ratio of the masses is multiplied by the ratio of
 the likelihoods.
@@ -1065,10 +1086,10 @@ likelihood at a point $\vect x$ is
 $p(\z\mid\vect x)=C\prod_je^{-(z_j-\rho_j(\vect x))^2/(2\sigma_r^2)}$,
 with a constant $C$ that does not depend on $\vect x$. At the robot,
 $z_j-\rho_j(\p)=v_j$. At the wrong bump,
-$z_j-\rho_j(\vect w)=\bigl(z_j-\rho_j(\p)\bigr)-\bigl(\rho_j(\vect w)
+$z_j-\rho_j(\tilde{\p})=\bigl(z_j-\rho_j(\p)\bigr)-\bigl(\rho_j(\tilde{\p})
 -\rho_j(\p)\bigr)=v_j-e_j$. Then, line by line:
 \begin{align*}
-  \frac{p(\z\mid\vect w)}{p(\z\mid\p)}
+  \frac{p(\z\mid\tilde{\p})}{p(\z\mid\p)}
   &=\frac{C\prod_je^{-(v_j-e_j)^2/(2\sigma_r^2)}}
          {C\prod_je^{-v_j^2/(2\sigma_r^2)}}
   &&\text{the two likelihoods}\\
@@ -1098,13 +1119,15 @@ a few steps of driving before the ranges can separate the two bumps.
 \includegraphics[width=\linewidth]{figures/ch02_grid_bimodal.pdf}
 \caption{Grid belief (darker is more probable; a power-law colour scale
 makes small masses visible) with range-only sensing to two landmarks
-(stars); the red circle surrounds the true position. The first measurement gives a
+(stars), at measurements 1, 4, 5, 8 and 10, zoomed on the region of the
+landmarks; the red circle surrounds the true position. The first
+measurement gives a
 belief symmetric about the line through the landmarks (nearly: the
 uniform start is cut off by the edges of the lawn, which are not symmetric
 about that line): two bumps. Both survive for a few measurements, and at
 measurements 4 and 5 the \emph{wrong} one carries more mass than the right
-one (at measurement 5, $0.65$ against $0.35$ on the two sides of the
-line; notebook~01 prints these masses for the first ten measurements). As
+one (at measurement 5, $\cnum{tb5c8}$ against $1-\cnum{tb5c8}$ on the two
+sides of the line; notebook~01 prints these masses for the first ten measurements). As
 the robot drives on, the wrong bump stops agreeing with the ranges: by
 measurement 8 it has disappeared, and the belief then follows the robot.}
 \label{fig:gridbimodal}
@@ -1117,25 +1140,28 @@ measurement 1, moved afterwards by the robot's own displacements. For
 each measurement $k$ it gives the gap to the mirror image of the robot,
 the range errors $e_1,e_2$ of the wrong track, the range noises
 $v_1,v_2$, the factor by which the update multiplied the ratio (mass on
-the wrong side)\,/\,(mass on the right side) of the grid, and the mass on
-the wrong side after the update (notebook~01 prints all of them).
+the wrong side)\,/\,(mass on the right side) of the grid, the factor
+$\exp\bigl(-\sum_je_j^2/(2\sigma_r^2)+\sum_je_jv_j/\sigma_r^2\bigr)$ it would
+apply if each bump were a single point (the ratio of the likelihoods at
+the two points, worked out below), and the mass on the wrong side after
+the update (notebook~01 prints all of them).
 \begin{center}
 \small
-\begin{tabular}{@{}rrrrrrrr@{}}
+\begin{tabular}{@{}rrrrrrrrr@{}}
 \toprule
-$k$ & gap & $e_1$ & $e_2$ & $v_1$ & $v_2$ & update factor &
-mass on the wrong side\\
+$k$ & gap & $e_1$ & $e_2$ & $v_1$ & $v_2$ & update & two & mass on the\\
+ & & & & & & factor & points & wrong side\\
 \midrule
- 1 &  0.0 &   0.0 &   0.0 &  1.7 &  4.5 & ---  & 0.50\\
- 2 &  4.3 &  $-$1.4 &  $-$1.0 &  2.7 & $-$0.8 & 1.09 & 0.51\\
- 3 &  8.5 &  $-$2.7 &  $-$2.2 &  0.0 &  6.5 & 0.80 & 0.44\\
- 4 & 13.2 &  $-$3.9 &  $-$3.5 &  1.1 & $-$5.6 & 1.70 & 0.57\\
- 5 & 18.0 &  $-$5.0 &  $-$5.0 &  0.8 & $-$6.1 & 1.44 & 0.65\\
- 6 & 23.5 &  $-$6.2 &  $-$6.8 & $-$2.5 &  4.5 & 0.35 & 0.39\\
- 7 & 29.6 &  $-$7.4 &  $-$8.9 &  4.6 & $-$6.2 & 0.45 & 0.22\\
- 8 & 35.0 &  $-$8.3 & $-$10.8 & $-$2.3 &  3.8 & 0.06 & 0.01\\
- 9 & 40.9 &  $-$9.3 & $-$12.9 &  1.3 & $-$1.7 & 0.05 & 0.00\\
-10 & 47.5 & $-$10.4 & $-$15.2 & $-$6.0 &  3.4 & 0.02 & 0.00\\
+11 & $\cnum{tb1c1}$ & $\cnum{tb1c2}$ & $\cnum{tb1c3}$ & $\cnum{tb1c4}$ & $\cnum{tb1c5}$ & $\cnum{tb1c6}$ & $\cnum{tb1c7}$ & $\cnum{tb1c8}$\\
+2 & $\cnum{tb2c1}$ & $\cnum{tb2c2}$ & $\cnum{tb2c3}$ & $\cnum{tb2c4}$ & $\cnum{tb2c5}$ & $\cnum{tb2c6}$ & $\cnum{tb2c7}$ & $\cnum{tb2c8}$\\
+3 & $\cnum{tb3c1}$ & $\cnum{tb3c2}$ & $\cnum{tb3c3}$ & $\cnum{tb3c4}$ & $\cnum{tb3c5}$ & $\cnum{tb3c6}$ & $\cnum{tb3c7}$ & $\cnum{tb3c8}$\\
+4 & $\cnum{tb4c1}$ & $\cnum{tb4c2}$ & $\cnum{tb4c3}$ & $\cnum{tb4c4}$ & $\cnum{tb4c5}$ & $\cnum{tb4c6}$ & $\cnum{tb4c7}$ & $\cnum{tb4c8}$\\
+5 & $\cnum{tb5c1}$ & $\cnum{tb5c2}$ & $\cnum{tb5c3}$ & $\cnum{tb5c4}$ & $\cnum{tb5c5}$ & $\cnum{tb5c6}$ & $\cnum{tb5c7}$ & $\cnum{tb5c8}$\\
+6 & $\cnum{tb6c1}$ & $\cnum{tb6c2}$ & $\cnum{tb6c3}$ & $\cnum{tb6c4}$ & $\cnum{tb6c5}$ & $\cnum{tb6c6}$ & $\cnum{tb6c7}$ & $\cnum{tb6c8}$\\
+7 & $\cnum{tb7c1}$ & $\cnum{tb7c2}$ & $\cnum{tb7c3}$ & $\cnum{tb7c4}$ & $\cnum{tb7c5}$ & $\cnum{tb7c6}$ & $\cnum{tb7c7}$ & $\cnum{tb7c8}$\\
+8 & $\cnum{tb8c1}$ & $\cnum{tb8c2}$ & $\cnum{tb8c3}$ & $\cnum{tb8c4}$ & $\cnum{tb8c5}$ & $\cnum{tb8c6}$ & $\cnum{tb8c7}$ & $\cnum{tb8c8}$\\
+9 & $\cnum{tb9c1}$ & $\cnum{tb9c2}$ & $\cnum{tb9c3}$ & $\cnum{tb9c4}$ & $\cnum{tb9c5}$ & $\cnum{tb9c6}$ & $\cnum{tb9c7}$ & $\cnum{tb9c8}$\\
+10 & $\cnum{tb10c1}$ & $\cnum{tb10c2}$ & $\cnum{tb10c3}$ & $\cnum{tb10c4}$ & $\cnum{tb10c5}$ & $\cnum{tb10c6}$ & $\cnum{tb10c7}$ & $\cnum{tb10c8}$\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -1145,21 +1171,27 @@ Three phases appear.
         into two mirror bumps, with half of the mass each.
   \item \emph{Measurements 2 to 5.} The gap grows by about $4$ to $5$
         units per step, but the range errors stay at or below
-        $\sigma_r=5$, so the update factors are close to $1$ and the
-        noise decides their direction. At measurements 4 and 5 it
-        favours the wrong bump: the measured range to $\bell_2$ was short
-        by $5.6$ and $6.1$, and the wrong track is also closer to
-        $\bell_2$ than the robot ($e_2=-3.5$ and $-5.0$), so its ranges
-        fit the measurements better. The wrong side then carries $0.65$ of
-        the mass.
+        $\sigma_r=5$, so the update factors stay within a factor of
+        about $2$ of $1$ and the noise decides their direction. At
+        measurements 4 and 5 it favours the wrong bump: the range noises
+        on $\bell_2$ were $v_2=\cnum{tb4c5}$ and $\cnum{tb5c5}$ (the
+        measured ranges were short), and the wrong track is also closer to $\bell_2$
+        than the robot ($e_2=\cnum{tb4c3}$ and $\cnum{tb5c3}$), so its
+        ranges fit the measurements better. The wrong side then carries
+        $\cnum{tb5c8}$ of the mass.
   \item \emph{Measurements 6 to 10.} The range errors exceed $\sigma_r$,
-        the first term wins, and the factors drop to $0.35$, $0.45$,
-        then about $0.05$ and below: the wrong bump is gone by
-        measurement 8.
+        the first term wins, and the factors drop to $\cnum{tb6c6}$,
+        $\cnum{tb7c6}$, then about $\cnum{tb9c6}$ and below: the wrong bump
+        is gone by measurement 8.
 \end{itemize}
-For the bumps as a whole the factors are not exactly the ratio of the
-likelihoods at two points, because each bump is spread over many cells,
-but they follow the same pattern.
+For the bumps as a whole the factors are not the ratio of the
+likelihoods at two points: each bump is spread over many cells, and it is
+centred on the filter's estimate, which carries the earlier noises, not
+on $\p$ and $\tilde{\p}$. The grid factors are larger than the two-point
+ones and, at measurement 2, on the other side of $1$
+($\cnum{tb2c6}$ against $\cnum{tb2c7}$), but they follow the same pattern:
+close to $1$ while the range errors are small, and falling fast once
+they exceed $\sigma_r$.
 
 \begin{inwords}
 The true posterior can have several separate bumps, and the right bump
@@ -1194,7 +1226,7 @@ ways out, and the rest of the book follows both:
 4 units wide ($80\times80$ cells), with \code{sensor="range"} or \code{"range\_bearing"}. The notebook
 reproduces \cref{fig:gridbimodal} and compares the grid filter with dead
 reckoning: with two noisy ranges per step, its median error after step 20
-is $2.3$, less than half the range noise $\sigma_r=5$, although the cells are
+is $\cnum{nbgridmedian}$, less than half the range noise $\sigma_r=5$, although the cells are
 4~units wide. Things to try:
 switch to range--bearing (a bearing tells the side of the axis and the
 ambiguity disappears), use all four landmarks, or enlarge the cells.
@@ -1261,7 +1293,8 @@ carry several hypotheses until the motion resolves them.
           prediction far from the edge, but not next to it? What does the
           masking assume about the robot?
     \item The lawn fits in a $320\times320$ square. With 4-unit cells,
-          $2749$ of the $6400$ cells of the square have their centre on
+          $\cnum{potatocells}$ of the $\cnum{potatoallcells}$ cells of the
+          square have their centre on
           the lawn. How can the filter avoid storing and updating the
           others?
   \end{enumerate}
@@ -1387,7 +1420,11 @@ the summed covariance.
 known heading, each prediction is
 $\belbar=\bel(\,\cdot-\vect d)\ast\Normal(\vect0,\Sigma)$: it shifts the
 belief by the displacement $\vect d$ and blurs it with
-$\Normal(\vect0,\Sigma)$. The shifts only move the belief. The result merges two blurs into one; each merge removes one blur, so
+$\Normal(\vect0,\Sigma)$. The shifts only move the belief, and a shift commutes with a blur: in
+terms of random vectors, the position after the predictions is
+$X+\sum_k\vect d_k+\sum_kW_k$, so the shifts add up to one shift and the
+independent noises to one noise $\Normal\bigl(\vect0,\sum_k\Sigma_k\bigr)$,
+here $t\Sigma$ for a constant $\Sigma$. The result merges two blurs into one; each merge removes one blur, so
 $t-1$ merges turn the $t$ blurs into one. Step by step: the first two
 blurs are one blur with $\Normal(\vect0,2\Sigma)$, merged with the third
 they give $\Normal(\vect0,3\Sigma)$, and after the $(t-1)$-th merge, which
@@ -1522,8 +1559,8 @@ wide.
         probability that the prediction gave to the lawn, as the sum
         $0.43$ of \cref{ex:grassgravel} was the probability that the
         prediction gave to the reading ``rough''. In \cref{fig:potato},
-        $27\%$ of the predicted belief falls off the lawn, so the sum is
-        $1-0.27=0.73$.
+        $\cnum{potatolost}\%$ of the predicted belief falls off the lawn,
+        so the sum is $1-\cnum{potatolostfrac}=\cnum{potatokept}$.
   \item The convolution moves every bit of probability by the commanded
         displacement and spreads it by the noise, whatever is around: it
         describes a robot that moves as if there were no edge. Far from
@@ -1534,16 +1571,19 @@ wide.
         under one assumption: the robot moves as if there were no edge,
         and we learn afterwards that it is still on the lawn, as in~(a).
         A real mower does not move like that near the edge: its boundary
-        wire or its geofence stops it or turns it back. So the masking is
+        wire or its geofence stops it or turns it back (\cref{sec:grid}). So the masking is
         an approximation, good when little of the belief lies within a
         few standard deviations of the blur from the edge.
   \item The square of side $320$, with cells $4$ units wide, has
-        $(320/4)^2=80^2=6400$ cells, and $2749$ of them have their
-        centre on the lawn. Store only these $2749$ lawn cells, for example as a list of the
+        $(320/4)^2=80^2=\cnum{potatoallcells}$ cells, and
+        $\cnum{potatocells}$ of them have their centre on the lawn (the
+        figure script counts them). Store only these $\cnum{potatocells}$
+        lawn cells, for example as a list of the
         cell indices with their probabilities, or as a sparse array. The
         prediction computes the blur only at these cells, from their
         neighbours on the lawn, and the update only touches them. That is
-        $2749/6400=43\%$ of the square, in memory and in time. When the
+        $\cnum{potatocells}/\cnum{potatoallcells}=\cnum{potatocellfrac}\%$
+        of the square, in memory and in time. When the
         cells are small compared with the lawn, a \emph{quadtree}, with
         small cells along the edge and large ones elsewhere, saves more:
         its number of cells grows like the length of the edge divided by

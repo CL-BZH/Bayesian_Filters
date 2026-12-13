@@ -11,6 +11,7 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
+sys.path.insert(0, str(HERE))
 
 import matplotlib
 
@@ -24,6 +25,7 @@ from bayesian_filters import (EKF, UKF, CompassGpsKF, DeadReckoning, GridFilter,
                               nees, nees_bounds, position_error, run_filter, sigma_points, simulate,
                               systematic_resample, unscented_transform, viz)
 from bayesian_filters.ukf import pose_mean, pose_residual
+from numbers_tex import put, save as save_numbers
 from bayesian_filters.world import wrap_angle
 
 viz.style()
@@ -87,7 +89,7 @@ def fig_grid():
     world = World(World.default().landmarks[:2])
     run = simulate(world, n_steps=60, seed=1)
     grid = GridFilter(world, cell=4.0, sensor="range")
-    snap_at = [0, 1, 4, 9, 40]
+    snap_at = [0, 3, 4, 7, 9]             # measurements 1, 4, 5, 8 and 10
     snaps = {}
     for t in range(run.n_steps):
         grid.predict_from_run(run, t)
@@ -96,6 +98,12 @@ def fig_grid():
             snaps[t] = grid.belief.copy()
     from matplotlib.colors import PowerNorm
     ext = [-world.half_width, world.half_width, -world.half_height, world.half_height]
+    # zoom on the region of the two bumps: the landmarks and the first steps, with a margin
+    pts = np.vstack([world.landmarks, run.truth[1:11, :2]])
+    lo, hi = pts.min(0) - 60, pts.max(0) + 60
+    side = max(hi - lo)
+    c = (lo + hi) / 2
+    box = (c[0] - side / 2, c[0] + side / 2, c[1] - side / 2, c[1] + side / 2)
     fig, axes = plt.subplots(1, 5, figsize=(W, W * 0.27))
     for ax, t in zip(axes, snap_at):
         ax.imshow(snaps[t], origin="lower", extent=ext, cmap=viz.SEQ_CMAP, interpolation="nearest",
@@ -104,6 +112,7 @@ def fig_grid():
         ax.scatter(*run.truth[t + 1, :2], marker="o", s=110, fc="none", ec="#e34948", lw=1.2)
         ax.set_title(f"measurement {t + 1}", fontsize=8)
         ax.set_xticks([]); ax.set_yticks([]); ax.grid(False)
+        ax.set_xlim(box[0], box[1]); ax.set_ylim(box[2], box[3])
     plt.tight_layout()
     save(fig, "ch02_grid_bimodal")
 
@@ -128,16 +137,11 @@ def fig_potato():
     phi = np.linspace(-np.pi, np.pi, 400)
     edge = potato_radius(phi) * np.array([np.cos(phi), np.sin(phi)])
     fig, axes = plt.subplots(1, 2, figsize=(W, W * 0.48))
-    # (a) the mask: fraction of each 16-unit cell that is on the lawn (8 x 8 sample points per cell)
+    # (a) the mask: each 16-unit cell in, cut by the edge or the tree, or out (classify_cell)
     cell, half = 16.0, 160.0
     edges = np.arange(-half, half + cell, cell)
-    sub = (np.arange(8) + 0.5) / 8 * cell
-    frac = np.zeros((len(edges) - 1, len(edges) - 1))
-    for i, y0 in enumerate(edges[:-1]):
-        for j, x0 in enumerate(edges[:-1]):
-            X, Y = np.meshgrid(x0 + sub, y0 + sub)
-            frac[i, j] = on_potato_lawn(X, Y).mean()
-    kind = np.where(frac == 1, 2, np.where(frac > 0, 1, 0))
+    code = {"out": 0, "mixed": 1, "in": 2}
+    kind = np.array([[code[classify_cell(x0, y0, cell)] for x0 in edges[:-1]] for y0 in edges[:-1]])
     ax = axes[0]
     ax.imshow(kind, origin="lower", extent=[-half, half, -half, half], interpolation="nearest",
               cmap=ListedColormap(["white", "#cdeadb", "#7fc8a4"]), vmin=0, vmax=2)
@@ -173,6 +177,15 @@ def fig_potato():
     plt.tight_layout()
     save(fig, "ch02_potato")
     print(f"potato lawn: {100 * lost:.1f}% of the predicted belief falls off the lawn")
+    centres4 = np.arange(-half + 2.0, half, 4.0)          # the 4-unit cells of the filter
+    on = on_potato_lawn(*np.meshgrid(centres4, centres4)).sum()
+    print(f"potato lawn: {on} of the {len(centres4) ** 2} cells of 4 units have their centre on the lawn")
+    put("potatolost", 100 * lost, "{:.0f}")
+    put("potatokept", 1 - round(lost, 2))
+    put("potatolostfrac", round(lost, 2))
+    put("potatocells", on, "{:d}")
+    put("potatoallcells", len(centres4) ** 2, "{:d}")
+    put("potatocellfrac", 100 * on / len(centres4) ** 2, "{:.0f}")
 
 
 # ---------------------------------------------------------------- appendix E
@@ -221,8 +234,20 @@ def fig_quadtree():
     r = potato_radius(phi)
     x, y = r * np.cos(phi), r * np.sin(phi)
     edge_length = np.hypot(np.diff(x), np.diff(y)).sum() + 2 * np.pi * TREE[1]
-    print(f"quadtree: edge length P = {edge_length:.1f} (outer edge and tree), "
-          f"lawn area = {0.5 * np.trapezoid(r**2, phi) - np.pi * TREE[1]**2:.0f}")
+    area = 0.5 * np.trapezoid(r**2, phi) - np.pi * TREE[1]**2
+    print(f"quadtree: edge length P = {edge_length:.1f} (outer edge and tree), lawn area = {area:.0f}")
+    th = lambda v: f"{int(round(v)):,}".replace(",", "\\,")      # 44,084 -> 44\,084
+    put("qtouter", edge_length - 2 * np.pi * TREE[1], "{:.1f}")
+    put("qttree", 2 * np.pi * TREE[1], "{:.1f}")
+    put("qtP", edge_length, "{:.1f}")
+    put("qtA", th(area))
+    put("qtAP", area / edge_length, "{:.0f}")
+    for key, v in (("qtxmin", x.min()), ("qtxmax", x.max()), ("qtymin", y.min()), ("qtymax", y.max())):
+        put(key, v, "{:.0f}")
+    put("qtrm", 12 * 2 * 7, "{:d}")
+    put("qtPh", th(12 * edge_length / 2.5))
+    put("qtapprox", th(round(3.8 * edge_length / 2.5, -1)))
+    ratios = []
     rows = []
     for m in range(3, 8):
         h = 320 / 2**m
@@ -231,11 +256,19 @@ def fig_quadtree():
         lawn_cells = sum((l[2] / h) ** 2 for l in leaves if l[3] == "in") + n["mixed"]
         bound = 1 + 12 * edge_length / h + 12 * 2 * m
         rows.append((h, len(leaves), lawn_cells, 4**m, bound))
+        put(f"qtleaves{m}", th(len(leaves)))
+        put(f"qtgrid{m}", th(4**m))
+        put(f"qtlawn{m}", th(lawn_cells))
+        put(f"qtbound{m}", th(bound))
+        put(f"qtratio{m}", lawn_cells / len(leaves), "{:.1f}")
+        ratios.append(n["mixed"] * h / edge_length)
         print(f"quadtree h={h:g} (m={m}): {len(leaves)} leaves ({n['in']} in, {n['mixed']} mixed, "
               f"{n['out']} out); uniform grid: {4**m} cells, {lawn_cells:.0f} of them meet the lawn; "
               f"bound 1+12P/h+24m = {bound:.0f}; mixed leaves x h / P = {n['mixed'] * h / edge_length:.2f}")
         if m == 5:
             drawn = leaves
+    put("qtmixedmin", min(ratios))
+    put("qtmixedmax", max(ratios))
     fig, axes = plt.subplots(1, 2, figsize=(W, W * 0.47), gridspec_kw={"width_ratios": [1, 1.15]})
     ax = axes[0]
     fill = {"in": "#7fc8a4", "mixed": "#cdeadb", "out": "white"}
@@ -273,7 +306,7 @@ def fig_quadtree_classify():
     ax.add_patch(Polygon(lawn, closed=True, fc="#cdeadb", ec=ink, lw=1.3))
     ax.text(3.2, 0.8, "lawn $L$", fontsize=8)
     c = 1.2
-    for x0, y0 in ((1.4, 2.4), (6.9, 0.9), (4.0, 4.2)):
+    for x0, y0 in ((1.4, 2.4), (6.9, 0.9), (4.0, 3.0)):
         ax.add_patch(Rectangle((x0, y0), c, c, fc="none", ec=blue, lw=1.8, zorder=4))
     # (a) not met: the centre and a half-line that crosses the edge once
     cx, cy = 2.0, 3.0
@@ -294,9 +327,9 @@ def fig_quadtree_classify():
         ax.plot([px], [py], "o", color=orange, ms=3.5, zorder=6)
         ax.text(px + (-0.1 if ha == "right" else 0.1), py, lab, fontsize=8, ha=ha, va="center")
     ax.text(6.9, 0.8, "(b) crossed", fontsize=8, va="top", color=blue)
-    # (c) touched: the edge runs along the bottom side of the cell
-    ax.text(4.0, 5.5, "(c) touched", fontsize=8, va="bottom", color=blue)
-    ax.set_xlim(0.1, 9.6); ax.set_ylim(0.2, 6.0); ax.set_aspect("equal"); ax.axis("off")
+    # (c) touched: the edge runs along the top side of the cell, which is inside the lawn
+    ax.text(4.0, 2.9, "(c) touched", fontsize=8, va="top", color=blue)
+    ax.set_xlim(0.1, 9.6); ax.set_ylim(0.2, 4.6); ax.set_aspect("equal"); ax.axis("off")
     plt.tight_layout()
     save(fig, "appE_quadtree_classify")
 
@@ -834,13 +867,13 @@ def fig_kf_track():
     a1.plot(rr.means[: n + 1, 0], rr.means[: n + 1, 1], color=viz.COLORS["KF"], lw=1.3, label="Kalman filter")
     a1.set_aspect("equal"); a1.set_xlabel("$x$"); a1.set_ylabel("$y$")
     a1.set_title("first %d steps" % n, fontsize=8.5)
-    a1.legend(fontsize=7, loc="best")
+    a1.legend(fontsize=7, loc="upper center", bbox_to_anchor=(0.5, -0.3), ncol=3)
     steps = np.arange(1, T + 1)
     a2.plot(steps, e_gps, color=viz.MUTED, lw=0.7, label="GPS fix alone")
     a2.plot(steps, e_kf, color=viz.COLORS["KF"], lw=1.2, label="Kalman filter")
     a2.set_xlabel("step"); a2.set_ylabel("position error")
     a2.set_title("whole run", fontsize=8.5)
-    a2.legend(fontsize=7, loc="upper right")
+    a2.legend(fontsize=7, loc="upper center", bbox_to_anchor=(0.5, -0.3), ncol=2)
     plt.tight_layout()
     save(fig, "ch03_kf_track")
 
@@ -860,7 +893,7 @@ def fig_riccati():
     ax.axhline(P_inf, color=viz.INK_2, lw=0.8, ls=":")
     ax.text(60, P_inf + 0.8, r"$P_\infty=%.2f$" % P_inf, fontsize=7.5, ha="right", color=viz.INK_2)
     ax.set_xlabel("step"); ax.set_ylabel("updated variance $P_t$")
-    ax.set_ylim(-1, 20)
+    ax.set_ylim(-1, 42)
     ax.legend(fontsize=7.5)
     plt.tight_layout()
     save(fig, "ch03_riccati")
@@ -901,6 +934,13 @@ def fig_arc(with_ut, name):
         ax.scatter(*m_u[:2], marker="X", s=50, c=viz.COLORS["UKF"], zorder=6, label="UKF mean")
         viz.cov_ellipse(ax, m_u, P_u, name="UKF", lw=1.6, label=r"UKF $2\sigma$")
         ax.scatter(*chi[:, :2].T, s=18, fc="white", ec=viz.COLORS["UKF"], lw=1.2, zorder=7, label="sigma points")
+        # zoom on the five sigma points that fall near the EKF's mean
+        ins = ax.inset_axes([0.03, 0.03, 0.34, 0.34])
+        ins.scatter(*chi[:, :2].T, s=22, fc="white", ec=viz.COLORS["UKF"], lw=1.2, zorder=5)
+        ins.scatter(*m_e[:2], marker="P", s=40, c=viz.COLORS["EKF"], zorder=6)
+        ins.set_xlim(m_e[0] - 3, m_e[0] + 3); ins.set_ylim(m_e[1] - 3, m_e[1] + 3)
+        ins.set_aspect("equal"); ins.tick_params(labelsize=5.5)
+        ax.indicate_inset_zoom(ins, edgecolor=viz.INK_2)
     ax.set_aspect("equal"); ax.legend(loc="upper left", bbox_to_anchor=(1.02, 1), fontsize=7.5)
     ax.set_xlabel("$x$"); ax.set_ylabel("$y$")
     save(fig, name)
@@ -910,7 +950,7 @@ def fig_ekf_track():
     """The EKF on the standard run: the lawn, and one error component inside its 2-sigma band."""
     world = World.default()
     run = simulate(world, seed=1)
-    f = EKF.from_world(world, run.truth[0], np.diag([1.0, 1.0, 0.05]))
+    f = EKF.from_world(world, run.truth[0], np.diag([10.0, 10.0, 0.05]))   # as notebook 03
     rr = run_filter(f, run)
     err = rr.means - run.truth
     err[:, 2] = wrap_angle(err[:, 2])
@@ -926,7 +966,7 @@ def fig_ekf_track():
     a1.scatter(lm[:, 0], lm[:, 1], marker="*", s=70, color=viz.COLORS["UKF"], zorder=5, label="landmarks")
     a1.set_aspect("equal"); a1.set_xlabel("$x$"); a1.set_ylabel("$y$")
     a1.set_title("first %d steps" % n, fontsize=8.5)
-    a1.legend(fontsize=7, loc="center")
+    a1.legend(fontsize=7, loc="upper center", bbox_to_anchor=(0.5, -0.3), ncol=3)
     steps = np.arange(len(err))
     a2.fill_between(steps, -2 * sd[:, 0], 2 * sd[:, 0], color=viz.COLORS["EKF"], alpha=0.18, lw=0,
                     label=r"$\pm2\sigma$ claimed by the filter")
@@ -934,7 +974,7 @@ def fig_ekf_track():
     a2.axhline(0, color=viz.INK_2, lw=0.5)
     a2.set_xlabel("step"); a2.set_ylabel("error on $p^x$")
     a2.set_title("whole run", fontsize=8.5)
-    a2.legend(fontsize=7, loc="upper right")
+    a2.legend(fontsize=7, loc="upper center", bbox_to_anchor=(0.5, -0.3), ncol=2)
     plt.tight_layout()
     save(fig, "ch04_ekf_track")
 
@@ -994,7 +1034,7 @@ def fig_transient(names, fname):
         a1.plot(np.arange(1, T + 1), ne.mean(0)[1:], color=viz.color(name), label=name)
         a2.plot(np.median(er, 0), color=viz.color(name), label=name)
     a1.set_yscale("log"); a1.set_xlabel("step"); a1.set_ylabel("average NEES (20 runs)"); a1.legend()
-    a2.set_ylim(0, 20); a2.set_xlabel("step"); a2.set_ylabel("median position error")
+    a2.set_yscale("log"); a2.set_xlabel("step"); a2.set_ylabel("median position error")
     if len(names) > 1:
         a2.legend()
     plt.tight_layout()
@@ -1076,7 +1116,7 @@ def fig_modes():
             c, s = np.cos(k * np.pi / 2), np.sin(k * np.pi / 2)
             q = np.array([[c, -s], [s, c]]) @ rsq.truth[t, :2]
             masses.append(wts[np.hypot(*(parts[:, :2] - q).T) < 25].sum())
-        ax.set_title(f"step {t}\n" + " ".join(f"{m:.2f}" for m in masses), fontsize=8)
+        ax.set_title(f"step {t}\n" + " ".join(f"{m:.3f}" for m in masses), fontsize=7)
         ax.set_xlabel(""); ax.set_ylabel(""); ax.set_xticks([]); ax.set_yticks([])
     plt.tight_layout()
     save(fig, "ch06_modes")
@@ -1259,8 +1299,8 @@ def fig_pf_cycle():
     rng = np.random.default_rng(3)
     N = 60
     comp = rng.random(N) < 0.6
-    p0 = np.where(comp, rng.normal(0.0, 1.0, N), rng.normal(4.0, 0.6, N))
-    p1 = p0 + d + rng.normal(0.0, q, N)                    # predict: move every particle
+    p0 = np.where(comp, rng.normal(0.0, 1.0, N), rng.normal(4.0, np.sqrt(0.6), N))  # _gauss takes
+    p1 = p0 + d + rng.normal(0.0, np.sqrt(q), N)           # variances; predict: move every particle
     w = _gauss(p1, 9.6, 0.8)
     w /= w.sum()                                            # weight by the likelihood
     idx = systematic_resample(w, rng)                       # resample
@@ -1359,7 +1399,7 @@ def fig_linearisation(with_ut, name):
             a1.plot([c, c], [-1.6, np.cos(c)], color=viz.COLORS["UKF"], lw=0.6, ls=":")
         omega = Pzz - Ht**2 * sig**2
     a1.set_ylim(-1.65, 2.2); a1.set_xlim(t[0], t[-1]); a1.set_xlabel(r"$\theta$")
-    a1.legend(fontsize=6.8, loc="upper right")
+    a1.legend(fontsize=6.8, loc="lower left", frameon=True)
     ys = np.linspace(-1.3, 1.5, 500)
     a2.hist(y, bins=120, density=True, color=viz.MUTED, alpha=0.5, label=r"true density of $g(\theta)$")
     a2.axvline(y.mean(), color=viz.INK, lw=1.0, ls="--", label=f"true mean {y.mean():.2f}")
@@ -1399,7 +1439,7 @@ def fig_sigma_points():
 
 
 def fig_importance():
-    x = np.linspace(-6, 8, 800)
+    x = np.linspace(-6, 10.5, 800)
     target = 0.55 * _gauss(x, 0.0, 0.5) + 0.45 * _gauss(x, 3.5, 0.8)
     prop = _gauss(x, 1.5, 6.0)
     rng = np.random.default_rng(3)
@@ -1460,7 +1500,7 @@ def fig_helicoid():
     X, Y = D * np.cos(PHI), D * np.sin(PHI)
     fig = plt.figure(figsize=(W, W * 0.52))
     ax = fig.add_axes([0.0, 0.0, 0.60, 1.0], projection="3d")
-    ax2 = fig.add_axes([0.72, 0.14, 0.27, 0.74])
+    ax2 = fig.add_axes([0.75, 0.14, 0.25, 0.74])
     ax.plot_surface(X, Y, PHI, color=viz.COLORS["EKF"], alpha=0.18, linewidth=0, antialiased=True)
     ax.plot_wireframe(X, Y, PHI, color=viz.COLORS["EKF"], linewidth=0.25, alpha=0.5, rstride=4, cstride=5)
     z0 = -1.1
@@ -1483,7 +1523,7 @@ def fig_helicoid():
     ax2.plot(bx, by, color=viz.INK_2, lw=1.0)
     ax2.annotate("", xy=(s0, 0), xytext=(0, 0), arrowprops=dict(arrowstyle="->", color=viz.INK, lw=1.0))
     ax2.scatter([0], [0], s=30, color=viz.INK, zorder=3)
-    ax2.text(-0.1, -0.45, "start", fontsize=7.5, color=viz.INK, ha="center")
+    ax2.text(0.0, -1.05, "start", fontsize=7.5, color=viz.INK, ha="center")
     ax2.text(1.9, 0.18, "intended step", fontsize=7.5, color=viz.INK, ha="center")
     ax2.text(-1.0, 3.9, "circle of radius $s$", fontsize=7.5, color=viz.INK_2, ha="left")
     ax2.set_aspect("equal"); ax2.set_xlim(-1.2, 6.5); ax2.set_ylim(-4.5, 4.5)
@@ -1495,7 +1535,8 @@ def fig_helicoid():
         ax.plot([0, 6.2 * np.cos(f)], [0, 6.2 * np.sin(f)], [f, f], color=viz.INK_2, lw=1.0)
     ax.scatter([0], [0], [0], s=30, color=viz.INK, depthshade=False)
     ax.text(0, 0, 0.12, "start pose", fontsize=7.5, color=viz.INK)
-    ax.set_xlabel("$p^x$"); ax.set_ylabel("$p^y$"); ax.set_zlabel(r"$\theta$")
+    ax.set_xlabel(r"$p^{\,x}$", labelpad=2); ax.set_ylabel(r"$p^{\,y}$", labelpad=2)
+    ax.set_zlabel(r"$\varphi$", labelpad=0)
     ax.set_xlim(0, 6.5); ax.set_ylim(-4.5, 4.5); ax.set_zlim(z0, 1.1)
     ax.view_init(elev=18, azim=-35)
     ax.tick_params(labelsize=7)
@@ -1509,8 +1550,9 @@ def fig_coupling():
     # (a) one step, exaggerated noise, positions coloured by heading
     eps = rng.normal(0, [0.6, 0.35], size=(1500, 2))
     d, phi = 4.0 + eps[:, 0], eps[:, 1]
-    # (b), (c) straight path, real noise
-    n = 4000
+    # (b), (c) straight path, real noise: the 20 000 robots of notebook 00
+    rng = np.random.default_rng(1)
+    n = 20_000
     x = np.zeros((n, 3))
     u = np.array([4.0, 0.0])
     x1 = None
@@ -1525,21 +1567,24 @@ def fig_coupling():
     for f in (-0.6, 0.0, 0.6):
         a1.plot([0, 6 * np.cos(f)], [0, 6 * np.sin(f)], color=viz.INK_2, lw=0.6, ls=":")
     a1.set_aspect("equal"); a1.set_xlabel("$p^x$"); a1.set_ylabel("$p^y$")
-    a1.set_title("one step: colour = heading", fontsize=8)
+    a1.set_title("(a) one step: colour = heading", fontsize=8)
     cb = fig.colorbar(sc, ax=a1, fraction=0.046, pad=0.03); cb.set_label(r"$\theta$", fontsize=8); cb.ax.tick_params(labelsize=6.5)
-    sc2 = a2.scatter(x[:, 0], x[:, 1], c=x[:, 2], cmap="coolwarm", s=2, lw=0, vmin=-0.45, vmax=0.45)
+    sc2 = a2.scatter(x[:, 0], x[:, 1], c=x[:, 2], cmap="coolwarm", s=1, lw=0, vmin=-0.45, vmax=0.45,
+                     rasterized=True)
     a2.set_xlabel("$p^x$"); a2.set_ylabel("$p^y$")
-    a2.set_title("25 steps: colour = heading", fontsize=8)
+    a2.set_title("(b) 25 steps: colour = heading", fontsize=8)
     cb2 = fig.colorbar(sc2, ax=a2, fraction=0.046, pad=0.03); cb2.ax.tick_params(labelsize=6.5)
     z = lambda v: (v - v.mean()) / v.std()
-    a3.scatter(z(x[:, 2]), z(x[:, 1]), s=2, lw=0, color=viz.COLORS["EKF"], alpha=0.4, label="after 25 steps")
-    a3.scatter(z(x1[:, 2]), z(x1[:, 1]), s=2, lw=0, color=viz.COLORS["UKF"], alpha=0.8, label="after 1 step")
+    a3.scatter(z(x[:, 2]), z(x[:, 1]), s=1, lw=0, color=viz.COLORS["EKF"], alpha=0.3, label="after 25 steps",
+               rasterized=True)
+    a3.scatter(z(x1[:, 2]), z(x1[:, 1]), s=1, lw=0, color=viz.COLORS["UKF"], alpha=0.6, label="after 1 step",
+               rasterized=True)
     c25 = np.corrcoef(x[:, 1], x[:, 2])[0, 1]
     c1 = np.corrcoef(x1[:, 1], x1[:, 2])[0, 1]
     a3.set_xlim(-4, 4); a3.set_ylim(-4, 4); a3.set_aspect("equal")
-    a3.set_xlabel(r"heading error $e_\theta/\sigma$"); a3.set_ylabel(r"sideways error $e_\perp/\sigma$")
-    a3.set_title(f"correlation {c1:.3f} (1 step), {c25:.2f} (25)", fontsize=8)
-    a3.legend(fontsize=6.5, loc="upper left", markerscale=4)
+    a3.set_xlabel("heading error / its std"); a3.set_ylabel("sideways error / its std")
+    a3.set_title(f"(c) correlation {c1:.3f} (1 step), {c25:.3f} (25)", fontsize=8)
+    a3.legend(fontsize=6.5, loc="lower right", markerscale=6)
     plt.tight_layout()
     save(fig, "ch01_coupling")
     print("coupling corr", round(c1, 3), round(c25, 3))
@@ -1647,3 +1692,4 @@ if __name__ == "__main__":
     fig_sigma_points()
     fig_importance()
     fig_amcl()
+    save_numbers("figures")

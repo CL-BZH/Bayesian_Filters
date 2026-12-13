@@ -122,7 +122,8 @@ $f(\x,\uu)=(2,\,5,\,\pi/2)$.
 lawn and its heading, measured anticlockwise from the $x$-axis. The
 control $\uu_t=(s_t,\delta_t)$ first turns the robot by $\delta_t$, then
 drives it a distance $s_t$ along the new heading, which gives
-$\x_{t+1}=f(\x_t,\uu_t)$ with $\theta_{t+1}=\theta_t+\delta_t$.}
+$\x_{t+1}=f(\x_t,\uu_t)$ with $\theta_{t+1}=\theta_t+\delta_t$ (up to a
+multiple of $2\pi$, \cref{sec:angles}).}
 \label{fig:pose}
 \end{figure}
 
@@ -143,7 +144,8 @@ The real robot executes a corrupted control:
   \end{pmatrix}\sim\Normal(\vect0,M),\quad
   M=\diag(\sigma_s^2,\sigma_\delta^2),
 \end{equation}
-with $\bepsilon_0,\bepsilon_1,\dots$ independent and independent of
+with $\sigma_s>0$ and $\sigma_\delta>0$, so that $M$ is positive definite,
+and with $\bepsilon_0,\bepsilon_1,\dots$ independent and independent of
 $\x_0$.
 \end{definition}
 
@@ -157,7 +159,8 @@ $s_t$. Each part of the definition says something concrete.
   \item Both have mean zero: the robot has no systematic bias, such as
     always pulling to the left.
   \item $M$ is diagonal and $\bepsilon_t$ is jointly Gaussian, so the two
-    errors are independent: slipping while driving says nothing about
+    errors are independent (uncorrelated jointly Gaussian variables are
+    independent, \cref{lem:uncorr}): slipping while driving says nothing about
     slipping while turning.
   \item The errors of different steps are independent: a slip now says
     nothing about the next one.
@@ -229,7 +232,8 @@ $(\pi-\Delta\theta)/2=\pi/2-\Delta\theta/2$. Two facts follow.
     chord. Each half is a right triangle with hypotenuse $s$ and angle
     $\Delta\theta/2$ at $\p$, whose opposite side, half the chord, is
     $s\sin(\Delta\theta/2)$. The chord therefore has length
-    $2s\sin(\Delta\theta/2)$. Writing $x=\Delta\theta/2$, the ratio of the
+    $2s\sin(\Delta\theta/2)$ (for $\Delta\theta<0$, exchange the roles of the
+    two end points). Writing $x=\abs{\Delta\theta}/2$, the ratio of the
     chord to the arc length $s\,\Delta\theta=2sx$ is $\sin x/x$, and
     \begin{equation}\label{eq:sinx}
       \cos x<\frac{\sin x}{x}<1\qquad(0<x<\pi/2),
@@ -447,18 +451,18 @@ independent. So the null space of $Q_t$ has dimension $1$, and by the
 rank--nullity theorem $Q_t$ has rank $3-1=2$.
 
 (ii) Call $\vect a=(\cos\theta',\sin\theta')$ and
-$\vect n=(-\sin\theta',\cos\theta')$ the unit vectors of the two axes of
+$\vect b=(-\sin\theta',\cos\theta')$ the unit vectors of the two axes of
 the frame. They are orthogonal:
-$\vect a\cdot\vect a=\vect n\cdot\vect n=1$ and $\vect a\cdot\vect n=0$.
+$\vect a\cdot\vect a=\vect b\cdot\vect b=1$ and $\vect a\cdot\vect b=0$.
 The first two rows of \eqref{eq:firstorder} are the position error,
 \[
-  \q-\p'\approx\varepsilon_s\,\vect a+s\,\varepsilon_\delta\,\vect n .
+  \q-\p'\approx\varepsilon_s\,\vect a+s\,\varepsilon_\delta\,\vect b .
 \]
 The coordinate of a vector along an axis is its dot product with the unit
 vector of that axis, so
 \[
   e_\parallel=(\q-\p')\cdot\vect a\approx\varepsilon_s,\qquad
-  e_\perp=(\q-\p')\cdot\vect n\approx s\,\varepsilon_\delta .
+  e_\perp=(\q-\p')\cdot\vect b\approx s\,\varepsilon_\delta .
 \]
 The third row of \eqref{eq:firstorder} is the heading error. It needs no
 approximation: $\varphi=\theta'+\varepsilon_\delta$ by definition, so
@@ -557,7 +561,7 @@ $\q=\p+d\,(\cos\varphi,\sin\varphi)$.
   direction of the displacement $\q-\p$:
   $\varphi=\operatorname{atan2}(q^y-p^y,\,q^x-p^x)$, modulo $2\pi$ (the
   function $\operatorname{atan2}$ is defined in \cref{def:atan2}). The
-  event $d\le0$ has probability $\Pr(\varepsilon_s\le-s)$, which is
+  event $d\le0$ has probability $\Pr(\varepsilon_s\le-s)$, which is below
   $10^{-23}$ with the simulation values.
 \end{enumerate}
 \end{proposition}
@@ -569,16 +573,23 @@ $\Pr(\x_{t+1}\in A)=\int_Ag\,\mathrm d\lambda^3$, where $\lambda^3$ is
 the volume, so every set of zero volume would have probability zero. The
 helicoid has zero volume: each horizontal slice of it, at a fixed heading,
 is a line, of zero area, and the volume is the integral of the areas of the
-slices. Yet the helicoid has probability one: no density can exist.
+slices (Tonelli's theorem, Theorem~18.12 of the companion book). Yet the helicoid has probability one: no density can exist.
 
 (ii) A Gaussian on $\R^3$ either has a density or lies in a plane, a line
 or a point (\cref{lem:dichotomy}, proved in Chapter~\ref{ch:kalman}
-independently of this chapter). By (i) there is no density. Suppose the
-distribution lay in a plane $\Pi$. By (iii), given the heading $\varphi$
+independently of this chapter). By (i) there is no density. Suppose the distribution lay in a plane $\Pi$ (a line or a point lies in a plane,
+so it is enough to exclude a plane). By (iii), given the heading $\varphi$
 the pose follows a Gaussian on the whole line $L_\varphi$ through
-$(\p,\varphi)$ in the horizontal direction $(\cos\varphi,\sin\varphi,0)$;
-so for almost every $\varphi$ the line $L_\varphi$ lies in $\Pi$. Take two
-such headings $\varphi_1,\varphi_2$ whose directions are not parallel.
+$(\p,\varphi)$ in the horizontal direction $(\cos\varphi,\sin\varphi,0)$,
+with $\sigma_s>0$. Since $\Pr(\x_{t+1}\in\Pi)=1$ is the average over
+$\varphi$ of $\Pr(\x_{t+1}\in\Pi\mid\varphi)\le1$, the conditional
+probability is $1$ for almost every $\varphi$. The intersection
+$\Pi\cap L_\varphi$ is empty, a point, or the whole line; a Gaussian with
+$\sigma_s>0$ on $L_\varphi$ gives probability $0$ to the empty set and to a
+point, so for almost every $\varphi$ the line $L_\varphi$ lies in $\Pi$.
+Since $\varphi$ is Gaussian with $\sigma_\delta>0$, a set of headings of
+probability one contains two headings $\varphi_1,\varphi_2$ whose
+directions are not parallel.
 $\Pi$ then contains the two directions of $L_{\varphi_1}$ and
 $L_{\varphi_2}$, which span the horizontal plane, and the vertical
 direction $(0,0,\varphi_2-\varphi_1)$ joining the points $(\p,\varphi_1)$
@@ -691,9 +702,49 @@ Together with the distance
 errors, which move the robot along the path, the errors displace the pose
 in three independent directions. From two steps on, the distribution of
 the pose has a genuine density on $\R^3$. To first order this is the
-computation above; exactly, it holds because the map from the four noises
-of two steps to the final pose has a Jacobian of rank $3$ except on a set
-of probability zero, and such a map sends a density to a density.
+computation above; exactly, it is the following proposition.
+
+\begin{proposition}{Two steps give a density}{twostep}
+From an exactly known pose, the pose after two noisy steps has a density
+on $\R^3$.
+\end{proposition}
+
+\begin{proof}
+Write the two steps with the noises $(d_1,\varepsilon_{\delta,1})$ and
+$(d_2,\varepsilon_{\delta,2})$, the headings
+$\varphi_1=\theta_0+\delta_0+\varepsilon_{\delta,1}$ and
+$\varphi=\varphi_1+\delta_1+\varepsilon_{\delta,2}$, the unit vectors
+$\vect u_1=(\cos\varphi_1,\sin\varphi_1)$, $\vect u=(\cos\varphi,\sin\varphi)$
+and the vectors $\vect n_1$, $\vect n$ turned from them by $+90°$. The end
+pose is $(\q,\varphi)$ with $\q=\p_0+d_1\vect u_1+d_2\vect u$. Fix $d_1$,
+and consider the map $g$ from the three other noises
+$(\varepsilon_{\delta,1},d_2,\varepsilon_{\delta,2})$ to $(\q,\varphi)$.
+Its partial derivatives are, as columns $(\partial\q,\partial\varphi)$,
+\[
+  \partial_{\varepsilon_{\delta,1}}g=\begin{pmatrix}d_1\vect n_1+d_2\vect n\\1
+  \end{pmatrix},\qquad
+  \partial_{d_2}g=\begin{pmatrix}\vect u\\0\end{pmatrix},\qquad
+  \partial_{\varepsilon_{\delta,2}}g=\begin{pmatrix}d_2\vect n\\1\end{pmatrix},
+\]
+since turning a vector by a small angle moves it along its perpendicular.
+Subtracting the third column from the first does not change the
+determinant and leaves $(d_1\vect n_1,0)$; expanding along the last row,
+whose only non-zero entry is the $1$ of the third column, the determinant
+is, up to sign, $d_1\det(\vect n_1,\vect u)=-d_1\cos(\varphi-\varphi_1)$.
+It vanishes only when $d_1=0$ or $\cos(\delta_1+\varepsilon_{\delta,2})=0$,
+events of probability zero.
+
+Away from these points $g$ is a local diffeomorphism, so the preimage of a
+set of zero volume has zero volume: cover the space by countably many open
+sets on each of which $g$ is a diffeomorphism, and apply the change of
+variables on each (Theorem~20.1 of the companion book). The three noises
+have a density, so the preimage has probability zero. Hence, for every
+$d_1\neq0$, $\Pr\bigl((\q,\varphi)\in A\mid d_1\bigr)=0$ for every set $A$ of
+zero volume, and averaging over $d_1$, $\Pr\bigl((\q,\varphi)\in A\bigr)=0$.
+A distribution that gives probability zero to every set of zero volume
+has a density (the Radon--Nikodym theorem, Theorem~19.18 of the companion
+book).
+\end{proof}
 
 \begin{figure}[ht]
 \centering
@@ -816,6 +867,35 @@ errors across the path, along arcs, and the cloud of possible positions
 bends into a ``banana''. Position and heading are no longer tied exactly,
 but they stay strongly correlated (Exercise~\ref{ex:corr}).
 
+\begin{figure}[ht]
+\centering
+\includegraphics{figures/ch01_transition.pdf}
+\caption{A thousand robots start at the origin, heading east, and receive
+the same 25 commands (drive 4, turn $\pi/50$). Their positions after 5,
+15 and 25 steps. Only the positions are plotted: each cloud is the shadow
+on the lawn of a cloud in the three-dimensional pose space, which after
+several steps fills a curved volume. Heading
+errors become position errors \emph{across} the path, along arcs: the
+clouds bend.}
+\label{fig:transition}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figures/ch01_coupling.pdf}
+\caption{Position and heading are coupled. (a) One step with exaggerated
+noise, positions coloured by heading: the colour is a function of the
+position (the direction from the start, dotted lines). (b) 25 steps on a
+straight path with the real noise: the heading still varies
+systematically across the cloud, with some mixing. (c) Sideways error
+against heading error, each divided by its standard deviation, for the
+$20\,000$ robots of notebook~00, with the real noise in both cases: on a
+line after one step (correlation \cnum{nbcorrone}; exactly $1$ to first
+order), an elongated cloud after 25 steps (correlation
+\cnum{nbcorrtwentyfive}).}
+\label{fig:coupling}
+\end{figure}
+
 \paragraph{What the degenerate transition means for the filters.}
 \Cref{prop:degenerate} says that the one-step transition is degenerate:
 given the current pose, the next pose lies on a surface, and its
@@ -935,8 +1015,8 @@ $(\x_t,\x_{t+1})$, through a term
 $\vect e\T Q_t^{-1}\vect e$ with $\vect e=\x_{t+1}-f(\x_t,\uu_t)$, which
 contains the inverse of $Q_t$. For such
 a method the remedy is to put the question to the noise instead of the
-pose. If $\x_{t+1}$ is on the surface, exactly one value of the noise
-leads to it from $\x_t$: by \eqref{eq:actual}, $\varepsilon_s=d-s$ and
+pose. If $\x_{t+1}$ is on the surface, exactly one value of the noise with
+$\abs{\varepsilon_\delta}<\pi$ leads to it from $\x_t$: by \eqref{eq:actual}, $\varepsilon_s=d-s$ and
 $\varepsilon_\delta=\varphi-\theta'$. And the noise does have an ordinary
 Gaussian density on $\R^2$, with the invertible covariance $M$; it is a
 density \emph{on the surface}, in its own two coordinates $(d,\varphi)$.
@@ -944,33 +1024,6 @@ So two candidates on the surface are compared through the noises that
 produce them: the term becomes $\bepsilon_t\T M^{-1}\bepsilon_t$, and the pose
 $\x_{t+1}=f(\x_t,\uu_t+\bepsilon_t)$ is computed from the noise instead of
 being a free unknown.
-
-\begin{figure}[ht]
-\centering
-\includegraphics{figures/ch01_transition.pdf}
-\caption{A thousand robots start at the origin, heading east, and receive
-the same 25 commands (drive 4, turn $\pi/50$). Their positions after 5,
-15 and 25 steps. Only the positions are plotted: each cloud is the shadow
-on the lawn of a cloud in the three-dimensional pose space, which after
-several steps fills a curved volume. Heading
-errors become position errors \emph{across} the path, along arcs: the
-clouds bend.}
-\label{fig:transition}
-\end{figure}
-
-\begin{figure}[ht]
-\centering
-\includegraphics[width=\linewidth]{figures/ch01_coupling.pdf}
-\caption{Position and heading are coupled. (a) One step with exaggerated
-noise, positions coloured by heading: the colour is a function of the
-position (the direction from the start, dotted lines). (b) 25 steps on a
-straight path with the real noise: the heading still varies
-systematically across the cloud, with some mixing. (c) Sideways error
-against heading error, each divided by its standard deviation: on a line
-after one step (correlation $0.995$; exactly $1$ to first order), an
-elongated cloud after 25 steps (correlation $0.87$).}
-\label{fig:coupling}
-\end{figure}
 
 \FloatBarrier
 \paragraph{What to remember from this section.}
@@ -1069,9 +1122,11 @@ The plain difference $a-b$ of two wrapped angles can be off by $\pm2\pi$.
 \begin{proof}
 The rotations taking $b$ to $a$ are $a-b+2\pi k$, $k\in\mathbb{Z}$; exactly
 one lies in $[-\pi,\pi)$, and it has the smallest magnitude (up to the tie
-at $\pm\pi$). Since $\wrap(a)-a$ and $\wrap(b)-b$ are multiples of $2\pi$,
+at $\pm\pi$): every other one differs from it by a non-zero multiple of
+$2\pi$, so its magnitude is at least $2\pi-\pi=\pi$. Since $\wrap(a)-a$ and $\wrap(b)-b$ are multiples of $2\pi$,
 so is their difference, which $\wrap$ removes. For the last claim take
-$a=3.10$ and $b=-3.12$: $a-b=6.22$, whereas $\wrap(a-b)=-0.063$.
+$a=3.10$ and $b=-3.12$: $a-b=6.22$, whereas $\wrap(a-b)=-0.063$
+(exchange $a$ and $b$ for an error of $-2\pi$).
 \end{proof}
 
 \paragraph{The direction of a vector: atan2.} The second function goes the
@@ -1088,6 +1143,32 @@ It is the angle from the positive $x$-axis to the vector $(x,y)$, counted
 anticlockwise. Note the order of the arguments: $y$ first.
 \end{definition}
 
+\begin{lemma}{atan2 is well defined}{atan2}
+For $(x,y)\neq(0,0)$ there is exactly one $\theta\in(-\pi,\pi]$ with
+$x=r\cos\theta$ and $y=r\sin\theta$, and it is given by the five cases of
+\eqref{eq:atan2cases} below.
+\end{lemma}
+
+\begin{proof}
+The point $(x/r,y/r)$ lies on the unit circle, since
+$(x/r)^2+(y/r)^2=1$. The map $\theta\mapsto(\cos\theta,\sin\theta)$ sends
+$(-\pi,\pi]$ one to one onto the unit circle: it covers the circle, and two
+angles with the same cosine and sine differ by a multiple of $2\pi$, which
+in an interval of length $2\pi$ open at one end forces them to be equal. So
+exactly one $\theta$ works. It remains to check that each case of
+\eqref{eq:atan2cases} gives an angle in $(-\pi,\pi]$ with the right cosine
+and sine. Write $\alpha=\arctan(y/x)\in(-\pi/2,\pi/2)$ when $x\neq0$; then
+$\cos\alpha>0$ and $\tan\alpha=y/x$, so $(\cos\alpha,\sin\alpha)$ is
+$(x,y)/r$ if $x>0$ and $-(x,y)/r$ if $x<0$ (two unit vectors with the slope
+$y/x$, the one with a positive first coordinate). If $x>0$, $\theta=\alpha$
+works. If $x<0$, adding or subtracting $\pi$ changes the signs of the
+cosine and the sine, so $\alpha\pm\pi$ has the cosine and sine of
+$(x,y)/r$. For $y\ge0$, $\alpha=\arctan(y/x)\in(-\pi/2,0]$ and
+$\alpha+\pi\in(\pi/2,\pi]$; for $y<0$, $\alpha\in(0,\pi/2)$ and
+$\alpha-\pi\in(-\pi,-\pi/2)$: both in $(-\pi,\pi]$. If $x=0$, then
+$y=\pm r$, and $\theta=\pm\pi/2$ gives $\cos\theta=0$ and $\sin\theta=\pm1$.
+\end{proof}
+
 Why not simply $\arctan(y/x)$? Because the quotient forgets too much. The
 vectors $(x,y)$ and $(-x,-y)$ point in opposite directions but have the
 same quotient $y/x$, so $\arctan(y/x)$ cannot tell them apart: it only
@@ -1095,7 +1176,7 @@ returns angles in $(-\pi/2,\pi/2)$, the directions that point to the
 right. And it is undefined when $x=0$. The function $\operatorname{atan2}$
 looks at the signs of $x$ and $y$ separately and returns the direction
 over the full turn (\cref{fig:atan2}):
-\[
+\begin{equation}\label{eq:atan2cases}
   \operatorname{atan2}(y,x)=
   \begin{cases}
     \arctan(y/x) & \text{if } x>0,\\
@@ -1104,7 +1185,7 @@ over the full turn (\cref{fig:atan2}):
     +\pi/2 & \text{if } x=0,\ y>0,\\
     -\pi/2 & \text{if } x=0,\ y<0.
   \end{cases}
-\]
+\end{equation}
 For example, the vector $(-1,1)$ points up and to the left:
 $\operatorname{atan2}(1,-1)=3\pi/4$ ($135^\circ$), whereas
 $\arctan(1/(-1))=-\pi/4$ is the direction of the opposite vector $(1,-1)$.
@@ -1152,11 +1233,12 @@ applies $\wrap$ to the result, which settles it.
 A filter often needs the average of several angles: the mean heading of
 a cloud of particles (\cref{ch:particle}), or of the sigma points of the
 unscented Kalman filter (\cref{ch:ukf}). The plain average of the numbers
-does not work. The weighted average of the headings $3.1$ and $-3.1$ is
+does not work. The plain average of the headings $3.1$ and $-3.1$ is
 $0$: pointing the wrong way (\cref{fig:circmean}). The two headings are almost the same
 direction, just on either side of the cut at $\pm\pi$, and averaging the
 numbers ignores that. The remedy is to average \emph{directions} instead
-of numbers: replace each angle by the unit vector
+of numbers: give the angles weights $w_j$ (often all equal), replace each
+angle by the unit vector
 $(\cos\theta_j,\sin\theta_j)$, add the vectors with their weights, and
 take the direction of the sum. The sum is the vector $(C,S)$ with
 \[
@@ -1168,12 +1250,12 @@ and its direction is the \emph{circular mean}
 \]
 defined when $(C,S)\neq(0,0)$ (\cref{def:atan2}).
 
-The length $\rho=\sqrt{C^2+S^2}$ of the sum says how much the circular
-mean can be trusted. The sum of the vectors is at most as long as the sum
-of their lengths, so, the unit vectors having the lengths $w_j$ once
-weighted, $\rho\le\sum_jw_j$, with equality only when all the angles with
+The length $\varrho=\sqrt{C^2+S^2}$ of the sum says how much the circular
+mean can be trusted, when the weights are non-negative and not all zero.
+The sum of the vectors is at most as long as the sum of their lengths, so,
+the unit vectors having the lengths $w_j\ge0$ once weighted, $\varrho\le\sum_jw_j$, with equality only when all the angles with
 a positive weight are the same direction. The ratio
-$\rho/\sum_jw_j$, between $0$ and $1$, therefore measures how
+$\varrho/\sum_jw_j$, between $0$ and $1$, therefore measures how
 concentrated the angles are. Near $1$ they point nearly the same way, and
 the circular mean summarises them well. Near $0$ the vectors largely
 cancel, and the mean is the direction of a short vector, which a small
@@ -1199,7 +1281,7 @@ $S=0$, and so do equal weights at headings spread evenly over the circle
   \draw[red!70!black,thin] (1.25,-0.5) -- (0.6,-0.04);
   \draw[->,very thick,green!45!black] (0,0) -- (180:0.8);
   \node[font=\small,green!45!black,anchor=east,align=right] at (-1.4,0)
-    {circular mean:\\$\pi$};
+    {circular mean:\\$\pm\pi$};
 \end{tikzpicture}
 \caption{Two headings on either side of the cut at $\pm\pi$ (angles
 exaggerated). The average of the two numbers is $0$, which points the
@@ -1234,30 +1316,30 @@ formula $\cos(a-m)=\cos a\cos m+\sin a\sin m$:
     -2(\cos a\cos m+\sin a\sin m)\\
   &=2-2\cos(a-m).
 \end{align*}
-The figure gives the same result geometrically. Let $d=\wrap(a-m)$ be the
+The figure gives the same result geometrically. Let $\alpha=\wrap(a-m)$ be the
 angle from $M$ to $A$. The triangle $OAM$ has two sides of length $1$, so
 the perpendicular from $O$ to the chord cuts it in two halves of length
-$\sin(\abs d/2)$, and $\norm{A-M}=2\sin(\abs d/2)$; squared, with
-$2\sin^2x=1-\cos2x$, this is $2-2\cos d$, which equals $2-2\cos(a-m)$.
+$\sin(\abs \alpha/2)$, and $\norm{A-M}=2\sin(\abs \alpha/2)$; squared, with
+$2\sin^2x=1-\cos2x$, this is $2-2\cos \alpha$, which equals $2-2\cos(a-m)$.
 
 The squared chord has the two properties asked for. It depends only on
 the directions: adding $2\pi$ to $a$ or to $m$ does not change
 $\cos(a-m)$. And for nearby directions it is close to the squared
-difference $d^2$ of the angles. The arc from $M$ to $A$ has length
-$\abs d$ (an arc of the unit circle is as long as its angle), so the
-ratio of the chord to the arc is, with $x=\abs d/2$,
+difference $\alpha^2$ of the angles. The arc from $M$ to $A$ has length
+$\abs \alpha$ (an arc of the unit circle is as long as its angle), so the
+ratio of the chord to the arc is, with $x=\abs \alpha/2$,
 \[
-  \frac{\norm{A-M}}{\abs d}=\frac{2\sin(\abs d/2)}{\abs d}
+  \frac{\norm{A-M}}{\abs \alpha}=\frac{2\sin(\abs \alpha/2)}{\abs \alpha}
   =\frac{\sin x}{x}.
 \]
 This is the ratio met in \cref{sec:errors} for the displacement caused by
 a turn error, and inequality \eqref{eq:sinx} there (proved in
 \cref{app:chord}) says that $\cos x<\sin x/x<1$ for $0<x<\pi/2$. So the
-chord lies between $\abs d\cos(d/2)$ and $\abs d$, and
+chord lies between $\abs \alpha\cos(\alpha/2)$ and $\abs \alpha$, and
 \[
-  d^2\cos^2(d/2)<\norm{A-M}^2<d^2\qquad(0<\abs d<\pi):
+  \alpha^2\cos^2(\alpha/2)<\norm{A-M}^2<\alpha^2\qquad(0<\abs \alpha<\pi):
 \]
-for $\abs d=0.2$ the two bounds differ by $1\%$.
+for $\abs \alpha=0.2$ the two bounds differ by $1\%$.
 
 \begin{figure}[ht]
 \centering
@@ -1277,19 +1359,19 @@ for $\abs d=0.2$ the two bounds differ by $1\%$.
   \draw[black!70,densely dotted] (O) -- (H);
   \draw[thin,black!60] ($(H)+(0,-0.06)$) -- ++(0.06,0) -- ++(0,0.06);
   \draw[->,green!45!black] (\mm:0.28) arc[start angle=\mm,end angle=\aa,radius=0.28];
-  \node[font=\small,green!45!black] at (105:0.4) {$d$};
+  \node[font=\small,green!45!black] at (105:0.4) {$\alpha$};
   \fill (A) circle (0.8pt) node[left=2pt,font=\small] {$A=(\cos a,\sin a)$};
   \fill (M) circle (0.8pt) node[right=2pt,font=\small] {$M=(\cos m,\sin m)$};
   \fill (O) circle (0.6pt) node[below left,font=\small] {$O$};
   \node[font=\small,blue!70!black,anchor=north west] at (0.66,0.66)
-    {chord $2\sin(\abs d/2)$};
-  \node[font=\small,orange!85!black,anchor=south] at (90:1.02) {arc $\abs d$};
+    {chord $2\sin(\abs \alpha/2)$};
+  \node[font=\small,orange!85!black,anchor=south] at (90:1.02) {arc $\abs \alpha$};
 \end{tikzpicture}
 \caption{Two directions $a$ and $m$ as points $A$ and $M$ of the unit
-circle. The chord (blue) has length $2\sin(\abs d/2)$, where $d$ is the
+circle. The chord (blue) has length $2\sin(\abs \alpha/2)$, where $\alpha$ is the
 angle between the two directions: the perpendicular from $O$ (dotted) cuts
 the isosceles triangle $OAM$ into two right triangles with hypotenuse $1$
-and angle $\abs d/2$. The arc (orange, dashed) has length $\abs d$; for
+and angle $\abs \alpha/2$. The arc (orange, dashed) has length $\abs \alpha$; for
 nearby directions the two are almost equal.}
 \label{fig:chord}
 \end{figure}
@@ -1300,8 +1382,8 @@ The direction $m$ that minimises
 \[
   \sum_jw_j\bigl(2-2\cos(\theta_j-m)\bigr)
 \]
-is the circular mean $\bar\theta$, for non-negative weights
-(Exercise~\ref{ex:circmean}, where the factor $2$ is dropped, since it
+is the circular mean $\bar\theta$, provided $(C,S)\neq(0,0)$, whatever the
+signs of the weights (Exercise~\ref{ex:circmean}, where the factor $2$ is dropped, since it
 does not change the minimiser). So the circular mean is the ordinary mean
 with the squared difference of the numbers replaced by the squared chord
 between the directions. When the $\theta_j$ are close to one another and
@@ -1319,8 +1401,8 @@ direction it appears relative to where the robot is facing (the
 
 \begin{definition}{Range--bearing sensor}{rb}
 The lawn holds $n_\ell$ landmarks (beacons) at known positions
-$\bell_1,\dots,\bell_{n_\ell}$. For landmark $j$ let $\vect{d}=\bell_j-\p$, where
-$\p=(p^x,p^y)$. The sensor returns
+$\bell_1,\dots,\bell_{n_\ell}$. For landmark $j$ let $\vect{d}=\bell_j-\p=(d_x,d_y)$, where
+$\p=(p^x,p^y)\neq\bell_j$. The sensor returns
 \begin{equation}\label{eq:h}
   \z_{t,j}=h_j(\x_t)+\vv_{t,j},\qquad
   h_j(\x)=\begin{pmatrix}\norm{\vect{d}}\\
@@ -1330,10 +1412,47 @@ $\p=(p^x,p^y)$. The sensor returns
 $R_1=\diag(\sigma_r^2,\sigma_\phi^2)$, for the landmarks within range,
 with all $\vv_{t,j}$ independent of each other, of $\x_0$ and of the
 motion noises (the same holds for the noises of the GPS and the compass
-below). The bearing component of $\z_{t,j}$ is wrapped as well, so that it
-stays in $[-\pi,\pi)$. The bearing is measured \emph{relative to
+below). Its two components are the \emph{range} $r$ and the
+\emph{bearing} $\phi$, with the standard deviations $\sigma_r$ and
+$\sigma_\phi$. The bearing component of $\z_{t,j}$ is wrapped as well, so
+that it stays in $[-\pi,\pi)$. The bearing is measured \emph{relative to
 the heading}, so it carries information about $\theta$.
 \end{definition}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.4,>=Stealth,
+    mower/.style={draw=black!80,fill=green!35,line width=0.5pt}]
+  \coordinate (P) at (0,0);
+  \coordinate (L) at (3.6,2.1);
+  \def\th{12}
+  \draw[dashed,black!45] (P) -- ++(2.4,0) node[right,black!60]
+    {\small $x$-direction};
+  \draw[dashed,black!45] (P) -- ++(\th:4.3) node[right,black!60]
+    {\small heading};
+  \draw[->,black!80] (P) ++(0:1.75) arc[start angle=0,end angle=\th,
+    radius=1.75];
+  \node at ($(P)+({\th/2}:2.0)$) {$\theta$};
+  \draw[very thick,orange!85!black] (P) -- (L)
+    node[midway,above left] {$r=\norm{\bell_j-\p}$};
+  \draw[->,blue!70!black,thick] (P) ++(\th:1.2) arc[start angle=\th,
+    end angle={atan2(2.1,3.6)},radius=1.2];
+  \node[blue!70!black] at ($(P)+({(\th+atan2(2.1,3.6))/2}:1.42)$) {$\phi$};
+  \begin{scope}[shift={(P)},rotate=\th]
+    \draw[mower] (-0.32,-0.2) -- (0.2,-0.2) -- (0.32,-0.08) -- (0.32,0.08)
+      -- (0.2,0.2) -- (-0.32,0.2) -- cycle;
+    \fill[black!80] (0,0) circle (0.035);
+  \end{scope}
+  \node[below=8pt] at (P) {$\p=(p^x,p^y)$};
+  \node[star,star points=5,fill=black!70,inner sep=1.6pt] at (L) {};
+  \node[above right] at (L) {landmark $\bell_j$};
+\end{tikzpicture}
+\caption{The range--bearing measurement of landmark $j$. The range $r$ is
+the distance from the robot to the landmark; the bearing $\phi$ is the
+angle from the robot's heading to the line of sight, so that the direction
+of the landmark in the lawn's frame is $\theta+\phi$.}
+\label{fig:sensor}
+\end{figure}
 
 The function $h_j$ is the noise-free reading. Its first component is the
 distance from the robot to the landmark. For the second,
@@ -1428,41 +1547,6 @@ bearing is $0.927-0.524=0.404$\,rad ($23.1^\circ$): the robot sees it
 $23^\circ$ to its left. Without noise the sensor returns $(5,\,0.404)$.
 \end{example}
 
-\begin{figure}[ht]
-\centering
-\begin{tikzpicture}[scale=1.4,>=Stealth,
-    mower/.style={draw=black!80,fill=green!35,line width=0.5pt}]
-  \coordinate (P) at (0,0);
-  \coordinate (L) at (3.6,2.1);
-  \def\th{12}
-  \draw[dashed,black!45] (P) -- ++(2.4,0) node[right,black!60]
-    {\small $x$-direction};
-  \draw[dashed,black!45] (P) -- ++(\th:4.3) node[right,black!60]
-    {\small heading};
-  \draw[->,black!80] (P) ++(0:1.75) arc[start angle=0,end angle=\th,
-    radius=1.75];
-  \node at ($(P)+({\th/2}:2.0)$) {$\theta$};
-  \draw[very thick,orange!85!black] (P) -- (L)
-    node[midway,above left] {$r=\norm{\bell_j-\p}$};
-  \draw[->,blue!70!black,thick] (P) ++(\th:1.2) arc[start angle=\th,
-    end angle={atan2(2.1,3.6)},radius=1.2];
-  \node[blue!70!black] at ($(P)+({(\th+atan2(2.1,3.6))/2}:1.42)$) {$\phi$};
-  \begin{scope}[shift={(P)},rotate=\th]
-    \draw[mower] (-0.32,-0.2) -- (0.2,-0.2) -- (0.32,-0.08) -- (0.32,0.08)
-      -- (0.2,0.2) -- (-0.32,0.2) -- cycle;
-    \fill[black!80] (0,0) circle (0.035);
-  \end{scope}
-  \node[below=8pt] at (P) {$\p=(p^x,p^y)$};
-  \node[star,star points=5,fill=black!70,inner sep=1.6pt] at (L) {};
-  \node[above right] at (L) {landmark $\bell_j$};
-\end{tikzpicture}
-\caption{The range--bearing measurement of landmark $j$. The range $r$ is
-the distance from the robot to the landmark; the bearing $\phi$ is the
-angle from the robot's heading to the line of sight, so that the direction
-of the landmark in the lawn's frame is $\theta+\phi$.}
-\label{fig:sensor}
-\end{figure}
-
 \subsection{Other sensors, and which landmark is which}
 
 Two simpler sensors are used in Chapters~\ref{ch:bayes}
@@ -1504,7 +1588,8 @@ on a region and $0$ outside gives the probability that $a$ falls in that
 region. The
 indices follow the code: the control $\uu_t$ moves
 the robot from $\x_t$ to $\x_{t+1}$, and the measurement $\z_{t+1}$ is
-taken at $\x_{t+1}$. There is no measurement at the start pose $\x_0$.
+taken at $\x_{t+1}$ (the code stores it at index $t$ of its measurement
+arrays, \cref{app:notation}). There is no measurement at the start pose $\x_0$.
 
 \begin{definition}{Markov state and conditionally independent measurements}{markov}
 \begin{enumerate}[label=(A\arabic*),nosep]
@@ -1513,7 +1598,8 @@ taken at $\x_{t+1}$. There is no measurement at the start pose $\x_0$.
   measurements:
   $p(\x_{t+1}\mid\x_{0:t},\uu_{0:t},\z_{1:t})=p(\x_{t+1}\mid\x_t,\uu_t)$.
 \item\label{A2} \emph{Conditionally independent measurements}: given
-  $\x_t$, the measurement $\z_t$ is independent of everything else:
+  $\x_t$, the measurement $\z_t$ is independent of all earlier states,
+  controls and measurements:
   $p(\z_t\mid\x_{0:t},\uu_{0:t-1},\z_{1:t-1})=p(\z_t\mid\x_t)$.
 \end{enumerate}
 \end{definition}
@@ -1527,8 +1613,12 @@ advance. The next pose is $\x_{t+1}=f(\x_t,\uu_t+\bepsilon_t)$,
 and the new noise $\bepsilon_t$ is independent of all of these. So once
 $\x_t$ and $\uu_t$ are fixed, the distribution of $\x_{t+1}$ is that of
 $f(\x_t,\uu_t+\bepsilon_t)$ whatever the rest of the past was: this is
-\ref{A1}. In the same way $\z_t=h(\x_t)+\vv_t$ with $\vv_t$ independent of
-everything else, which gives \ref{A2}.
+\ref{A1}. In the same way $\z_t=h(\x_t)+\vv_t$ with $\vv_t$ independent of $\x_0$
+and of all the noises that the past is computed from, which gives
+\ref{A2}. (With controls fixed in advance, $\z_t$ is also independent of
+the later variables given $\x_t$; when the controls are computed from the
+measurements it is not, since $\z_t$ then steers the later poses,
+\cref{ex:condind}.)
 
 \Cref{fig:bayesnet} draws the model as a \emph{Bayesian network}: one node
 per variable, and an arrow into each variable from the variables it is
@@ -1852,13 +1942,14 @@ motion, and will reappear in Chapter~\ref{ch:ekf}.
 
 With the noise of the simulations ($s=4$, $\sigma_\delta=0.03$) and
 $t=100$, \eqref{eq:drlateral} predicts a lateral standard deviation of
-$69.8$ and \eqref{eq:drshort} a shortfall of $9.1$. Notebook~00
-simulates 20\,000 robots driving these 100 steps and finds $67.7$ and
-$8.9$. On the figure-eight path of the simulations the loops partly cancel
+$\cnum{nbdrside}$ and \eqref{eq:drshort} a shortfall of $\cnum{nbdrshort}$.
+Notebook~00 simulates 20\,000 robots driving these 100 steps and finds
+$\cnum{nbdrsidemc}$ and $\cnum{nbdrshortmc}$. On the figure-eight path of the simulations the loops partly cancel
 the error (rotating a closed loop about its start leaves its end in
-place): over 200 runs, the median error after 100 steps is $19.5$
-(notebook~00 again). It still grows without bound
-(\cref{fig:deadreckoning}).
+place): over 200 runs, the median error after 100 steps is
+$\cnum{nbdrmedone}$ (notebook~00 again). It still grows: the median is
+$\cnum{nbdrmedtwo}$, $\cnum{nbdrmedfour}$ and $\cnum{nbdrmedeight}$ after
+200, 400 and 800 steps (\cref{fig:deadreckoning} shows one run).
 
 \begin{figure}[ht]
 \centering
@@ -1949,11 +2040,10 @@ RTK-GNSS or a camera.
   $\E[\cos\theta]=e^{-\sigma^2/2}$ and $\E[\sin\theta]=0$. Deduce the
   exact mean forward progress of one noisy step from a heading known up to
   $\Normal(0,\sigma^2)$, and compare it with the linearised value $s$.
-\item\label{ex:condind} With controls fixed in advance, use
-  \cref{prop:joint} to show that the measurements are \emph{not}
-  independent of one another, but that they
-  are independent given the trajectory $\x_{0:T}$: $p(\z_{1:T}\mid\x_{0:T})=
-  \prod_t p(\z_t\mid\x_t)$.
+\item\label{ex:condind} With controls fixed in advance, show on an example
+  that the measurements need \emph{not} be independent of one another, and
+  use \cref{prop:joint} to show that they are independent given the
+  trajectory $\x_{0:T}$: $p(\z_{1:T}\mid\x_{0:T})=\prod_t p(\z_t\mid\x_t)$.
 \item\label{ex:wrapadd} Is $\wrap$ additive, i.e.\ is
   $\wrap(a+b)=\wrap(a)+\wrap(b)$? Give a proof or a counter-example, and
   explain why the code wraps the heading \emph{after} each update.
@@ -1965,7 +2055,8 @@ RTK-GNSS or a camera.
   \]
   so that $\rho_1=1$ and $\rho_t$ decreases to $\sqrt3/2\approx0.87$.
   Why does the coupling never vanish?
-\item\label{ex:circmean} Let $w_j\ge0$, and let $C$ and $S$ be the two
+\item\label{ex:circmean} Let $w_j$ be real weights, and let $C$ and $S$ be
+  the two
   components of the sum of the weighted unit vectors, as in the definition
   of the circular mean (\cref{sec:circular}), not both zero. Show that the
   circular mean $\bar\theta=\operatorname{atan2}(S,C)$ minimises $\sum_jw_j(1-\cos(\theta_j-m))$. What goes wrong
@@ -1996,16 +2087,16 @@ has no noise for that, and a filter built on it would need a third noise
 term to account for it.
 
 \solution{1.2} Here $\theta$ ranges over all of $\R$, and
-$\phi(x)=e^{-x^2/(2\sigma^2)}/(\sigma\sqrt{2\pi})$ denotes its density.
+$\gamma(x)=e^{-x^2/(2\sigma^2)}/(\sigma\sqrt{2\pi})$ denotes its density.
 (Wrapping $\theta$ into $[-\pi,\pi)$ would change nothing, since $\sin$
 and $\cos$ have period $2\pi$.)
 
-\emph{The sine.} $\E[\sin\theta]=\int_\R\sin(x)\,\phi(x)\,\mathrm dx$.
+\emph{The sine.} $\E[\sin\theta]=\int_\R\sin(x)\,\gamma(x)\,\mathrm dx$.
 The integrand is odd (an odd function times an even density) and
 integrable ($\abs{\sin}\le1$), so the integral is $0$.
 
 \emph{The cosine: a parameter.} Integration by parts alone does not
-close. With $\phi'(x)=-(x/\sigma^2)\,\phi(x)$ it gives
+close. With $\gamma'(x)=-(x/\sigma^2)\,\gamma(x)$ it gives
 $\E[\theta\sin\theta]=\sigma^2\E[\cos\theta]$, which ties the unknown to
 another unknown; integrating by parts again brings in
 $\E[\theta^2\cos\theta]$, and so on, and the chain closes only as an
@@ -2013,7 +2104,7 @@ infinite series. The way out is to put a parameter in the cosine (a
 classical device, the subject of \cref{app:feynman}, which also gives a
 shorter route through complex numbers),
 \[
-  m(a)=\E[\cos(a\theta)]=\int_\R\cos(ax)\,\phi(x)\,\mathrm dx ,
+  m(a)=\E[\cos(a\theta)]=\int_\R\cos(ax)\,\gamma(x)\,\mathrm dx ,
   \qquad m(0)=1 ,
 \]
 because the second unknown, $\E[\theta\sin(a\theta)]$, is then the
@@ -2021,73 +2112,73 @@ derivative of the first, up to its sign.
 
 \emph{Step 1: differentiate.} Differentiating under the expectation,
 \[
-  m'(a)=-\E[\theta\sin(a\theta)]=-\int_\R x\sin(ax)\,\phi(x)\,\mathrm dx .
+  m'(a)=-\E[\theta\sin(a\theta)]=-\int_\R x\sin(ax)\,\gamma(x)\,\mathrm dx .
 \]
 Exchanging the derivative and the integral needs a justification:
-\cref{prop:diffint} in \cref{app:feynman}, with $f(a,x)=\cos(ax)\,\phi(x)$
+\cref{prop:diffint} in \cref{app:feynman}, with $f(a,x)=\cos(ax)\,\gamma(x)$
 for $a$ and $x$ in $\R$. Its three hypotheses are checked one by one.
 \begin{enumerate}[nosep,label=(\arabic*)]
   \item \emph{Each $f(a,\cdot)$ is integrable}, because
-        $\abs{\cos(ax)}\le1$ gives $\abs{f(a,x)}\le\phi(x)$, and $\phi$
+        $\abs{\cos(ax)}\le1$ gives $\abs{f(a,x)}\le\gamma(x)$, and $\gamma$
         integrates to $1$.
   \item \emph{Each $f(\cdot,x)$ is differentiable}, with
-        $\partial_af(a,x)=-x\sin(ax)\,\phi(x)$ (the chain rule on
-        $a\mapsto\cos(ax)$; $\phi(x)$ does not depend on $a$).
+        $\partial_af(a,x)=-x\sin(ax)\,\gamma(x)$ (the chain rule on
+        $a\mapsto\cos(ax)$; $\gamma(x)$ does not depend on $a$).
   \item \emph{The derivative has an integrable bound not depending on
         $a$.} Since $\abs{\sin(ax)}\le1$,
         \[
-          \abs{\partial_af(a,x)}\le g(x)=\abs x\,\phi(x)\qquad
+          \abs{\partial_af(a,x)}\le g(x)=\abs x\,\gamma(x)\qquad
           \text{for all }a,
         \]
         and it remains to see that $g$ is integrable, that is, that
-        $\E\abs\theta=\int_\R\abs x\,\phi(x)\,\mathrm dx$ is finite.
+        $\E\abs\theta=\int_\R\abs x\,\gamma(x)\,\mathrm dx$ is finite.
 \end{enumerate}
 The integral of $g$ can be computed exactly, in three steps.
 \begin{itemize}[nosep]
   \item \emph{An antiderivative.} Differentiating the exponent of
-        $\phi(x)=e^{-x^2/(2\sigma^2)}/(\sigma\sqrt{2\pi})$ gives
+        $\gamma(x)=e^{-x^2/(2\sigma^2)}/(\sigma\sqrt{2\pi})$ gives
         \[
-          \phi'(x)=-\frac{x}{\sigma^2}\,\phi(x),
+          \gamma'(x)=-\frac{x}{\sigma^2}\,\gamma(x),
           \qquad\text{so}\qquad
-          x\,\phi(x)=-\sigma^2\phi'(x):
+          x\,\gamma(x)=-\sigma^2\gamma'(x):
         \]
-        $x\,\phi(x)$ is the derivative of $-\sigma^2\phi(x)$.
-  \item \emph{Half the line.} $g$ is even ($\abs{-x}\,\phi(-x)=\abs
-        x\,\phi(x)$), so its integral over $\R$ is twice its integral
+        $x\,\gamma(x)$ is the derivative of $-\sigma^2\gamma(x)$.
+  \item \emph{Half the line.} $g$ is even ($\abs{-x}\,\gamma(-x)=\abs
+        x\,\gamma(x)$), so its integral over $\R$ is twice its integral
         over $[0,\infty)$, where $\abs x=x$. On $[0,R]$, by the
         antiderivative,
         \[
-          \int_0^Rx\,\phi(x)\,\mathrm dx
-          =\bigl[-\sigma^2\phi(x)\bigr]_0^R
-          =\sigma^2\bigl(\phi(0)-\phi(R)\bigr).
+          \int_0^Rx\,\gamma(x)\,\mathrm dx
+          =\bigl[-\sigma^2\gamma(x)\bigr]_0^R
+          =\sigma^2\bigl(\gamma(0)-\gamma(R)\bigr).
         \]
-        As $R\to\infty$, $\phi(R)\to0$, so this tends to
-        $\sigma^2\phi(0)$. The integrand is nonnegative, so the
+        As $R\to\infty$, $\gamma(R)\to0$, so this tends to
+        $\sigma^2\gamma(0)$. The integrand is nonnegative, so the
         integrals over $[0,R]$ increase to the integral over
         $[0,\infty)$ (monotone convergence), which is therefore
-        $\sigma^2\phi(0)$.
-  \item \emph{The value.} With $\phi(0)=1/(\sigma\sqrt{2\pi})$,
+        $\sigma^2\gamma(0)$.
+  \item \emph{The value.} With $\gamma(0)=1/(\sigma\sqrt{2\pi})$,
         \[
-          \E\abs\theta=2\sigma^2\phi(0)=\frac{2\sigma}{\sqrt{2\pi}}
+          \E\abs\theta=2\sigma^2\gamma(0)=\frac{2\sigma}{\sqrt{2\pi}}
           =\sigma\sqrt{\frac2\pi}\approx0.80\,\sigma ,
         \]
         which is finite.
 \end{itemize}
 So \cref{prop:diffint} applies. (The companion book proves the same
-rule in a more general form, Theorem~17.20; its Example~17.22 is the
+rule in a more general form, Theorem~17.29; its Example~17.32 is the
 present computation.)
 
-\emph{Step 2: integrate by parts.} Since $x\,\phi(x)=-\sigma^2\phi'(x)$,
+\emph{Step 2: integrate by parts.} Since $x\,\gamma(x)=-\sigma^2\gamma'(x)$,
 on an interval $[-R,R]$
 \[
-  \int_{-R}^{R}x\sin(ax)\,\phi(x)\,\mathrm dx
-  =-\sigma^2\bigl[\sin(ax)\,\phi(x)\bigr]_{-R}^{R}
-   +\sigma^2a\int_{-R}^{R}\cos(ax)\,\phi(x)\,\mathrm dx .
+  \int_{-R}^{R}x\sin(ax)\,\gamma(x)\,\mathrm dx
+  =-\sigma^2\bigl[\sin(ax)\,\gamma(x)\bigr]_{-R}^{R}
+   +\sigma^2a\int_{-R}^{R}\cos(ax)\,\gamma(x)\,\mathrm dx .
 \]
 As $R\to\infty$ the bracket tends to $0$ ($\sin$ is bounded and
-$\phi(\pm R)\to0$), and the two integrals tend to the integrals over $\R$
+$\gamma(\pm R)\to0$), and the two integrals tend to the integrals over $\R$
 by dominated convergence, with the integrable dominating functions
-$\abs x\,\phi(x)$ and $\phi(x)$. (Because the integrands are integrable,
+$\abs x\,\gamma(x)$ and $\gamma(x)$. (Because the integrands are integrable,
 the symmetric interval is no restriction: any intervals $[-R_1,R_2]$ with
 $R_1,R_2\to\infty$ give the same limit.)
 So
@@ -2119,8 +2210,8 @@ $4$.
 
 \solution{1.3} There are two claims.
 
-\emph{The measurements are not independent.} It is enough to see it in
-the simplest model of the same shape: a robot on a line, with
+\emph{The measurements need not be independent.} An example is enough,
+and the simplest model of the same shape gives one: a robot on a line, with
 $x_{t+1}=x_t+s+\varepsilon_t$, where $s$ is the commanded step and
 $\varepsilon_t\sim\Normal(0,\sigma_s^2)$ its error, a GPS that reads
 $z_t=x_t+\nu_t$, an uncertain start ($\Var x_0=P_0>0$), and all noises
@@ -2200,8 +2291,8 @@ therefore only a way of writing, and the result needs another
 justification.
 
 A smaller example has the same feature. Let $X$ be a point drawn
-uniformly on the unit circle of the plane, and $Z=X+V$ a noisy reading of
-it, with $V\sim\Normal(\vect0,\sigma^2I)$ independent of $X$. $X$ has no
+uniformly on the unit circle of the plane, and $Z=X+W$ a noisy reading of
+it, with $W\sim\Normal(\vect0,\sigma^2I)$ independent of $X$. $X$ has no
 density in the plane: all its probability sits on a curve, which has no
 area. Yet ``given $X=\vect x$, $Z\sim\Normal(\vect x,\sigma^2I)$'' makes
 perfect sense: it says how $Z$ is produced once $X$ is known. This is
@@ -2235,13 +2326,13 @@ happen when both indicators are $1$, that is when their product is $1$, so
 where $\mathbf 1_B(\x_{0:T})$ is $1$ if $\x_{0:T}\in B$ and $0$ otherwise,
 and likewise for $\mathbf 1_A$.
 
-\emph{How an expectation is computed.} If a random variable $V$ has a
-density $q$, the expectation of a function of it is (below, $V$ gathers
+\emph{How an expectation is computed.} If a random variable $W$ has a
+density $q$, the expectation of a function of it is (below, $W$ gathers
 several variables into one vector, and $q$ is then their joint density)
 \[
-  \E[g(V)]=\int g(\vect v)\,q(\vect v)\,\mathrm d\vect v .
+  \E[g(W)]=\int g(\vect v)\,q(\vect v)\,\mathrm d\vect v .
 \]
-This rule cannot be applied with $V$ the trajectory, which has no
+This rule cannot be applied with $W$ the trajectory, which has no
 density. The way out is to compute with other variables, which have a
 density and determine the trajectory.
 
@@ -2251,7 +2342,7 @@ $1/(2\pi)$; and, once $\alpha$ is drawn, $Z$ has the density
 $\Normal(\vect z;X,\sigma^2I)$. So the pair $(\alpha,Z)$ has the joint
 density $\frac1{2\pi}\,\Normal(\vect z;X,\sigma^2I)$, marginal times
 conditional (legitimate now: $\alpha$ has a density). By the rule, with
-$V=(\alpha,Z)$,
+$W=(\alpha,Z)$,
 \[
   \Pr(X\in B,\ Z\in A)=\E\bigl[\mathbf 1_B(X)\,\mathbf 1_A(Z)\bigr]
   =\int_0^{2\pi}\!\!\int_{\R^2}\mathbf 1_B(X)\,\mathbf 1_A(\vect z)\,
@@ -2264,15 +2355,15 @@ contain $\vect z$, so they come out of the inner integral, which becomes
 \[
   \int_{\R^2}\mathbf 1_A(\vect z)\,\Normal(\vect z;X,\sigma^2I)\,
   \mathrm d\vect z=\int_A\Normal(\vect z;X,\sigma^2I)\,\mathrm d\vect z
-  =K(X,A),
+  =\kappa(X,A),
 \]
 the probability that $Z$ falls in $A$ when the point is $X$. What is
-left, $\int_0^{2\pi}\mathbf 1_B(X)\,K(X,A)\,\frac1{2\pi}\,\mathrm d\alpha$,
-is by the rule again the expectation $\E[\mathbf 1_B(X)\,K(X,A)]$: it is
-$\int g(\alpha)\,q(\alpha)\,\mathrm d\alpha$ with $V=\alpha$, the function
-$g(\alpha)=\mathbf 1_B(X)\,K(X,A)$, and $q(\alpha)=1/(2\pi)$ the density of
+left, $\int_0^{2\pi}\mathbf 1_B(X)\,\kappa(X,A)\,\frac1{2\pi}\,\mathrm d\alpha$,
+is by the rule again the expectation $\E[\mathbf 1_B(X)\,\kappa(X,A)]$: it is
+$\int g(\alpha)\,q(\alpha)\,\mathrm d\alpha$ with $W=\alpha$, the function
+$g(\alpha)=\mathbf 1_B(X)\,\kappa(X,A)$, and $q(\alpha)=1/(2\pi)$ the density of
 $\alpha$; the factor $1/(2\pi)$ is that density, not an extra factor. So
-$\Pr(X\in B,\ Z\in A)=\E[\mathbf 1_B(X)\,K(X,A)]$.
+$\Pr(X\in B,\ Z\in A)=\E[\mathbf 1_B(X)\,\kappa(X,A)]$.
 
 \emph{The trajectory: the same steps.} The variables with a density are
 the start $\x_0$ (density $p(\x_0)$), the control noises
@@ -2306,20 +2397,20 @@ $\z_t$, so they come out of the inner integral, which becomes
 \[
   \int\mathbf 1_A(\z_{1:T})\prod_{t=1}^Tp(\z_t\mid\x_t)\,\mathrm d\z_{1:T}
   =\int_A\prod_{t=1}^Tp(\z_t\mid\x_t)\,\mathrm d\z_{1:T}
-  =K(\x_{0:T},A),
+  =\kappa(\x_{0:T},A),
 \]
 the probability that the recipe gives to $A$ for that trajectory. What is
 left,
 \[
-  \int\!\!\int\mathbf 1_B(\Phi)\,K(\Phi,A)\,p(\x_0)\prod_{t=0}^{T-1}
+  \int\!\!\int\mathbf 1_B(\Phi)\,\kappa(\Phi,A)\,p(\x_0)\prod_{t=0}^{T-1}
   \Normal(\bepsilon_t;\vect0,M)\,\mathrm d\bepsilon_{0:T-1}\,\mathrm d\x_0 ,
 \]
 is by the rule again the expectation of
-$\mathbf 1_B(\x_{0:T})\,K(\x_{0:T},A)$: now $V=(\x_0,\bepsilon_{0:T-1})$,
+$\mathbf 1_B(\x_{0:T})\,\kappa(\x_{0:T},A)$: now $W=(\x_0,\bepsilon_{0:T-1})$,
 and $p(\x_0)\prod_t\Normal(\bepsilon_t;\vect0,M)$ is its density $q$. So
 \[
   \Pr(\x_{0:T}\in B,\ \z_{1:T}\in A)
-  =\E\bigl[\mathbf 1_B(\x_{0:T})\,K(\x_{0:T},A)\bigr]
+  =\E\bigl[\mathbf 1_B(\x_{0:T})\,\kappa(\x_{0:T},A)\bigr]
 \]
 for every set $B$ of trajectories and every set $A$ of measurement
 sequences. This identity is the precise meaning of ``$K$ is the
@@ -2414,10 +2505,11 @@ exactly proportional. Writing
 $\frac{t+1}{2t+1}=\frac12+\frac1{2(2t+1)}$ shows that $\rho_t^2$
 decreases with $t$, towards $\frac32\cdot\frac12=\frac34$, so $\rho_t$
 decreases to $\sqrt3/2\approx0.87$. For $t=5$ and $t=25$ the formula
-gives $\rho_t=\sqrt{18/22}=0.905$ and $\sqrt{78/102}=0.875$.
-Notebook~00 checks this with $20\,000$ simulated robots and the noise of
-the simulations: it finds $0.995$, $0.906$ and $0.872$ after 1, 5 and 25
-steps (not exactly $1$ after one step, because the simulation also has
+gives $\rho_t=\sqrt{18/22}=\cnum{nbcorrfiveformula}$ and
+$\sqrt{78/102}=\cnum{nbcorrtwentyfiveformula}$. Notebook~00 checks this
+with $20\,000$ simulated robots and the noise of the simulations: it finds
+$\cnum{nbcorrone}$, $\cnum{nbcorrfive}$ and $\cnum{nbcorrtwentyfive}$ after
+1, 5 and 25 steps (not exactly $1$ after one step, because the simulation also has
 distance noise and the exact, nonlinear motion).
 
 \emph{Why the coupling never vanishes.} With the covariance rule above,
@@ -2451,23 +2543,23 @@ $\sqrt3/2$.
 \solution{1.6} Expanding $\cos(\theta_j-m)=\cos\theta_j\cos m+
 \sin\theta_j\sin m$, the sum is $\sum_jw_j-C\cos m-S\sin m$. Write the
 vector $(C,S)$ in polar coordinates: its length is
-$\rho=\sqrt{C^2+S^2}>0$, and its direction is
+$\varrho=\sqrt{C^2+S^2}>0$, and its direction is
 $\bar\theta=\operatorname{atan2}(S,C)$. By the definition of
-$\operatorname{atan2}$ (\cref{def:atan2}, with $x=C$, $y=S$ and $r=\rho$),
+$\operatorname{atan2}$ (\cref{def:atan2}, with $x=C$, $y=S$ and $r=\varrho$),
 this direction is exactly the angle for which
 \[
-  C=\rho\cos\bar\theta,\qquad S=\rho\sin\bar\theta .
+  C=\varrho\cos\bar\theta,\qquad S=\varrho\sin\bar\theta .
 \]
 Then, by the subtraction formula,
 \[
-  C\cos m+S\sin m=\rho\,(\cos\bar\theta\cos m+\sin\bar\theta\sin m)
-  =\rho\cos(m-\bar\theta).
+  C\cos m+S\sin m=\varrho\,(\cos\bar\theta\cos m+\sin\bar\theta\sin m)
+  =\varrho\cos(m-\bar\theta).
 \]
 (Geometrically: $C\cos m+S\sin m$ is the scalar product of the vector
 $(C,S)$ with the unit vector $(\cos m,\sin m)$, that is, the length
-$\rho$ times the cosine of the angle between them.) So the sum is
-$\sum_jw_j-\rho\cos(m-\bar\theta)$. Only the cosine depends on $m$, and
-$\rho>0$, so the sum is smallest where the cosine is largest, equal to
+$\varrho$ times the cosine of the angle between them.) So the sum is
+$\sum_jw_j-\varrho\cos(m-\bar\theta)$. Only the cosine depends on $m$, and
+$\varrho>0$, so the sum is smallest where the cosine is largest, equal to
 $1$, at $m=\bar\theta$.
 
 If $C=S=0$, every $m$ gives the same value: the mean direction is
@@ -2487,7 +2579,7 @@ the headings of its particles. If those headings look like this, the
 filter does not know which way the robot faces, and the right output is
 that statement, not a mean heading.
 
-An exact zero is rare with real data; a small $\rho$ is not. Take $N$
+An exact zero is rare with real data; a small $\varrho$ is not. Take $N$
 particles with equal weights $w_j=1/N$ and headings $\theta_j$ drawn
 independently and uniformly over the circle. This is what a particle
 filter holds when it knows nothing about the heading: when it starts
@@ -2499,9 +2591,9 @@ $C$ and $S$ read
 \[
   (C,S)=\frac1N\sum_{j=1}^N\vect u_j ,
   \qquad\text{so}\qquad
-  \rho=\norm{(C,S)}=\frac1N\Bigl\|\sum_{j=1}^N\vect u_j\Bigr\| .
+  \varrho=\norm{(C,S)}=\frac1N\Bigl\|\sum_{j=1}^N\vect u_j\Bigr\| .
 \]
-The headings are random, so $\rho$ is random, and the question is its
+The headings are random, so $\varrho$ is random, and the question is its
 typical size. Expanding the squared length of the sum as the scalar
 product of the sum with itself, and using $\norm{\vect u_j}^2=1$,
 \[
@@ -2515,7 +2607,7 @@ the last form by the subtraction formula, since
 $\vect u_j\T\vect u_k=\cos\theta_j\cos\theta_k+\sin\theta_j\sin\theta_k$.
 Hence
 \[
-  \rho=\frac1N\sqrt{N+X},\qquad \rho^2=\frac{N+X}{N^2}.
+  \varrho=\frac1N\sqrt{N+X},\qquad \varrho^2=\frac{N+X}{N^2}.
 \]
 $\E[X]$ is easy, because the expectation of a sum is the sum of the
 expectations: for $j\neq k$, $\vect u_j$ and $\vect u_k$ are independent,
@@ -2524,24 +2616,24 @@ $\E[\vect u_j]=\vect0$ because a uniform heading has
 $\E[\cos\theta_j]=\frac1{2\pi}\int_{-\pi}^{\pi}\cos t\,\mathrm dt=0$ and
 likewise $\E[\sin\theta_j]=0$. So $\E[X]=0$, and
 \[
-  \E[\rho^2]=\frac{N+\E[X]}{N^2}=\frac1N .
+  \E[\varrho^2]=\frac{N+\E[X]}{N^2}=\frac1N .
 \]
-$\E[\rho]$ is a different matter. It is the expectation of
+$\E[\varrho]$ is a different matter. It is the expectation of
 $\sqrt{N+X}$, and the expectation of a square root is not the square root
 of the expectation: $\E[\sqrt{N+X}]$ depends on the whole distribution of
 $X$, not only on its mean, and that distribution (of a double sum of
-cosines of differences of random angles) is complicated. Both $\rho$ and
-$\sqrt{\E[\rho^2]}$ contain one square root; the difference is that in
-$\sqrt{\E[\rho^2]}$, the \emph{root mean square} of $\rho$, the square
-root is taken \emph{after} the expectation, and in $\E[\rho]$ before it.
+cosines of differences of random angles) is complicated. Both $\varrho$ and
+$\sqrt{\E[\varrho^2]}$ contain one square root; the difference is that in
+$\sqrt{\E[\varrho^2]}$, the \emph{root mean square} of $\varrho$, the square
+root is taken \emph{after} the expectation, and in $\E[\varrho]$ before it.
 The root mean square bounds the mean: since
-$\Var(\rho)=\E[\rho^2]-\E[\rho]^2\ge0$,
+$\Var(\varrho)=\E[\varrho^2]-\E[\varrho]^2\ge0$,
 \[
-  \E[\rho]\le\sqrt{\E[\rho^2]}=\frac1{\sqrt N},
+  \E[\varrho]\le\sqrt{\E[\varrho^2]}=\frac1{\sqrt N},
 \] which is $0.03$ for $N=1000$ (while
 $\sum_jw_j=1$). The bound is close: notebook~00 simulates $5000$ such
-clouds for $N=10$, $100$ and $1000$ and finds $\E[\rho]\approx0.89/\sqrt
+clouds for $N=10$, $100$ and $1000$ and finds $\E[\varrho]\approx0.89/\sqrt
 N$. The circular mean is then defined, but it is the
 direction of a short, essentially random vector, it changes from one
 step to the next, and it says nothing about the heading of the robot.
-The ratio $\rho/\sum_jw_j$ of \cref{sec:circular} detects this case.
+The ratio $\varrho/\sum_jw_j$ of \cref{sec:circular} detects this case.

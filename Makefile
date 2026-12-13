@@ -1,4 +1,4 @@
-.PHONY: book figures media test notebooks notebooks-refresh clean
+.PHONY: book figures numbers media test notebooks notebooks-refresh clean
 
 book:
 	cd book && latexmk -pdf -interaction=nonstopmode main.tex
@@ -6,6 +6,12 @@ book:
 figures:
 	python3 book/figures/make_figures.py
 	python3 book/figures/make_bayesnet.py
+
+# The numbers the book quotes from the notebooks, read from their stored
+# outputs (run `make notebooks-refresh` first if the code changed).
+numbers:
+	python3 book/figures/notebook_numbers.py
+	python3 book/figures/check_numbers.py
 
 media:
 	python3 scripts/make_media.py

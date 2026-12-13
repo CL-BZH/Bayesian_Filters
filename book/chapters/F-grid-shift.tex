@@ -7,8 +7,10 @@ than it sounds, because a step is rarely a whole number of cells. This
 appendix explains how the code moves the belief, by sharing the mass of
 each cell between the cells that its moved copy overlaps, and what that
 sharing costs:
-a small spread at every step. Notebook~01 runs every example and prints
-every number below.
+a small spread at every step. Notebook~01 runs the shifts of
+\cref{sec:gs-1d,sec:gs-2d} and measures the spread of
+\cref{sec:gs-filter}; the other examples are small enough to follow by
+hand, and the figure script draws them.
 
 \section{The problem}
 \label{sec:gs-problem}
@@ -127,21 +129,24 @@ on average, the mass has moved by exactly $f$. Sharing does not drift.
 \emph{But the belief is spread.} Before the move, all of this mass was
 in one cell; now it is in two. The spread is measured by the variance of
 the position, as the grid records it, that is, by its cell. For a
-position that takes a few values $x_k$ with the probabilities $p_k$
-(adding up to $1$), and has the mean $m=\sum_kp_kx_k$, the variance is the
+position that takes a few values $x_j$ with the probabilities $p_j$
+(adding up to $1$), and has the mean $m=\sum_jp_jx_j$, the variance is the
 average of the squared distances to the mean, each weighted by its
 probability:
 \[
-  \Var=\sum_kp_k\,(x_k-m)^2 .
+  \Var=\sum_jp_j\,(x_j-m)^2 .
 \]
 Its square root, the standard deviation $\sigma$, is a typical distance
 from the mean, and what it says about probabilities is made precise by
 Chebyshev's inequality: the probability that the position $X$ is at
-least the distance $a>0$ from the mean is at most $\Var/a^2$,
+least the distance $\tau>0$ from the mean is at most $\Var/\tau^2$,
 \[
-  \Pr\bigl(|X-m|\ge a\bigr)\le\frac{\Var}{a^2}.
+  \Pr\bigl(|X-m|\ge \tau\bigr)\le\frac{\Var}{\tau^2}.
 \]
-For example, with $a=2\sigma$, and $\Var=\sigma^2$:
+Indeed, each term of $\Var=\sum_jp_j(x_j-m)^2$ is non-negative, and those
+with $|x_j-m|\ge \tau$ are each at least $p_j\tau^2$; so
+$\Var\ge \tau^2\sum_{|x_j-m|\ge \tau}p_j=\tau^2\Pr\bigl(|X-m|\ge \tau\bigr)$.
+For example, with $\tau=2\sigma$, and $\Var=\sigma^2$:
 $\Pr\bigl(|X-m|\ge2\sigma\bigr)\le\sigma^2/(2\sigma)^2=1/4$; the position
 is at least $2\sigma$ from the mean with a probability of at most $1/4$.
 
@@ -150,7 +155,7 @@ position takes two values: $x_1=i$, with the probability $p_1=1-f$, and
 $x_2=i+1$, with the probability $p_2=f$, the probabilities found above.
 
 \emph{Units.} Positions are counted in cells (the cell $i$ is at the
-position $i$), so the distances between positions, such as $x_k-m$, and
+position $i$), so the distances between positions, such as $x_j-m$, and
 the displacements, such as $f$, are measured in cells too. A squared
 distance is then measured in cells squared, written cell$^2$, and so is
 the variance, an average of squared distances; the probabilities have no
@@ -162,7 +167,7 @@ The mean is $m=i+f$ cell:
 \begin{center}
 \begin{tabular}{cccc}
   \toprule
-  position $x_k$ (cell) & probability $p_k$ & $x_k-m$ (cell) & $(x_k-m)^2$ (cell$^2$)\\
+  position $x_j$ (cell) & probability $p_j$ & $x_j-m$ (cell) & $(x_j-m)^2$ (cell$^2$)\\
   \midrule
   $i$   & $1-f$ & $i-(i+f)=-f$    & $f^2$\\
   $i+1$ & $f$   & $(i+1)-(i+f)=1-f$ & $(1-f)^2$\\
@@ -270,7 +275,8 @@ one shift and $5\times0.1131=0.5655$\,cell$^2$ after five.
 \caption{Repeated shifts by $f=0.87$ cell of a belief that starts in cell
 $2$. (a) After one shift the mass is shared between two cells, $0.13$ and
 $0.87$; the dashed line is the true position. (b) After five shifts it is
-spread over four cells, with the variance $5f(1-f)$\,cell$^2$. (c) The mean position
+spread over six cells, four of them visible (the other two hold
+$0.00004$ and $0.0012$), with the variance $5f(1-f)$\,cell$^2$. (c) The mean position
 over ten shifts: with rounding (each mass goes to the nearest cell centre)
 the belief moves one cell per step and drifts away from the true position;
 with sharing its mean stays on it (the dashed line runs over the blue one).}
@@ -345,11 +351,16 @@ units, is exactly one cell: $f_x=f_y=0$, and the sharing adds nothing.
 
 Each prediction of the grid filter widens the belief by the motion noise
 and, unless the step is a whole number of cells, by the sharing as well:
-up to $0.25$\,cell$^2$ per axis, against the motion noise of about $0.4$
-units, a tenth of a cell 4 units wide. Notebook~01 starts a grid belief in
-a single cell and predicts 50 times without update: with the heading along
-an axis its spread is $2.5$ units, close to the $2.0$ of the motion noise
-alone; with the heading at $30^\circ$ it is $12.4$ units. The filter is
+up to $0.25$\,cell$^2$ per axis, against about $0.01$\,cell$^2$ for the
+motion noise (a standard deviation of about $0.4$ units, a tenth of a cell
+4 units wide). Notebook~01 starts a grid belief in a single cell and
+predicts 50 times without update, and measures its \emph{spread}, the
+square root of the mean of its variances along $x$ and along $y$. With
+the heading along an axis the spread is $\cnum{nbspreadzero}$ units,
+against $\cnum{nbspreadmodel}$ for the motion noise alone: there is no
+sharing, and the excess comes from the kernel of the code, which is wider
+than the noise (\cref{sec:grid}). With the heading at $30^\circ$ the
+spread is $\cnum{nbspreadthirty}$ units. The filter is
 therefore more cautious than the model: it never claims a precision that
 the grid cannot represent. Between updates this is harmless, since a
 measurement soon narrows the belief again; but a grid filter predicting
@@ -407,46 +418,49 @@ the nearest whole number of cells, within half a cell of it (shaded).}
 
 \emph{Doing it step by step: the leftover.} The filter does not need to
 remember the total displacement; one number is enough. Write, after $t$
-steps,
+steps of $a$ cell each ($a=0.87$ in the examples),
 \begin{itemize}[nosep]
-  \item $D_t=0.87\,t$ for the true displacement;
+  \item $D_t=a\,t$ for the true displacement;
   \item $M_t$ for how far the belief has moved in all, a whole number of
         cells;
   \item $r_t=D_t-M_t$ for the \emph{leftover}, the part of the
         displacement not yet made (negative when the belief has gone too
         far); the error of the belief is $M_t-D_t=-r_t$;
-  \item $\lfloor x\rceil$ for the whole number nearest to $x$.
+  \item $\lfloor x\rceil$ for the whole number nearest to $x$ (at a
+        half-integer, the larger one; this case does not arise here).
 \end{itemize}
 Rounding the total means $M_t=\lfloor D_t\rceil$. Write it with the
 values after the step $t-1$:
 \begin{align*}
   M_t
-  &=\lfloor D_{t-1}+0.87\rceil
-  &&D_t=D_{t-1}+0.87\\
-  &=\lfloor M_{t-1}+r_{t-1}+0.87\rceil
+  &=\lfloor D_{t-1}+a\rceil
+  &&D_t=D_{t-1}+a\\
+  &=\lfloor M_{t-1}+r_{t-1}+a\rceil
   &&D_{t-1}=M_{t-1}+r_{t-1}\text{, the definition of }r_{t-1}\\
-  &=M_{t-1}+\lfloor r_{t-1}+0.87\rceil
+  &=M_{t-1}+\lfloor r_{t-1}+a\rceil
   &&M_{t-1}\text{ is a whole number,}
 \end{align*}
-where the last line uses, for a whole number $m$,
+where the last line uses, for a whole number $q$,
 \[
-  \lfloor m+x\rceil=m+\lfloor x\rceil :
+  \lfloor q+x\rceil=q+\lfloor x\rceil :
 \]
 a whole number can be taken out of the rounding. For example, at step 4,
 $\lfloor 3+0.48\rceil=\lfloor 3.48\rceil=3=3+\lfloor0.48\rceil$. So the
 belief moves, at the step $t$,
 by
 \[
-  n_t=M_t-M_{t-1}=\lfloor r_{t-1}+0.87\rceil
+  n_t=M_t-M_{t-1}=\lfloor r_{t-1}+a\rceil
 \]
 cells, which depends only on the leftover, and the new leftover is
 \[
-  r_t=D_t-M_t=(D_{t-1}+0.87)-(M_{t-1}+n_t)=r_{t-1}+0.87-n_t .
+  r_t=D_t-M_t=(D_{t-1}+a)-(M_{t-1}+n_t)=r_{t-1}+a-n_t .
 \]
+(The derivation holds just as well for steps $a_t$ that change from one
+step to the next, with $D_t=a_1+\dots+a_t$.)
 These two formulas are the whole rule: at each step, add the step to the
 leftover, move the belief by the nearest whole number of cells, and keep
 the rest as the new leftover. Since $n_t$ is the whole number nearest to
-$r_{t-1}+0.87$, the rest $r_t$ is at most half a cell in size, and so is
+$r_{t-1}+a$, the rest $r_t$ is at most half a cell in size, and so is
 the error $-r_t$.
 
 \begin{figure}[t]

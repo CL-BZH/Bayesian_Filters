@@ -90,6 +90,15 @@
 \lstset{style=py}
 
 % ---------------------------------------------------------------- macros
+% Computed numbers are not typed: book/figures/make_figures.py and
+% book/figures/notebook_numbers.py write them to figures/numbers-*.tex, and
+% \cnum{key} prints one (in bold with ?? if it has not been computed).
+\makeatletter
+\newcommand{\cnum}[1]{\ifcsname cnum@#1\endcsname\csname cnum@#1\endcsname
+  \else\textbf{??\detokenize{#1}}\fi}
+\@for\cnum@file:=figures,notebooks\do{%
+  \InputIfFileExists{figures/numbers-\cnum@file}{}{}}
+\makeatother
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\N}{\mathbb{N}}
 \newcommand{\tr}{\operatorname{tr}}

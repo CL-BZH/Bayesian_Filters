@@ -83,9 +83,10 @@ class EKF(Filter):
         self.last_innovation, self.last_S = y, S
 
     def associate(self, zs):
-        """Nearest-neighbour (maximum-likelihood) data association: each
-        measurement is attributed to the landmark with the smallest
-        Mahalanobis distance of its innovation.  This is what an EKF must do
+        """Maximum-likelihood data association: each measurement is
+        attributed to the landmark under which its innovation is most likely,
+        i.e. that minimises the squared Mahalanobis distance plus
+        ``log det S``.  This is what an EKF must do
         when the sensor does not say *which* landmark it saw."""
         idx = []
         for zk in zs:
