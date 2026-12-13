@@ -25,12 +25,12 @@ more cautious than the model. Rounding each step instead drifts (steps of
 $0.87$ cell moved by $1$ are $0.13t$ cells too far after $t$ steps).
 Rounding the total, $M_t=\lfloor D_t\rceil$, stays within half a cell; it
 needs only the leftover $r_t=D_t-M_t$:
-$M_t=M_{t-1}+\lfloor r_{t-1}+a\rceil$ for steps of $a$ cell.
+$M_t=M_{t-1}+\lfloor r_{t-1}+\Delta\rceil$ for steps of $\Delta$ cell.
 \end{essthm}
 
 \begin{essmethod}[2]{moving a grid belief by whole cells}
 \begin{steps}
-  \item Add the step to the leftover: $r\leftarrow r+a$.
+  \item Add the step to the leftover: $r\leftarrow r+\Delta$.
   \item Move the belief by the whole number of cells nearest to $r$, and
         subtract it from $r$.
   \item Let the motion noise (the blur) do the spreading.

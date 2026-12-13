@@ -52,7 +52,8 @@ $p(b)>0$.
 
 The form $p(a\mid b,c)=p(a\mid c)$ says what the statement is used for: $B$
 can be removed
-from behind the bar. The second form treats $A$ and $B$ alike, so
+from behind the bar. The product form of the definition treats $A$ and
+$B$ alike, so
 independence is symmetric: $A\indep B\mid C$ and $B\indep A\mid C$ are the
 same statement. It is a statement about \emph{information}, what one
 variable tells about another, and not about which variable acts on which
@@ -600,7 +601,13 @@ $\uu_{0:t-1}$ and the measurements $\z_{1:t}$.
     \rightarrow\x_t\rightarrow\x_{t+1}$. The fork node $\x_{t-1}$ is not
     given and does not block; the chain node $\x_t$ is given: blocked.
 \end{itemize}
-Every path from the past to $\x_{t+1}$ passes through $\x_t$ in this way.
+Every path from the past to $\x_{t+1}$ passes through $\x_t$ in this way:
+a path that reached $\x_{t+1}$ through $\uu_t$ or $\z_{t+1}$ would have to
+start there, since $\x_{t+1}$ is their only neighbour, and one that
+reached it through $\x_{t+2}$ would come from the future, which is joined
+to the past only through $\x_{t+1}$ itself. So the path ends with
+$\x_t\rightarrow\x_{t+1}$, where $\x_t$ is a chain or fork node, and it is
+given.
 The control $\uu_t$, on the other hand, is not covered: an arrow joins it
 to $\x_{t+1}$, and a path without an intermediate node cannot be blocked,
 so the graph gives no reason to remove it (and the model gives one to keep
@@ -697,15 +704,15 @@ derived from three facts, and all three still hold.
     \cref{sec:assumptions}, each new motion noise is independent of
     everything that came before, however the controls were computed.
   \item \ref{A2}, that is, statement (a). The paths of the check of (a)
-    are still blocked at $\x_t$. The new ones leave $\z_t$ by its new
-    child $\uu_t$, along the arrow $\z_t\rightarrow\uu_t$, and end at a
-    variable of $Y$, which is not a descendant of $\uu_t$ (it comes
-    earlier). So the path must at some point go against an arrow; at the
+    are still blocked at $\x_t$. The new ones leave $\z_t$ by one of its new
+    children $\uu_s$, $s\ge t$, along the arrow $\z_t\rightarrow\uu_s$,
+    and end at a variable of $Y$, which is not a descendant of $\uu_s$ (it
+    comes earlier). So the path must at some point go against an arrow; at the
     first node where it does, both arrows of the path point into that
-    node, which is a collider. That node is $\uu_t$ or one of its
-    descendants, so neither it nor any of its descendants is given (the
-    given variables, $\x_t$ and those of $Y$, come before $\uu_t$): the
-    path is blocked.
+    node, which is a collider. That node is $\uu_s$ or one of its
+    descendants, all later than $\x_t$, the only given variable, so
+    neither it nor any of its descendants is given: the path is
+    blocked.
   \item Statement (c), that $\uu_t$ says nothing more about $\x_t$ once
     $\z_{1:t}$ and $\uu_{0:t-1}$ are given. There is a new path from
     $\uu_t$ to $\x_t$, namely $\uu_t\leftarrow\z_t\leftarrow\x_t$, in
@@ -725,7 +732,8 @@ simulation should be computed as on a robot, from the measurements.
 
 \begin{mower}
 In the simulations of this book the controls are always computed from
-measurements, never from the true pose. In the closed-loop experiment of
+measurements, never from the true pose (before the first reading they
+use the known start pose). In the closed-loop experiment of
 \cref{sec:closedloop} the controller steers from the filter's own
 estimate: this is exactly the situation above. In the recorded runs of the
 other chapters a pilot follows a path fixed in advance and, near the edge

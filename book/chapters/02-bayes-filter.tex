@@ -184,7 +184,7 @@ variables, which is how they are used below.
 \begin{theorem}{Bayes filter}{bayes}
 Under \ref{A1}--\ref{A2} (given the current pose and control, the next
 pose does not depend on the past; given the pose, the measurement does
-not depend on anything else), with controls fixed in advance or computed
+not depend on the past), with controls fixed in advance or computed
 from the measurements (the two cases of \cref{prop:joint}),
 \begin{align}
   \belbar(\x_{t+1})&=\int p(\x_{t+1}\mid\x_t,\uu_t)\,\bel(\x_t)\,
@@ -293,7 +293,8 @@ three steps.
 $\x_t$, weighted by its belief $\bel(\x_t)$, and spread it over the poses
 it can move to with the control $\uu_t$; $\belbar$ collects all these
 spreads. The trouble is only in the spread of one pose: it lies on a thin
-surface (\cref{fig:transition}), so it has no density to multiply by
+surface (\cref{prop:degenerate}, \cref{fig:helicoid}), so it has no density to
+multiply by
 $\bel(\x_t)$.
 
 \emph{The same thing as a recipe.} The spread of one pose $\x$ is the set
@@ -492,11 +493,12 @@ function $a$ made of a peak and a plateau (row~1). Each column is one
 point $p$ (dashed line). Row~2: the weight $g(p-y)$ given to each value
 $a(y)$, centred at $p$. Row~3: the product of the two, whose area is
 $(a\ast g)(p)$. Row~4: $a\ast g$ at every $p$ (blue) over $a$ (grey); the
-dot is the value of the column. At $p=2$ the peak is lowered ($0.157$ against
-$0.399$); at $p=5$, where the plateau starts, half of the weight
-falls on it, and the value is half its height ($0.088$ against
-$0.175$); at $p=7$, in the middle of the plateau, the value is almost its height
-($0.174$ against $0.175$: the blur loses its far tails beyond the ends
+dot is the value of the column. At $p=2$ the peak is lowered
+($\cnum{convtwo}$ against $\cnum{convpeak}$); at $p=5$, where the plateau
+starts, half of the weight falls on it, and the value is half its height
+($\cnum{convfive}$ against $\cnum{convplateau}$); at $p=7$, in the middle
+of the plateau, the value is almost its height ($\cnum{convseven}$
+against $\cnum{convplateau}$: the blur loses its far tails beyond the ends
 of the plateau).}
 \label{fig:convread}
 \end{figure}
@@ -533,6 +535,20 @@ a density is: a function $f$ is the density of a random vector $S$ when
 $\Pr(S\in B)=\int_Bf(\p)\,\mathrm d\p$ for every region $B$ of the plane.
 So we compute $\Pr(X+W\in B)$, in three steps. Write $\mathbf 1_B(\p)$
 for $1$ if $\p\in B$ and $0$ otherwise.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{figures/ch02_conv_result.pdf}
+\caption{The density of a sum, on the line. (a) $X$ has the density $a$:
+with probability $0.3$ a Gaussian with mean $2$ and standard deviation
+$0.3$ (the peak), with probability $0.7$ uniform on $[5,9]$ (the
+plateau). (b) $W$, independent of $X$, has the density
+$g=\Normal(0,0.7^2)$. (c) The sum $X+W$ has the density $a\ast g$. In
+each panel, the histogram is that of $200\,000$ draws, and the curve is
+the density.}
+\label{fig:convresult}
+\end{figure}
+
 
 \emph{Step 1: the pair.} Because $X$ and $W$ are independent, the pair
 $(X,W)$ has the density $a(\vect x)\,g(\vect w)$, the product of their
@@ -630,36 +646,38 @@ W_j]=0\times0=0$. Hence $\Cov(X,W)=0$, and
 \]
 
 \emph{Consequence 3: blurring widens, in every direction.} Take a unit
-vector $\vect u$. The coordinate of a random vector $Y$ along $\vect u$ is
-the number $\vect u\T Y$, and its variance is
+vector $\vect\omega$. The coordinate of a random vector $Y$ along
+$\vect\omega$ is
+the number $\vect\omega\T Y$, and its variance is
 \[
-  \Var(\vect u\T Y)=\E\bigl[(\vect u\T\tilde Y)^2\bigr]
-  =\E\bigl[\vect u\T\tilde Y\,\tilde Y\T\vect u\bigr]
-  =\vect u\T\,\Cov(Y)\,\vect u ,
+  \Var(\vect\omega\T Y)=\E\bigl[(\vect\omega\T\tilde Y)^2\bigr]
+  =\E\bigl[\vect\omega\T\tilde Y\,\tilde Y\T\vect\omega\bigr]
+  =\vect\omega\T\,\Cov(Y)\,\vect\omega ,
 \]
-where $\tilde Y=Y-\E Y$, and $(\vect u\T\tilde Y)^2=(\vect u\T\tilde
-Y)(\tilde Y\T\vect u)$ because a number is equal to its transpose. With
+where $\tilde Y=Y-\E Y$, and $(\vect\omega\T\tilde Y)^2=(\vect\omega\T\tilde
+Y)(\tilde Y\T\vect\omega)$ because a number is equal to its transpose. With
 $Y=X+W$ and Consequence~2,
 \[
-  \Var\bigl(\vect u\T(X+W)\bigr)
-  =\vect u\T\Cov(X)\,\vect u+\vect u\T\Cov(W)\,\vect u
-  =\Var(\vect u\T X)+\Var(\vect u\T W)\ \ge\ \Var(\vect u\T X),
+  \Var\bigl(\vect\omega\T(X+W)\bigr)
+  =\vect\omega\T\Cov(X)\,\vect\omega+\vect\omega\T\Cov(W)\,\vect\omega
+  =\Var(\vect\omega\T X)+\Var(\vect\omega\T W)\ \ge\ \Var(\vect\omega\T X),
 \]
 because a variance is never negative. Along every direction, $X+W$ is at
 least as spread as $X$, and strictly more as soon as $W$ has some spread
 in that direction: this is what ``blurring widens'' means. On the
 covariance ellipses of \cref{fig:covsum}, the ellipse of $X+W$ reaches at
 least as far as that of $X$ in every direction, because the reach of a
-$2\sigma$ ellipse along $\vect u$ is twice the standard deviation along
-$\vect u$.\footnote{The $2\sigma$ ellipse of a covariance $P$ centred at
+$2\sigma$ ellipse along $\vect\omega$ is twice the standard deviation along
+$\vect\omega$.\footnote{The $2\sigma$ ellipse of a covariance $P$ centred at
 $\vect c$ is the set of the points $\vect x$ with
 $(\vect x-\vect c)\T P^{-1}(\vect x-\vect c)\le4$, that is, of the
 points $\vect c+2P^{1/2}\vect v$ with $\norm{\vect v}\le1$, where
-$P^{1/2}$ is the symmetric square root of $P$. Its reach along $\vect u$
-is the largest value of $\vect u\T(2P^{1/2}\vect v)=2(P^{1/2}\vect
+$P^{1/2}$ is the symmetric square root of $P$. Its reach along $\vect\omega$
+is the largest value of $\vect\omega\T(2P^{1/2}\vect v)=2(P^{1/2}\vect
 u)\T\vect v$ over $\norm{\vect v}\le1$. By the Cauchy--Schwarz
-inequality it is $2\norm{P^{1/2}\vect u}=2\sqrt{\vect u\T P\vect u}$,
-reached for $\vect v$ along $P^{1/2}\vect u$.}
+inequality it is $2\norm{P^{1/2}\vect\omega}=2\sqrt{\vect\omega\T
+P\vect\omega}$,
+reached for $\vect v$ along $P^{1/2}\vect\omega$.}
 
 \emph{Widening does not keep the shape.} In \cref{fig:covsum}a, $X$ has
 the standard deviations $3$ and $0.3$ along two perpendicular axes turned
@@ -688,25 +706,13 @@ $a\ast g=g\ast a$.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{figures/ch02_conv_result.pdf}
-\caption{The density of a sum, on the line. (a) $X$ has the density $a$:
-with probability $0.3$ a Gaussian with mean $2$ and standard deviation
-$0.3$ (the peak), with probability $0.7$ uniform on $[5,9]$ (the
-plateau). (b) $W$, independent of $X$, has the density
-$g=\Normal(0,0.7^2)$. (c) The sum $X+W$ has the density $a\ast g$. In
-each panel, the histogram is that of $200\,000$ draws, and the curve is
-the density.}
-\label{fig:convresult}
-\end{figure}
-
-\begin{figure}[t]
-\centering
 \includegraphics[width=0.85\linewidth]{figures/ch02_cov_sum.pdf}
 \caption{The $2\sigma$ covariance ellipses of $X$ (black), of an
 independent $W$ (orange, dashed) and of $X+W$ (blue), with $2\,000$
 draws of $X+W$. $X$ has the standard deviations $3$ and $0.3$ along axes
 turned by $30^\circ$. (a) A round $W$, $\Cov W=I$: the ellipse of $X+W$
-contains that of $X$ and is rounder (axis ratio $3.0$ instead of $10$).
+contains that of $X$ and is rounder (axis ratio $\cnum{covratio}$ instead
+of $10$).
 (b) $\Cov W=0.5\Cov X$: the ellipse of $X+W$ has the shape of that of
 $X$, enlarged by $\sqrt{1.5}\approx1.22$.}
 \label{fig:covsum}
@@ -802,8 +808,10 @@ wide. So the predicted belief spreads faster than the noise warrants. The
 blur itself is simplified too: the code uses a round kernel, with the
 combined standard deviation $\sqrt{\sigma_s^2+(s\sigma_c)^2}$
 ($\cnum{nbkernelunits}$ units, $\cnum{nbkernelcell}$ cell) instead of the
-elongated $\Sigma_t$, and raises it to $0.3$ cell ($1.2$ units), because a
-narrower kernel would leave every cell unchanged on the grid; sampled on
+elongated $\Sigma_t$, and raises it to $0.3$ cell ($1.2$ units): the
+kernel of the code is cut at four standard deviations, rounded to whole
+cells, so below $0.125$ cell, as here, it would leave every cell
+unchanged, and $0.3$ cell is the floor chosen above that; sampled on
 the cells, that kernel has a standard deviation of only
 $\cnum{nbkernelsampled}$ units.
 This costs little at this resolution, since the grid cannot place the
@@ -928,7 +936,7 @@ measurement can tell them apart.
   \pgfmathsetmacro{\xi}{(\ra*\ra-\rb*\rb+16)/8}
   \pgfmathsetmacro{\yi}{sqrt(\ra*\ra-\xi*\xi)}
   \draw[dashed,black!45] (-3.4,0) -- (7.0,0) node[right,black!60]
-    {\small axis of $\sigma$};
+    {\small axis of $\mathcal M$};
   \draw[orange!85!black,thick] (A) circle (\ra);
   \draw[orange!85!black,thick] (B) circle (\rb);
   \node[star,star points=5,fill=black!70,inner sep=1.6pt] at (A) {};
@@ -940,34 +948,34 @@ measurement can tell them apart.
   \fill[green!50!black] (\xi,\yi) circle (2.6pt)
     node[above=3pt,black] {$\p$};
   \fill[green!50!black] (\xi,-\yi) circle (2.6pt)
-    node[below=3pt,black] {$\sigma(\p)$};
+    node[below=3pt,black] {$\mathcal M(\p)$};
   \draw[<->,densely dotted,black!60] (\xi,\yi-0.15) -- (\xi,-\yi+0.15);
 \end{tikzpicture}
 \caption{Two ranges $r_1$, $r_2$ to two landmarks define two circles,
-which meet at $\p$ and at its mirror image $\sigma(\p)$ across the line
+which meet at $\p$ and at its mirror image $\mathcal M(\p)$ across the line
 through the landmarks. The two points have exactly the same ranges.}
 \label{fig:mirror}
 \end{figure}
 
 \begin{proposition}{Mirror ambiguity}{mirror}
-Let $\sigma$ be the reflection across the line through $\bell_1$ and
-$\bell_2$. Then $\norm{\bell_j-\sigma(\p)}=\norm{\bell_j-\p}$ for $j=1,2$
+Let $\mathcal M$ be the reflection across the line through $\bell_1$ and
+$\bell_2$. Then $\norm{\bell_j-\mathcal M(\p)}=\norm{\bell_j-\p}$ for $j=1,2$
 and every $\p$. Consequently, if the belief before a range-only update is
-\emph{invariant under $\sigma$}, meaning that it has the same value at
-$\p$ and at $\sigma(\p)$ for every $\p$, the belief after the update is
-also invariant under $\sigma$.
+\emph{invariant under $\mathcal M$}, meaning that it has the same value at
+$\p$ and at $\mathcal M(\p)$ for every $\p$, the belief after the update is
+also invariant under $\mathcal M$.
 \end{proposition}
 
 \begin{proof}
 A reflection is an isometry, and it fixes every point of its axis, in
 particular $\bell_1$ and $\bell_2$. So
-$\norm{\bell_j-\sigma(\p)}=\norm{\sigma(\bell_j)-\sigma(\p)}=
+$\norm{\bell_j-\mathcal M(\p)}=\norm{\mathcal M(\bell_j)-\mathcal M(\p)}=
 \norm{\bell_j-\p}$. The likelihood of two ranges depends on the position
 only through its two distances to the landmarks, so it is the same at
-$\p$ and $\sigma(\p)$. The update multiplies a $\sigma$-invariant
-belief by this $\sigma$-invariant likelihood, and a product of two
-functions that are each the same at $\p$ and $\sigma(\p)$ is again the
-same at $\p$ and $\sigma(\p)$.
+$\p$ and $\mathcal M(\p)$. The update multiplies a $\mathcal M$-invariant
+belief by this $\mathcal M$-invariant likelihood, and a product of two
+functions that are each the same at $\p$ and $\mathcal M(\p)$ is again the
+same at $\p$ and $\mathcal M(\p)$.
 \end{proof}
 
 \begin{figure}[ht]
@@ -994,7 +1002,7 @@ same at $\p$ and $\sigma(\p)$.
     \draw[orange!85!black,thick] (B) circle (\rnb);
   \end{scope}
   \draw[dashed,black!45] (-1.3,0) -- (6.5,0) node[right,black!60]
-    {\small axis of $\sigma$};
+    {\small axis of $\mathcal M$};
   \node[star,star points=5,fill=black!70,inner sep=1.6pt] at (A) {};
   \node[star,star points=5,fill=black!70,inner sep=1.6pt] at (B) {};
   \node[below left] at (A) {$\bell_1$};
@@ -1007,8 +1015,9 @@ same at $\p$ and $\sigma(\p)$.
   \draw[lead] (\xn,\yn) -- (6.8,2.9) node[lab] {robot after the step};
   % its mirror image moves by sigma(d)
   \draw[->,thick,black!55] (\xi,-\yi) -- (\xn,-\yn)
-    node[pos=0.5,below left=-1pt,font=\small,black] {$\sigma(\vect d)$};
-  \fill[black!55] (\xi,-\yi) circle (2.4pt) node[left=3pt,black] {$\sigma(\p)$};
+    node[pos=0.5,below left=-1pt,font=\small,black] {$\mathcal M(\vect d)$};
+  \fill[black!55] (\xi,-\yi) circle (2.4pt) node[left=3pt,black] {$\mathcal
+  M(\p)$};
   \fill[black!55] (\xn,-\yn) circle (2.4pt);
   \draw[lead] (\xn,-\yn) -- (6.8,-2.9) node[lab] {mirror image of the robot};
   % the wrong hypothesis is moved by d
@@ -1021,12 +1030,12 @@ same at $\p$ and $\sigma(\p)$.
 \end{tikzpicture}
 \caption{Why motion breaks the tie, with the two landmarks of
 \cref{fig:mirror}. Before the step, the ranges give two circles (dashed)
-that meet at the robot $\p$ and at its mirror image $\sigma(\p)$. The
+that meet at the robot $\p$ and at its mirror image $\mathcal M(\p)$. The
 robot moves by $\vect d$ (blue). The new ranges give two new circles
 (orange), which meet at the new position and at its mirror image, reached
-from $\sigma(\p)$ by the mirrored displacement $\sigma(\vect d)$ (grey).
+from $\mathcal M(\p)$ by the mirrored displacement $\mathcal M(\vect d)$ (grey).
 The filter knows the heading and moves every hypothesis by the same
-$\vect d$, also the one at $\sigma(\p)$ (red). That wrong hypothesis is
+$\vect d$, also the one at $\mathcal M(\p)$ (red). That wrong hypothesis is
 not at an intersection of the new circles (dotted gap): its ranges no
 longer agree with the measurements.}
 \label{fig:mirrormotion}
@@ -1039,17 +1048,17 @@ from a belief with two mirror bumps.
 \emph{Prediction: the motion breaks the symmetry.} The heading is known,
 so the filter moves the whole belief, both bumps, by the same
 displacement $\vect d$. The robot moves by $\vect d$, but its mirror
-image moves by the mirrored displacement $\sigma(\vect d)$ (for a
+image moves by the mirrored displacement $\mathcal M(\vect d)$ (for a
 displacement, the reflection of the vector, without translation). So the
-wrong bump ends up at $\sigma(\p)+\vect d$, while the mirror image of the
-robot is at $\sigma(\p)+\sigma(\vect d)$. The gap between them is
-$\vect d-\sigma(\vect d)$, twice the part of $\vect d$ perpendicular to
+wrong bump ends up at $\mathcal M(\p)+\vect d$, while the mirror image of the
+robot is at $\mathcal M(\p)+\mathcal M(\vect d)$. The gap between them is
+$\vect d-\mathcal M(\vect d)$, twice the part of $\vect d$ perpendicular to
 the axis; it vanishes only when $\vect d$ is parallel to the axis. The
 prediction removes no probability: it only moves the wrong bump to a
 place where the ranges will not match.
 
 \emph{Update: the likelihood removes the wrong bump.} The likelihood of
-the new ranges is $\sigma$-invariant (\cref{prop:mirror}). It is large
+the new ranges is $\mathcal M$-invariant (\cref{prop:mirror}). It is large
 near the two intersections of the new circles: the robot and its mirror
 image (\cref{fig:mirrormotion}). The right bump sits at one of them; the
 wrong bump sits away from both, because two points have the same
@@ -1060,8 +1069,8 @@ one, and after renormalisation the wrong bump has lost mass to the right
 one.
 
 Neither step works alone. Without motion, or with a motion parallel to
-the axis, the belief stays $\sigma$-invariant (the shift by a
-displacement parallel to the axis commutes with $\sigma$, and the blur
+the axis, the belief stays $\mathcal M$-invariant (the shift by a
+displacement parallel to the axis commutes with $\mathcal M$, and the blur
 keeps the symmetry because $\Sigma_t$, whose axes are along and across
 the heading, is itself symmetric about the axis; the edge of the lawn
 breaks the symmetry a little, as the caption of
@@ -1134,8 +1143,9 @@ belief symmetric about the line through the landmarks (nearly: the
 uniform start is cut off by the edges of the lawn, which are not symmetric
 about that line): two bumps. Both survive for a few measurements, and at
 measurements 4 and 5 the \emph{wrong} one carries more mass than the right
-one (at measurement 5, $\cnum{tb5c8}$ against $1-\cnum{tb5c8}$ on the two
-sides of the line; notebook~01 prints these masses for the first ten
+one (at measurement 5, $\cnum{tb5c8}$ of the mass on the wrong side of the
+line, the rest on the true side; notebook~01 prints these masses for the first
+ten
 measurements). As
 the robot drives on, the wrong bump stops agreeing with the ranges: by
 measurement 8 it has disappeared, and the belief then follows the robot.}
@@ -1152,7 +1162,7 @@ $v_1,v_2$, the factor by which the update multiplied the ratio (mass on
 the wrong side)\,/\,(mass on the right side) of the grid, the factor
 $\exp\bigl(-\sum_je_j^2/(2\sigma_r^2)+\sum_je_jv_j/\sigma_r^2\bigr)$ it would
 apply if each bump were a single point (the ratio of the likelihoods at
-the two points, worked out below), and the mass on the wrong side after
+the two points, worked out above), and the mass on the wrong side after
 the update (notebook~01 prints all of them).
 \begin{center}
 \small
@@ -1161,7 +1171,7 @@ the update (notebook~01 prints all of them).
 $k$ & gap & $e_1$ & $e_2$ & $v_1$ & $v_2$ & update & two & mass on the\\
  & & & & & & factor & points & wrong side\\
 \midrule
-11 & $\cnum{tb1c1}$ & $\cnum{tb1c2}$ & $\cnum{tb1c3}$ & $\cnum{tb1c4}$ &
+1 & $\cnum{tb1c1}$ & $\cnum{tb1c2}$ & $\cnum{tb1c3}$ & $\cnum{tb1c4}$ &
 $\cnum{tb1c5}$ & $\cnum{tb1c6}$ & $\cnum{tb1c7}$ & $\cnum{tb1c8}$\\
 2 & $\cnum{tb2c1}$ & $\cnum{tb2c2}$ & $\cnum{tb2c3}$ & $\cnum{tb2c4}$ &
 $\cnum{tb2c5}$ & $\cnum{tb2c6}$ & $\cnum{tb2c7}$ & $\cnum{tb2c8}$\\
@@ -1246,7 +1256,8 @@ ways out, and the rest of the book follows both:
 \code{GridFilter} implements the predict and update steps above on cells
 4 units wide ($80\times80$ cells), with \code{sensor="range"} or
 \code{"range\_bearing"}. The notebook
-reproduces \cref{fig:gridbimodal} and compares the grid filter with dead
+shows the same run as \cref{fig:gridbimodal} (other snapshots, on the
+whole lawn) and compares the grid filter with dead
 reckoning: with two noisy ranges per step, its median error after step 20
 is $\cnum{nbgridmedian}$, less than half the range noise $\sigma_r=5$,
 although the cells are
@@ -1373,13 +1384,14 @@ divide by the sum.
 The sum $0.55$ is the probability that the filter gave to the reading
 ``rough'' before seeing it.
 
-\emph{Second step.} Predict, from $\bel=(0.273,0.727)$: the robot is on
+\emph{Second step.} Predict, from $\bel=(0.273,0.727)$ (with one more
+digit, $0.2727$ and $0.7273$): the robot is on
 the grass if it was there and stayed, or on the path and left it:
 \begin{align*}
   \belbar(G)&=p(G\mid G)\,\bel(G)+p(G\mid P)\,\bel(P)
-  =0.9\times0.273+0.1\times0.727=0.318,\\
+  =0.9\times0.2727+0.1\times0.7273=0.3182,\\
   \belbar(P)&=p(P\mid G)\,\bel(G)+p(P\mid P)\,\bel(P)
-  =0.1\times0.273+0.9\times0.727=0.682 .
+  =0.1\times0.2727+0.9\times0.7273=0.6818 .
 \end{align*}
 Update with ``rough'':
 \begin{center}
@@ -1387,8 +1399,8 @@ Update with ``rough'':
   \toprule
   & predicted & $\times\,p(\text{rough}\mid\cdot)$ & new belief\\
   \midrule
-  grass & $0.318$ & $0.318\times0.3=0.0955$ & $0.0955/0.641=0.149$\\
-  path  & $0.682$ & $0.682\times0.8=0.5455$ & $0.5455/0.641=0.851$\\
+  grass & $0.3182$ & $0.3182\times0.3=0.0955$ & $0.0955/0.641=0.149$\\
+  path  & $0.6818$ & $0.6818\times0.8=0.5455$ & $0.5455/0.641=0.851$\\
   \midrule
   total & $1$ & $0.641$ & $1$\\
   \bottomrule
@@ -1455,8 +1467,9 @@ blurs are one blur with $\Normal(\vect0,2\Sigma)$, merged with the third
 they give $\Normal(\vect0,3\Sigma)$, and after the $(t-1)$-th merge, which
 brings in the last blur, one blur with $\Normal(\vect0,t\Sigma)$. Along a
 direction
-$\vect u$, the standard deviation of that blur is
-$\sqrt{t\,\vect u\T\Sigma\vect u}=\sqrt t\,\sqrt{\vect u\T\Sigma\vect u}$:
+$\vect\omega$, the standard deviation of that blur is
+$\sqrt{t\,\vect\omega\T\Sigma\vect\omega}=\sqrt
+t\,\sqrt{\vect\omega\T\Sigma\vect\omega}$:
 the width of the belief grows like $\sqrt t$. On a real grid the belief widens
 faster than this, still like $\sqrt t$:
 the discretisation adds a small blur of its own at each prediction
@@ -1485,19 +1498,20 @@ constants into one,
   \bel_k(\p)=\eta\,\bel_0(\p)\prod_{i=1}^kp(\z_i\mid\p).
 \]
 
-\emph{Equal masses.} Recall \cref{prop:mirror}: the reflection $\sigma$
+\emph{Equal masses.} Recall \cref{prop:mirror}: the reflection $\mathcal M$
 about the line through the two landmarks keeps the distances to both
 landmarks, so a range-only likelihood takes the same value at a point and
-at its mirror image. Each likelihood is thus $\sigma$-invariant:
-$p(\z_i\mid\sigma(\p))=p(\z_i\mid\p)$. If the prior is
-$\sigma$-invariant too, every factor of the product takes the same value
-at $\p$ and at $\sigma(\p)$, so $\bel_k(\sigma(\p))=\bel_k(\p)$ for every
+at its mirror image. Each likelihood is thus $\mathcal M$-invariant:
+$p(\z_i\mid\mathcal M(\p))=p(\z_i\mid\p)$. If the prior is
+$\mathcal M$-invariant too, every factor of the product takes the same value
+at $\p$ and at $\mathcal M(\p)$, so $\bel_k(\mathcal M(\p))=\bel_k(\p)$ for
+every
 $k$. The reflection maps the half-plane on one side of the axis onto the
 other half-plane and keeps areas, so the two half-planes have the same
 mass. The axis itself has zero area, so each half-plane has the mass
 $1/2$, exactly, at every step, not only in the limit. If the prior is not
 symmetric, the same argument shows that the ratio
-$\bel_k(\sigma(\p))/\bel_k(\p)=\bel_0(\sigma(\p))/\bel_0(\p)$ never
+$\bel_k(\mathcal M(\p))/\bel_k(\p)=\bel_0(\mathcal M(\p))/\bel_0(\p)$ never
 changes: the readings cannot correct an asymmetry of the prior either.
 
 \emph{Two narrowing bumps.} Take one landmark $\bell$, at the distance
@@ -1525,7 +1539,7 @@ with a constant $C$. This is the likelihood of a single reading $\bar r$
 with the standard deviation $\sigma_r/\sqrt k$. The positions that agree
 with the readings of this landmark form a ring around it, of radius about
 $\bar r$ and width proportional to $\sigma_r/\sqrt k$. The two rings, one
-per landmark, meet in two spots around $\p$ and $\sigma(\p)$, which shrink
+per landmark, meet in two spots around $\p$ and $\mathcal M(\p)$, which shrink
 like $1/\sqrt k$. Only a motion that is not parallel to the axis, or a
 third landmark off the axis, can break the tie (\cref{sec:twobumps}).
 
@@ -1570,7 +1584,7 @@ second is a lot for an embedded computer.
 \solution{2.5} The lawn of \cref{fig:potato} has a curved edge and a
 round tree; the grid covers a square of side $320$ with cells $4$ units
 wide.
-\begin{enumerate}[nosep]
+\begin{enumerate}[nosep,label=(\alph*)]
   \item Let $L$ be the set of the lawn cells, and take as observation
         the statement ``the robot is on the lawn''. Its likelihood in the
         cell $C_i$ is the probability of that statement when the robot
@@ -1614,7 +1628,9 @@ wide.
         $\cnum{potatocells}/\cnum{potatoallcells}=\cnum{potatocellfrac}\%$
         of the square, in memory and in time. When the
         cells are small compared with the lawn, a \emph{quadtree}, with
-        small cells along the edge and large ones elsewhere, saves more:
+        small cells along the edge and large ones elsewhere, saves more
+        for the mask (the belief itself needs its own small cells where
+        the robot is, \cref{sec:qt-filter}):
         its number of cells grows like the length of the edge divided by
         the side of the smallest cells, not like the area divided by the
         square of that side (\cref{app:quadtree}).

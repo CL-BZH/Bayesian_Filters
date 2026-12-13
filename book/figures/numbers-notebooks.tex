@@ -23,6 +23,8 @@
 \expandafter\def\csname cnum@nbaugmin\endcsname{20}
 \expandafter\def\csname cnum@nbbandhi\endcsname{2.59}
 \expandafter\def\csname cnum@nbbandlo\endcsname{1.48}
+\expandafter\def\csname cnum@nbboxexpected\endcsname{0.0009}
+\expandafter\def\csname cnum@nbboxprob\endcsname{1.8}
 \expandafter\def\csname cnum@nbboxvol\endcsname{0.11}
 \expandafter\def\csname cnum@nbchihi\endcsname{129.6}
 \expandafter\def\csname cnum@nbchilo\endcsname{74.2}
@@ -55,6 +57,9 @@
 \expandafter\def\csname cnum@nbkernelsampled\endcsname{0.35}
 \expandafter\def\csname cnum@nbkernelunits\endcsname{0.408}
 \expandafter\def\csname cnum@nbkfgps\endcsname{11.34}
+\expandafter\def\csname cnum@nbkfneesinside\endcsname{98}
+\expandafter\def\csname cnum@nbkfneeslarge\endcsname{1.2}
+\expandafter\def\csname cnum@nbkfneessmall\endcsname{21}
 \expandafter\def\csname cnum@nbkfratio\endcsname{5.7}
 \expandafter\def\csname cnum@nbkfrms\endcsname{1.99}
 \expandafter\def\csname cnum@nbkfruns\endcsname{2.08}
@@ -68,13 +73,16 @@
 \expandafter\def\csname cnum@nbmodethirtyD\endcsname{0.005}
 \expandafter\def\csname cnum@nbmodethirtyn\endcsname{96}
 \expandafter\def\csname cnum@nbneesband\endcsname{29}
+\expandafter\def\csname cnum@nbneesbelowhi\endcsname{41}
 \expandafter\def\csname cnum@nbneesfive\endcsname{63}
 \expandafter\def\csname cnum@nbneesone\endcsname{297}
 \expandafter\def\csname cnum@nbneestwenty\endcsname{6.5}
-\expandafter\def\csname cnum@nbpfcost\endcsname{8}
+\expandafter\def\csname cnum@nbpfcost\endcsname{11}
 \expandafter\def\csname cnum@nbpfekfms\endcsname{0.07}
 \expandafter\def\csname cnum@nbpfekfrmse\endcsname{1.01}
-\expandafter\def\csname cnum@nbpfms\endcsname{0.58}
+\expandafter\def\csname cnum@nbpfessmedian\endcsname{344}
+\expandafter\def\csname cnum@nbpfessmin\endcsname{14}
+\expandafter\def\csname cnum@nbpfms\endcsname{0.75}
 \expandafter\def\csname cnum@nbpfrmse\endcsname{1.02}
 \expandafter\def\csname cnum@nbplainlost\endcsname{4}
 \expandafter\def\csname cnum@nbplainmax\endcsname{113}
@@ -84,6 +92,7 @@
 \expandafter\def\csname cnum@nbpostsdth\endcsname{0.026}
 \expandafter\def\csname cnum@nbpostsdtwo\endcsname{1.6}
 \expandafter\def\csname cnum@nbresamp\endcsname{85}
+\expandafter\def\csname cnum@nbrhomean\endcsname{0.89}
 \expandafter\def\csname cnum@nbsdacross\endcsname{24.1}
 \expandafter\def\csname cnum@nbsdalong\endcsname{13.4}
 \expandafter\def\csname cnum@nbseenfour\endcsname{2.3}
@@ -91,6 +100,7 @@
 \expandafter\def\csname cnum@nbseenthree\endcsname{25.0}
 \expandafter\def\csname cnum@nbseentwo\endcsname{52.6}
 \expandafter\def\csname cnum@nbseenzero\endcsname{0.0}
+\expandafter\def\csname cnum@nbsisone\endcsname{45}
 \expandafter\def\csname cnum@nbspreadmodel\endcsname{2.04}
 \expandafter\def\csname cnum@nbspreadthirty\endcsname{12.35}
 \expandafter\def\csname cnum@nbspreadzero\endcsname{2.48}
@@ -109,7 +119,7 @@
 \expandafter\def\csname cnum@sdekfrunmax\endcsname{1.41}
 \expandafter\def\csname cnum@sdekfrunmin\endcsname{0.89}
 \expandafter\def\csname cnum@sdekfseedone\endcsname{1.01}
-\expandafter\def\csname cnum@sdekftrackms\endcsname{0.08}
+\expandafter\def\csname cnum@sdekftrackms\endcsname{0.07}
 \expandafter\def\csname cnum@sdekftracknees\endcsname{3.03}
 \expandafter\def\csname cnum@sdekftrackrmse\endcsname{1.16}
 \expandafter\def\csname cnum@sdekfuncnees\endcsname{3.0}
@@ -121,10 +131,13 @@
 \expandafter\def\csname cnum@sdkidekfmedian\endcsname{66}
 \expandafter\def\csname cnum@sdkidpfall\endcsname{18, 76, 20, 18, 22, 26, 25, 14}
 \expandafter\def\csname cnum@sdkidpfmedian\endcsname{21}
+\expandafter\def\csname cnum@sdkidukfall\endcsname{88, 43, 48, 60, 75, 83, 33, 71}
+\expandafter\def\csname cnum@sdkidukfmedian\endcsname{66}
 \expandafter\def\csname cnum@sdpfcost\endcsname{8}
 \expandafter\def\csname cnum@sdpfneesmax\endcsname{3.1}
 \expandafter\def\csname cnum@sdpfneesmin\endcsname{2.2}
-\expandafter\def\csname cnum@sdpftrackms\endcsname{0.61}
+\expandafter\def\csname cnum@sdpfratio\endcsname{7.8}
+\expandafter\def\csname cnum@sdpftrackms\endcsname{0.56}
 \expandafter\def\csname cnum@sdpftracknees\endcsname{2.68}
 \expandafter\def\csname cnum@sdpftrackrmse\endcsname{1.22}
 \expandafter\def\csname cnum@sdpfuncnees\endcsname{11.3}
@@ -135,8 +148,9 @@
 \expandafter\def\csname cnum@sdrunsixfive\endcsname{34}
 \expandafter\def\csname cnum@sdrunsixstart\endcsname{17}
 \expandafter\def\csname cnum@sdrunsixten\endcsname{28}
-\expandafter\def\csname cnum@sdukfcost\endcsname{60}
-\expandafter\def\csname cnum@sdukftrackms\endcsname{0.13}
+\expandafter\def\csname cnum@sdukfcost\endcsname{70}
+\expandafter\def\csname cnum@sdukfratio\endcsname{1.7}
+\expandafter\def\csname cnum@sdukftrackms\endcsname{0.12}
 \expandafter\def\csname cnum@sdukftracknees\endcsname{2.92}
 \expandafter\def\csname cnum@sdukftrackrmse\endcsname{1.16}
 \expandafter\def\csname cnum@sdukfuncnees\endcsname{2.9}

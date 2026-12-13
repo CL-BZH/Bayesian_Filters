@@ -165,7 +165,8 @@ def simulate_closed_loop(
     x = np.array(x0, dtype=float)
     run.truth[0] = x
     # used only by position-only filters: the heading the filter starts from,
-    # then the latest compass reading (never the true heading)
+    # then the latest compass reading (the start pose is known; after it, never
+    # the true heading)
     heading = float(getattr(flt, "heading", x0[2]))
     t_end = T
     t0 = time.perf_counter()

@@ -52,7 +52,7 @@ The times depend on the machine; their ratios are what matter.
 
 \begin{essthm}[2]{Closing the loop}{sec:closedloop}
 On a robot at work the controller computes the command from the filter's
-estimate, $\uu_t=\pi_t(\hx_{0:t})$, hence from the measurements, and the
+estimate, $\uu_t=\mathcal C_t(\hx_{0:t})$, hence from the measurements, and the
 Bayes filter stays exact. What matters for the task is the cross-track
 error of the true robot. With dead reckoning in the loop the estimate
 stays on the plan while the robot drifts away; with a filter in the loop

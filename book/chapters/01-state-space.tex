@@ -236,7 +236,7 @@ $(\pi-\Delta\theta)/2=\pi/2-\Delta\theta/2$. Two facts follow.
     $s\sin(\Delta\theta/2)$. The chord therefore has length
     $2s\sin(\Delta\theta/2)$ (for $\Delta\theta<0$, exchange the roles of the
     two end points). Writing $x=\abs{\Delta\theta}/2$, the ratio of the
-    chord to the arc length $s\,\Delta\theta=2sx$ is $\sin x/x$, and
+    chord to the arc length $s\abs{\Delta\theta}=2sx$ is $\sin x/x$, and
     \begin{equation}\label{eq:sinx}
       \cos x<\frac{\sin x}{x}<1\qquad(0<x<\pi/2),
     \end{equation}
@@ -254,10 +254,9 @@ records:
   =\lim_{\Delta\theta\to0}\frac{\p''-\p'}{\Delta\theta}
   =s\begin{pmatrix}-\sin\theta'\\ \cos\theta'\end{pmatrix},
 \]
-the heading $(\cos\theta',\sin\theta')$ rotated by $+90^\circ$ (the dot
-product of the two unit vectors is
-$-\sin\theta'\cos\theta'+\cos\theta'\sin\theta'=0$) and scaled by $s$, the
-length found above per radian of turn.
+the heading $(\cos\theta',\sin\theta')$ rotated by $+90^\circ$ and scaled
+by $s$, the length found above per radian of turn. (The dot product of
+the two unit vectors is $-\sin\theta'\cos\theta'+\cos\theta'\sin\theta'=0$.)
 
 \begin{figure}[ht]
 \centering
@@ -593,7 +592,10 @@ $\sigma_s>0$ on $L_\varphi$ gives probability $0$ to the empty set and to a
 point, so for almost every $\varphi$ the line $L_\varphi$ lies in $\Pi$.
 Since $\varphi$ is Gaussian with $\sigma_\delta>0$, a set of headings of
 probability one contains two headings $\varphi_1,\varphi_2$ whose
-directions are not parallel.
+directions are not parallel: the headings parallel to a given one,
+$\varphi_1+k\pi$ with $k\in\mathbb Z$, form a countable set, which has
+probability $0$ since $\varphi$ has a density, so a set of probability one
+is not contained in it.
 $\Pi$ then contains the two directions of $L_{\varphi_1}$ and
 $L_{\varphi_2}$, which span the horizontal plane, and the vertical
 direction $(0,0,\varphi_2-\varphi_1)$ joining the points $(\p,\varphi_1)$
@@ -719,23 +721,25 @@ Write the two steps with the noises $(d_1,\varepsilon_{\delta,1})$ and
 $(d_2,\varepsilon_{\delta,2})$, the headings
 $\varphi_1=\theta_0+\delta_0+\varepsilon_{\delta,1}$ and
 $\varphi=\varphi_1+\delta_1+\varepsilon_{\delta,2}$, the unit vectors
-$\vect u_1=(\cos\varphi_1,\sin\varphi_1)$, $\vect u=(\cos\varphi,\sin\varphi)$
-and the vectors $\vect n_1$, $\vect n$ turned from them by $+90°$. The end
-pose is $(\q,\varphi)$ with $\q=\p_0+d_1\vect u_1+d_2\vect u$. Fix $d_1$,
+$\vect\omega_1=(\cos\varphi_1,\sin\varphi_1)$,
+$\vect\omega=(\cos\varphi,\sin\varphi)$
+and the vectors $\vect n_1$, $\vect n$ turned from them by $+90^\circ$. The end
+pose is $(\q,\varphi)$ with $\q=\p_0+d_1\vect\omega_1+d_2\vect\omega$. Fix
+$d_1$,
 and consider the map $g$ from the three other noises
 $(\varepsilon_{\delta,1},d_2,\varepsilon_{\delta,2})$ to $(\q,\varphi)$.
 Its partial derivatives are, as columns $(\partial\q,\partial\varphi)$,
 \[
   \partial_{\varepsilon_{\delta,1}}g=\begin{pmatrix}d_1\vect n_1+d_2\vect n\\1
   \end{pmatrix},\qquad
-  \partial_{d_2}g=\begin{pmatrix}\vect u\\0\end{pmatrix},\qquad
+  \partial_{d_2}g=\begin{pmatrix}\vect\omega\\0\end{pmatrix},\qquad
   \partial_{\varepsilon_{\delta,2}}g=\begin{pmatrix}d_2\vect n\\1\end{pmatrix},
 \]
 since turning a vector by a small angle moves it along its perpendicular.
 Subtracting the third column from the first does not change the
 determinant and leaves $(d_1\vect n_1,0)$; expanding along the last row,
 whose only non-zero entry is the $1$ of the third column, the determinant
-is, up to sign, $d_1\det(\vect n_1,\vect u)=-d_1\cos(\varphi-\varphi_1)$.
+is, up to sign, $d_1\det(\vect n_1,\vect\omega)=-d_1\cos(\varphi-\varphi_1)$.
 It vanishes only when $d_1=0$ or $\cos(\delta_1+\varepsilon_{\delta,2})=0$,
 events of probability zero.
 
@@ -872,7 +876,7 @@ errors across the path, along arcs, and the cloud of possible positions
 bends into a ``banana''. Position and heading are no longer tied exactly,
 but they stay strongly correlated (Exercise~\ref{ex:corr}).
 
-\begin{figure}[ht]
+\begin{figure}[!htb]
 \centering
 \includegraphics{figures/ch01_transition.pdf}
 \caption{A thousand robots start at the origin, heading east, and receive
@@ -885,7 +889,7 @@ clouds bend.}
 \label{fig:transition}
 \end{figure}
 
-\begin{figure}[ht]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=\linewidth]{figures/ch01_coupling.pdf}
 \caption{Position and heading are coupled. (a) One step with exaggerated
@@ -894,9 +898,10 @@ position (the direction from the start, dotted lines). (b) 25 steps on a
 straight path with the real noise: the heading still varies
 systematically across the cloud, with some mixing. (c) Sideways error
 against heading error, each divided by its standard deviation, for the
-$20\,000$ robots of notebook~00, with the real noise in both cases: on a
-line after one step (correlation \cnum{nbcorrone}; exactly $1$ to first
-order), an elongated cloud after 25 steps (correlation
+$20\,000$ robots of notebook~00, with the real noise in both cases: in
+orange, on a line after one step (correlation \cnum{nbcorrone}; exactly $1$ to
+first
+order), in blue, an elongated cloud after 25 steps (correlation
 \cnum{nbcorrtwentyfive}).}
 \label{fig:coupling}
 \end{figure}
@@ -1564,7 +1569,7 @@ The robot is at $\p=(2,1)$ with heading $\theta=\pi/6$ ($30^\circ$), and a
 landmark stands at $\bell=(5,5)$. Then $\vect d=(3,4)$, so the range is
 $\norm{\vect d}=\sqrt{9+16}=5$. The landmark lies in the direction
 $\operatorname{atan2}(4,3)=0.927$\,rad ($53.1^\circ$) on the lawn, so its
-bearing is $0.927-0.524=0.404$\,rad ($23.1^\circ$): the robot sees it
+bearing is $0.9273-0.5236=0.404$\,rad ($23.1^\circ$): the robot sees it
 $23^\circ$ to its left. Without noise the sensor returns $(5,\,0.404)$.
 \end{example}
 
@@ -1971,7 +1976,10 @@ With the noise of the simulations ($s=4$, $\sigma_\delta=0.03$) and
 $t=100$, \eqref{eq:drlateral} predicts a lateral standard deviation of
 $\cnum{nbdrside}$ and \eqref{eq:drshort} a shortfall of $\cnum{nbdrshort}$.
 Notebook~00 simulates 20\,000 robots driving these 100 steps and finds
-$\cnum{nbdrsidemc}$ and $\cnum{nbdrshortmc}$. On the figure-eight path of the
+$\cnum{nbdrsidemc}$ and $\cnum{nbdrshortmc}$: the first-order formulas
+are a few per cent high here, since after 100 steps the heading error
+has the standard deviation $0.3$\,rad, no longer very small. On the
+figure-eight path of the
 simulations the loops partly cancel
 the error (rotating a closed loop about its start leaves its end in
 place): over 200 runs, the median error after 100 steps is
@@ -1986,8 +1994,9 @@ seed~1; most figures of the following chapters use it.
 \centering
 \includegraphics[width=\linewidth]{figures/ch01_dead_reckoning.pdf}
 \caption{Dead reckoning on the standard run (seed 1). Left: the true path
-and the integrated commands. Right: the position error. It wanders, and
-nothing pulls it back.}
+and the integrated commands (dashed rectangle: the edge of the lawn;
+stars: the landmarks, unused here). Right: the position error. It
+wanders, and nothing pulls it back.}
 \label{fig:deadreckoning}
 \end{figure}
 
@@ -2390,7 +2399,8 @@ contain $\vect z$, so they come out of the inner integral, which becomes
   \mathrm d\vect z=\int_A\Normal(\vect z;X,\sigma^2I)\,\mathrm d\vect z
   =\kappa(X,A),
 \]
-the probability that $Z$ falls in $A$ when the point is $X$. What is
+the probability that $Z$ falls in $A$ when the point is $X$ ($\kappa$ is
+the conditional distribution of $Z$ given $X$). What is
 left, $\int_0^{2\pi}\mathbf 1_B(X)\,\kappa(X,A)\,\frac1{2\pi}\,\mathrm d\alpha$,
 is by the rule again the expectation $\E[\mathbf 1_B(X)\,\kappa(X,A)]$: it is
 $\int g(\alpha)\,q(\alpha)\,\mathrm d\alpha$ with $W=\alpha$, the function
@@ -2446,7 +2456,7 @@ and $p(\x_0)\prod_t\Normal(\bepsilon_t;\vect0,M)$ is its density $q$. So
   =\E\bigl[\mathbf 1_B(\x_{0:T})\,\kappa(\x_{0:T},A)\bigr]
 \]
 for every set $B$ of trajectories and every set $A$ of measurement
-sequences. This identity is the precise meaning of ``$K$ is the
+sequences. This identity is the precise meaning of ``$\kappa$ is the
 conditional distribution of the measurements given the trajectory''. When
 the trajectory has a density $p(\x_{0:T})$, its right side is
 $\int_B\int_Ap(\z_{1:T}\mid\x_{0:T})\,p(\x_{0:T})\,\mathrm d\z_{1:T}\,
@@ -2461,8 +2471,9 @@ $p(\z_1\mid\x_{0:2})$ differs from $p(\z_1\mid\x_1)$.
 
 \solution{1.4} No: $\wrap(3+3)=6-2\pi\approx-0.28$, whereas
 $\wrap(3)+\wrap(3)=6$. $\wrap$ is additive only modulo $2\pi$:
-$\wrap(a+b)=\wrap(\wrap(a)+\wrap(b))$. A filter update adds a correction
-$K\y$ to the heading; the sum may leave $[-\pi,\pi)$, the range in which
+$\wrap(a+b)=\wrap(\wrap(a)+\wrap(b))$. A filter update adds a correction to
+the heading (the gain times the innovation, \cref{ch:kalman}); the sum may
+leave $[-\pi,\pi)$, the range in which
 \cref{def:pose} keeps headings. Wrapping it after the update brings it
 back, so that each direction is stored as a single number: two equal
 headings are then two equal numbers, a plotted heading stays in one
@@ -2624,30 +2635,31 @@ u_j=(\cos\theta_j,\sin\theta_j)$ for the
 unit vector of heading $\theta_j$. With these weights the definitions of
 $C$ and $S$ read
 \[
-  (C,S)=\frac1N\sum_{j=1}^N\vect u_j ,
+  (C,S)=\frac1N\sum_{j=1}^N\vect\omega_j ,
   \qquad\text{so}\qquad
-  \varrho=\norm{(C,S)}=\frac1N\Bigl\|\sum_{j=1}^N\vect u_j\Bigr\| .
+  \varrho=\norm{(C,S)}=\frac1N\Bigl\|\sum_{j=1}^N\vect\omega_j\Bigr\| .
 \]
 The headings are random, so $\varrho$ is random, and the question is its
 typical size. Expanding the squared length of the sum as the scalar
-product of the sum with itself, and using $\norm{\vect u_j}^2=1$,
-\[
-  \Bigl\|\sum_j\vect u_j\Bigr\|^2=\sum_j\sum_k\vect u_j\T\vect u_k
-  =\sum_j\norm{\vect u_j}^2+\sum_{j\neq k}\vect u_j\T\vect u_k
-  =N+X,
-  \qquad X=\sum_{j\neq k}\vect u_j\T\vect u_k
+product of the sum with itself, and using $\norm{\vect\omega_j}^2=1$,
+\begin{gather*}
+  \Bigl\|\sum_j\vect\omega_j\Bigr\|^2=\sum_j\sum_k\vect\omega_j\T\vect\omega_k
+  =\sum_j\norm{\vect\omega_j}^2+\sum_{j\neq k}\vect\omega_j\T
+  \vect\omega_k=N+X,\\
+  X=\sum_{j\neq k}\vect\omega_j\T\vect\omega_k
   =\sum_{j\neq k}\cos(\theta_j-\theta_k),
-\]
+\end{gather*}
 the last form by the subtraction formula, since
-$\vect u_j\T\vect u_k=\cos\theta_j\cos\theta_k+\sin\theta_j\sin\theta_k$.
+$\vect\omega_j\T\vect\omega_k=\cos\theta_j\cos\theta_k+\sin\theta_j\sin\theta_k$.
 Hence
 \[
   \varrho=\frac1N\sqrt{N+X},\qquad \varrho^2=\frac{N+X}{N^2}.
 \]
 $\E[X]$ is easy, because the expectation of a sum is the sum of the
-expectations: for $j\neq k$, $\vect u_j$ and $\vect u_k$ are independent,
-so $\E[\vect u_j\T\vect u_k]=\E[\vect u_j]\T\E[\vect u_k]$, and
-$\E[\vect u_j]=\vect0$ because a uniform heading has
+expectations: for $j\neq k$, $\vect\omega_j$ and $\vect\omega_k$ are
+independent,
+so $\E[\vect\omega_j\T\vect\omega_k]=\E[\vect\omega_j]\T\E[\vect\omega_k]$, and
+$\E[\vect\omega_j]=\vect0$ because a uniform heading has
 $\E[\cos\theta_j]=\frac1{2\pi}\int_{-\pi}^{\pi}\cos t\,\mathrm dt=0$ and
 likewise $\E[\sin\theta_j]=0$. So $\E[X]=0$, and
 \[
@@ -2667,7 +2679,8 @@ $\Var(\varrho)=\E[\varrho^2]-\E[\varrho]^2\ge0$,
   \E[\varrho]\le\sqrt{\E[\varrho^2]}=\frac1{\sqrt N},
 \] which is $0.03$ for $N=1000$ (while
 $\sum_jw_j=1$). The bound is close: notebook~00 simulates $5000$ such
-clouds for $N=10$, $100$ and $1000$ and finds $\E[\varrho]\approx0.89/\sqrt
+clouds for $N=10$, $100$ and $1000$ and finds
+$\E[\varrho]\approx\cnum{nbrhomean}/\sqrt
 N$. The circular mean is then defined, but it is the
 direction of a short, essentially random vector, it changes from one
 step to the next, and it says nothing about the heading of the robot.

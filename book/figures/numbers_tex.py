@@ -5,11 +5,11 @@ one of the files ``book/figures/numbers-*.tex``:
 
 * ``numbers-figures.tex``: written by ``make_figures.py``, for the numbers
   of the experiments that draw the figures;
-* ``numbers-notebooks.tex``: written by ``notebook_numbers_tex.py``, which reads
+* ``numbers-notebooks.tex``: written by ``notebook_numbers.py``, which reads
   them from the stored outputs of the notebooks, so that the book quotes
   exactly what the notebooks print.
 
-``check_numbers_tex.py`` lists the keys the book uses that no file defines.
+``check_numbers.py`` lists the keys the book uses that no file defines.
 """
 
 import pathlib

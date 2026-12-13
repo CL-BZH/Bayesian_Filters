@@ -165,7 +165,12 @@ the two means coincide. Otherwise each side
 keeps a fourth-order remainder: $O(\norm\Sigma^2)$ for $X$ (proof of
 \cref{prop:secondorder}), and at most $C\norm{\vect\delta_j}^4\le
 C(n+\lambda)^2\norm\Sigma^2$ at each sigma point, since
-$\norm{L_i}^2=\norm{L\vect e_i}^2\le\norm L^2=\norm{LL\T}=\norm\Sigma$ in
+$\norm{L_i}^2=\norm{L\vect\omega_i}^2\le\norm L^2$ for the $i$-th basis
+vector $\vect\omega_i$, and $\norm L^2=\max_{\norm{\vect v}=1}\vect v\T
+L\T L\vect v=\norm{L\T L}=\norm{LL\T}=\norm\Sigma$ ($L\T L$ and $LL\T$ have
+the same non-zero eigenvalues: if $L\T L\vect v=\lambda\vect v$ with
+$\lambda\neq0$, then $LL\T(L\vect v)=\lambda L\vect v$ and $L\vect v\neq
+\vect0$), all in
 the operator norm. The centre point has $\vect\delta_0=\vect0$ and no
 remainder, so the sign of $W^{(m)}_0$ does not matter; the $2n$ other
 weights are positive and add up to $n/(n+\lambda)$, so the weighted
@@ -214,7 +219,8 @@ wide along the direction of travel (standard deviation $\cnum{nbukfalong}$
 against $\cnum{nbsdalong}$) and slightly too narrow across it
 ($\cnum{nbukfacross}$ against $\cnum{nbsdacross}$). Notebook~04
 computes these exact values from Exercises~\ref{ex:ecos}
-and~\ref{ex:cosvar} and compares. Neither can represent the arc itself: both
+and~\ref{ex:cosvar} and compares. Neither filter can represent the arc itself:
+both
 summarise
 it by a Gaussian.
 
@@ -223,8 +229,10 @@ it by a Gaussian.
 \includegraphics{figures/ch05_arc.pdf}
 \caption{The arc of \cref{fig:arc}: forty units driven with a $45^\circ$ heading
 uncertainty. Grey: $5\,000$ samples of the true distribution, with its
-mean and $2\sigma$ ellipse (dashed). Blue: the EKF's prediction. Orange:
-the unscented transform, with its seven transformed sigma points.}
+mean and $2\sigma$ ellipse (dashed). Blue: the EKF's prediction. Orange: the
+unscented transform, with its seven transformed sigma points;
+five of them land within 2 units of the EKF's mean (zoom on the right,
+a square of 6 by 6 units), the other two at the ends of the arc.}
 \label{fig:utarc}
 \end{figure}
 
@@ -433,8 +441,8 @@ small uncertainty. The UKF costs about $\cnum{sdukfcost}\%$ more per step
 ($\cnum{sdukftrackms}$ against $\cnum{sdekftrackms}$\,ms in the comparison
 of \cref{ch:choosing}, notebook~06; the exact figures depend on the
 machine), for
-$11+7$ model evaluations and two Cholesky factorisations instead of two
-Jacobians.
+$11+7$ model evaluations and two Cholesky factorisations instead of three
+Jacobians ($F$, $V$ and $H$).
 
 After the uncertain start of \cref{fig:ekftransient}, however, the two
 filters differ sharply (\cref{fig:ukftransient}). With the same runs and
@@ -514,7 +522,8 @@ the models; for the few-dimensional state of a mower this is negligible.
 \item\label{ex:kurtosis} For $n=1$, show that the sigma points with
   $n+\kappa=3$ (and $\alpha=1$) reproduce the fourth moment $3\sigma^4$ of
   a Gaussian.
-\item\label{ex:negative} Take $\lambda=3-n$ with $n=5$ and $\beta=0$, so
+\item\label{ex:negative} Take $\alpha=1$ and $\kappa=3-n$ (so
+  $\lambda=3-n$), with $n=5$ and $\beta=0$, so
   $W^{(c)}_0=W^{(m)}_0=w<0$. Let $g$ take one value $a$ at $\chi_0$ and
   another value $b$ at every other sigma point. Show that the unscented
   variance is $(a-b)^2w(1-w)<0$ when $b\neq a$.

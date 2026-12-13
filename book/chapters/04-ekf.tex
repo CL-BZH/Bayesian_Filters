@@ -155,10 +155,10 @@ same way, around the predicted mean $\bx$,
   \z=h(\x)+\vv\approx h(\bx)+H(\x-\bx)+\vv,
 \]
 a linear measurement of $\x$, up to the known constant $h(\bx)-H\bx$.
-Move that constant to the left: the vector $\z'=\z-h(\bx)+H\bx$
-satisfies, in the linearised model, $\z'=H\x+\vv$: a linear measurement,
+Move that constant to the left: the vector $\tilde\z=\z-h(\bx)+H\bx$
+satisfies, in the linearised model, $\tilde\z=H\x+\vv$: a linear measurement,
 to which the Kalman update of \cref{thm:kf} applies. Its innovation is
-$\z'-H\bx=\z-h(\bx)$, so the constant disappears from the formulas, and
+$\tilde\z-H\bx=\z-h(\bx)$, so the constant disappears from the formulas, and
 only $\z-h(\bx)$ remains.
 
 \begin{definition}{Extended Kalman filter}{ekf}
@@ -178,7 +178,9 @@ The \emph{mean} goes through the true non-linear functions; only the
 \emph{covariance} goes through their Jacobians. The process noise enters
 through the control, so its state-space covariance is $VMV\T$, of rank
 two (\cref{prop:firstorder}); $\bar P$ stays positive definite because
-$FPF\T$ is: $F$ is invertible (its determinant is $1$), so for
+$FPF\T$ is (and the update keeps $P$ positive definite, since
+$P^{-1}=\bar P^{-1}+H\T R^{-1}H$, \cref{prop:information}): $F$ is invertible
+(its determinant is $1$), so for
 $\vect a\neq\vect0$ the vector $F\T\vect a$ is not zero and
 $\vect a\T FPF\T\vect a=(F\T\vect a)\T P(F\T\vect a)>0$; adding the
 positive semi-definite $VMV\T$ keeps it positive.
@@ -213,8 +215,9 @@ honest.
 \centering
 \includegraphics[width=\linewidth]{figures/ch04_ekf_track.pdf}
 \caption{The EKF on the standard run (seed 1), with identified landmarks.
-Left: the true path, the estimate (dashed, almost on top of it) and the
-four landmarks. Right: the error on $p^x$, and the band of plus or minus
+Left: the true path and the estimate (dashed, almost on top of it) over
+the first 150 steps, and the four landmarks. Right: the error on $p^x$, and
+the band of plus or minus
 two standard deviations taken from the filter's own covariance. The error
 stays inside the band almost all the time ($\cnum{ekftrackin}\%$ of the
 steps of this run).}
@@ -232,8 +235,8 @@ second derivatives, and $\tr$ is the trace, the sum of the diagonal
 entries.
 
 \begin{proposition}{Second-order mean of a non-linear map}{secondorder}
-Let $X\sim\Normal(\bmu,\Sigma)$ and let $g$ be four times continuously
-differentiable with bounded fourth derivatives. Then
+Let $X\sim\Normal(\bmu,\Sigma)$ in $\R^n$ and let $g$ be four times
+continuously differentiable with bounded fourth derivatives. Then
 \[
   \E[g_i(X)]=g_i(\bmu)+\tfrac12\tr\bigl(\nabla^2g_i(\bmu)\,\Sigma\bigr)
   +O(\norm{\Sigma}^{2}),
@@ -258,7 +261,13 @@ of each term of the Taylor expansion of $g_i$ around $\bmu$.
 where the derivatives are taken at $\bmu$, $D^3g_i[\vect e,\vect e,\vect
 e]$ is the third-order term (a sum of third derivatives times products of
 three coordinates of $\vect e$), and $C$ comes from the bound on the
-fourth derivatives.
+fourth derivatives. Indeed, the function $\phi(t)=g_i(\bmu+t\vect e)$ of
+one variable has, by the one-variable Taylor formula with the Lagrange
+remainder, $\phi(1)=\phi(0)+\phi'(0)+\tfrac12\phi''(0)+\tfrac16
+\phi'''(0)+\tfrac1{24}\phi''''(\tau)$ for some $\tau\in(0,1)$; the
+derivatives $\phi^{(k)}(0)$ are the terms above, and
+$\phi''''(\tau)=D^4g_i(\bmu+\tau\vect e)[\vect e,\vect e,\vect e,\vect e]$
+is at most a constant times $\norm{\vect e}^4$.
 
 \emph{The linear term.} $\E[\nabla g_i\T\vect e]=\nabla g_i\T\E[\vect e]
 =0$.
@@ -278,12 +287,13 @@ and is zero.
 
 \emph{The remainder.} $\E\abs{\rho(\vect e)}\le C\,\E\norm{\vect e}^4
 =O(\norm\Sigma^2)$.
-For the last bound, $\norm{\vect e}^4=\bigl(\sum_ie_i^2\bigr)^2\le
-n\sum_ie_i^4$ (the Cauchy--Schwarz inequality), each $e_i$ is a centred
-Gaussian of variance $\Sigma_{ii}$, whose fourth moment is
-$3\Sigma_{ii}^2$, and $\Sigma_{ii}=\vect e_i\T\Sigma\vect e_i\le\norm\Sigma$
-for the basis vector $\vect e_i$; so
-$\E\norm{\vect e}^4\le3n\sum_i\Sigma_{ii}^2\le3n^2\norm\Sigma^2$.
+For the last bound, $\norm{\vect e}^4=\bigl(\sum_je_j^2\bigr)^2\le
+n\sum_je_j^4$ (the Cauchy--Schwarz inequality), each coordinate $e_j$ is a
+centred Gaussian of variance $\Sigma_{jj}$, whose fourth moment is
+$3\Sigma_{jj}^2$ (\cref{ex:gaussmoments}), and
+$\Sigma_{jj}=\vect\omega_j\T\Sigma\vect\omega_j\le\norm\Sigma$ for the
+$j$-th basis vector $\vect\omega_j$; so
+$\E\norm{\vect e}^4\le3n\sum_j\Sigma_{jj}^2\le3n^2\norm\Sigma^2$.
 \end{proof}
 
 For the heading, $\nabla^2\cos=-\cos$, so $\E[\cos\theta]\approx
@@ -317,8 +327,9 @@ takes up the single step of \cref{fig:helicoid}, seen from above. The
 positions the robot can reach fill a region bent along the circle of
 radius $s$, the banana. The EKF describes them by a Gaussian, whose
 regions of high probability are ellipses: its mean is the intended end
-position $f(\x,\uu)$, and its covariance is $VMV\T$, long across the
-heading and short along it. An ellipse is straight where the banana is
+position $f(\x,\uu)$, and its covariance is $VMV\T$, here long across the
+heading ($s\sigma_\delta=1.4$) and short along it ($\sigma_s=0.6$). An ellipse
+is straight where the banana is
 bent. It covers the middle of the banana well and misses its two tips,
 which curl back towards the start; and its centre lies ahead of the true
 mean, because every turn error, to the left or to the right, shortens the
@@ -388,9 +399,11 @@ estimate drawn from $\Normal(\x_0,P_0)$ with $\sigma_{xy}=30$ and
 $\sigma_\theta=0.8$\,rad, with a sensor range of 110 units. Left: average NEES
 (log
 scale) and the $95\%$ band for $n=3$. Right: median position error. The
-filter converges, but its average NEES enters the band only at step
-$\cnum{nbneesband}$: for about thirty steps its covariance claims more
-precision than it has, up to about a hundred times at first.}
+filter converges, but its average NEES first enters the band at step
+$\cnum{nbneesband}$, and stays under the upper edge of the band only from
+step $\cnum{nbneesbelowhi}$: until then its covariance claims more
+precision than it has, by a factor of about $\cnum{nbneesone}/3$ at the
+first update.}
 \label{fig:ekftransient}
 \end{figure}
 
@@ -471,7 +484,10 @@ the step minimises the quadratic
   +\tfrac12\bigl(\vect r^{(i)}-H^{(i)}(\x-\bx)\bigr)\T R^{-1}
   \bigl(\vect r^{(i)}-H^{(i)}(\x-\bx)\bigr).
 \]
-Its gradient is
+Its Hessian $\bar P^{-1}+{H^{(i)}}\T R^{-1}H^{(i)}$ is positive definite
+($\bar P^{-1}\succ0$ and ${H^{(i)}}\T R^{-1}H^{(i)}\succeq0$), so $J_i$ is
+strictly convex and its only stationary point is its minimiser. Its
+gradient is
 $\bar P^{-1}(\x-\bx)-{H^{(i)}}\T R^{-1}\bigl(\vect
 r^{(i)}-H^{(i)}(\x-\bx)\bigr)$, and
 setting it to zero gives
@@ -643,8 +659,9 @@ seen landmark 2.}
 direction and shrinks its covariance, which makes the next wrong
 association even more likely. In the showdown of Chapter~\ref{ch:choosing}, an
 EKF with
-nearest-neighbour association loses the robot in four uncertain starts
-out of eight and in three kidnappings out of eight (notebook~06).
+nearest-neighbour association loses the robot in $\cnum{sdassocuncekf}$
+uncertain starts out of eight and in $\cnum{sdassockidekf}$ kidnappings out
+of eight (notebook~06).
 
 \begin{practice}[\nb{03\_extended\_kalman\_filter.ipynb}, \code{ekf.py}]
 \code{motion\_jacobians} and \code{range\_bearing\_jacobian} implement
@@ -836,8 +853,9 @@ measurements that would correct it.
 \solution{4.5} \emph{The iteration.} With $\bar x=0$ and $z=0$, write
 $d=h'(x)=1/(1+x^2)$ for the derivative at the current iterate $x$. The
 step \eqref{eq:iekf} is $x\mapsto K(dx-\arctan x)$ with
-$K=\bar Pd/(\bar Pd^2+1)$. Dividing the numerator and the denominator by
-$\bar P$ and subtracting $x$ gives the equivalent form
+$K=\bar Pd/(\bar Pd^2+1)=d/(1/\bar P+d^2)$. Then
+$K(dx-\arctan x)=(d^2x-d\arctan x)/(1/\bar P+d^2)$, and writing
+$d^2x=x(1/\bar P+d^2)-x/\bar P$ gives the equivalent form
 \[
   x\;\mapsto\;x-\frac{x/\bar P+d\arctan x}{1/\bar P+d^2},
 \]
@@ -863,9 +881,11 @@ $J(x)=x^2/200+\tfrac12\arctan(x)^2$ is even and increases with $\abs x$,
 so $0$ is its only minimiser. The step is odd, since $x/\bar P$ and
 $d\arctan x$ are odd and $d$ is even. If the step sends $c$ to $-c$, it
 sends $-c$ to $c$, and the iterates from $c$ alternate between $c$ and
-$-c$ for ever. The figure script finds such a point,
-$c=\cnum{gncycle}$, by solving ``step of $c$ $=-c$'' numerically; from
-$x^{(0)}=2$ the iterates are $\cnum{gncycleone}$, $\cnum{gncycletwo}$,
+$-c$ for ever. Such a point exists between $4$ and $5$: the step plus
+$c$ is a continuous function of $c$, negative at $c=4$ and positive at
+$c=5$, so it vanishes in between (the intermediate value theorem). The
+figure script finds it numerically, $c=\cnum{gncycle}$; numerically,
+too, from $x^{(0)}=2$ the iterates are $\cnum{gncycleone}$, $\cnum{gncycletwo}$,
 \dots, and from iteration $\cnum{gncyclesteps}$ on they stay within $0.01$
 of $\pm\cnum{gncycle}$. The prior does not cure the problem: the steps
 are too long. A line search does. Write $J$ as half the sum of the squares

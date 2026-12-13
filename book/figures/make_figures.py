@@ -306,15 +306,15 @@ def fig_quadtree_classify():
     ax.add_patch(Polygon(lawn, closed=True, fc="#cdeadb", ec=ink, lw=1.3))
     ax.text(3.2, 0.8, "lawn $L$", fontsize=8)
     c = 1.2
-    for x0, y0 in ((1.4, 2.4), (6.9, 0.9), (4.0, 3.0)):
+    for x0, y0 in ((1.4, 2.0), (6.9, 0.9), (4.0, 3.0)):
         ax.add_patch(Rectangle((x0, y0), c, c, fc="none", ec=blue, lw=1.8, zorder=4))
     # (a) not met: the centre and a half-line that crosses the edge once
-    cx, cy = 2.0, 3.0
+    cx, cy = 2.0, 2.6
     ax.plot([cx], [cy], "o", color=blue, ms=3.5, zorder=5)
     ax.annotate("", (9.3, cy), (cx, cy), arrowprops=dict(arrowstyle="->", color=grey, lw=0.9, ls="--"))
     xc = 8.0 - (cy - 2.5) / 1.7 * 1.5
     ax.plot([xc], [cy], "x", color=ink, ms=5, mew=1.3, zorder=5)
-    ax.text(1.4, 3.65, "(a) not met", fontsize=8, va="bottom", color=blue)
+    ax.text(1.4, 3.25, "(a) not met", fontsize=8, va="bottom", color=blue)
     ax.text(xc + 0.15, cy + 0.12, "one crossing:\nthe centre is in", fontsize=7, va="bottom")
     # (b) crossed: a lawn point a, an off-lawn point b
     pa, pb = (7.0, 1.45), (7.95, 1.95)
@@ -323,9 +323,10 @@ def fig_quadtree_classify():
     M = np.array([[pb[0] - pa[0], -1.5], [pb[1] - pa[1], -2.1]])
     u, _ = np.linalg.solve(M, np.array([6.5 - pa[0], 0.4 - pa[1]]))
     ax.plot([pa[0] + u * (pb[0] - pa[0])], [pa[1] + u * (pb[1] - pa[1])], "x", color=ink, ms=5, mew=1.3, zorder=7)
-    for (px, py), lab, ha in ((pa, "$a$", "right"), (pb, "$b$", "left")):
+    for (px, py), lab in ((pa, "$a$"), (pb, "$b$")):
         ax.plot([px], [py], "o", color=orange, ms=3.5, zorder=6)
-        ax.text(px + (-0.1 if ha == "right" else 0.1), py, lab, fontsize=8, ha=ha, va="center")
+    ax.text(pa[0] - 0.1, pa[1], "$a$", fontsize=8, ha="right", va="center")
+    ax.text(pb[0], pb[1] - 0.12, "$b$", fontsize=8, ha="center", va="top")
     ax.text(6.9, 0.8, "(b) crossed", fontsize=8, va="top", color=blue)
     # (c) touched: the edge runs along the top side of the cell, which is inside the lawn
     ax.text(4.0, 2.9, "(c) touched", fontsize=8, va="top", color=blue)
@@ -450,7 +451,8 @@ def fig_quadtree_predict():
     ax.plot(*c, "o", color=blue, ms=3.5); ax.text(c[0] - 0.08, c[1] - 0.1, "$\\mathbf{c}_\\ell$", ha="right", va="top", fontsize=8)
     ax.annotate("", mu, c, arrowprops=dict(arrowstyle="->", color=ink, lw=1.0))
     ax.plot(*mu, "+", color=ink, ms=7, mew=1.3)
-    ax.add_patch(Circle(mu, 2 * sig, fc="none", ec=ink, lw=0.7, ls="--"))
+    for k in (1, 2):
+        ax.add_patch(Circle(mu, k * sig, fc="none", ec=ink, lw=0.7, ls="--"))
     ax.text(2.0, 1.0, "leaf of side 40\nstep of 4, $\\sigma=1.2$:\n$T_{\\ell\\ell}\\approx1$", ha="center",
             va="center", fontsize=7.5)
     ax.set_title("(b) a large leaf keeps its mass", fontsize=8)
@@ -817,7 +819,10 @@ def fig_shift_spread():
             label="sharing: mean")
     ax.set_xlabel("number of shifts", fontsize=8); ax.set_ylabel("cell", fontsize=8)
     ax.set_title("(c) rounding drifts, sharing does not", fontsize=8.5)
-    ax.legend(fontsize=7, frameon=False, loc="upper left"); ax.set_ylim(0, 17); ax.tick_params(labelsize=7.5)
+    ax.legend(fontsize=7, frameon=False, loc="upper left"); ax.set_ylim(0, 21); ax.tick_params(labelsize=7.5)
+    ax.set_xticks(range(0, 11, 2))
+    for a in axes:
+        a.set_axisbelow(True)
     plt.tight_layout()
     save(fig, "appF_shift_spread")
     print(f"shift spread: after 10 shifts of {f}: true {2 + 10 * f:.2f}, rounding {np.sum(cells * hist_r[10]):.2f}, "
@@ -960,11 +965,12 @@ def fig_arc(with_ut, name):
         viz.cov_ellipse(ax, m_u, P_u, name="UKF", lw=1.6, label=r"UKF $2\sigma$")
         ax.scatter(*chi[:, :2].T, s=18, fc="white", ec=viz.COLORS["UKF"], lw=1.2, zorder=7, label="sigma points")
         # zoom on the five sigma points that fall near the EKF's mean
-        ins = ax.inset_axes([0.03, 0.03, 0.34, 0.34])
+        ins = ax.inset_axes([1.12, 0.08, 0.3, 0.3])   # outside the data, under the legend
         ins.scatter(*chi[:, :2].T, s=22, fc="white", ec=viz.COLORS["UKF"], lw=1.2, zorder=5)
         ins.scatter(*m_e[:2], marker="P", s=40, c=viz.COLORS["EKF"], zorder=6)
         ins.set_xlim(m_e[0] - 3, m_e[0] + 3); ins.set_ylim(m_e[1] - 3, m_e[1] + 3)
-        ins.set_aspect("equal"); ins.tick_params(labelsize=5.5)
+        ins.set_aspect("equal"); ins.set_xticks([]); ins.set_yticks([])
+        ins.set_xlabel("zoom: 6 by 6 units", fontsize=6.5, labelpad=2)
         ax.indicate_inset_zoom(ins, edgecolor=viz.INK_2)
     ax.set_aspect("equal"); ax.legend(loc="upper left", bbox_to_anchor=(1.02, 1), fontsize=7.5)
     ax.set_xlabel("$x$"); ax.set_ylabel("$y$")
@@ -1244,6 +1250,7 @@ def fig_conv_read():
             axes[r, c].axvline(p, color=viz.INK_2, ls="--", lw=0.7)
         axes[0, c].set_title(f"$p={p:g}$", fontsize=9)
         print(f"convolution: (a*g)({p:g}) = {value:.4f}")
+        put(f"conv{['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'][int(p)]}", value, "{:.3f}")
     for r, label in enumerate(["$a(y)$", "$g(p-y)$", "product", "$(a\\ast g)(p)$"]):
         axes[r, 0].set_ylabel(label, fontsize=9)
     for ax in axes.flat:
@@ -1256,6 +1263,8 @@ def fig_conv_read():
     fig.subplots_adjust(left=0.06, right=0.995, top=0.94, bottom=0.11, hspace=0.12, wspace=0.05)
     save(fig, "ch02_conv_read")
     print(f"convolution: top of the peak {a.max():.4f}, plateau height {0.7 / 4:.4f}")
+    put("convpeak", a.max(), "{:.3f}")
+    put("convplateau", 0.7 / 4, "{:.3f}")
 
 
 def fig_conv_result():
@@ -1310,6 +1319,8 @@ def fig_cov_sum():
         ax.set_title(title, fontsize=9); ax.tick_params(labelsize=7.5)
         ax.legend(fontsize=8, loc="lower right", frameon=False)
         vals = np.linalg.eigvalsh(Px + Pw)
+        if title.startswith("(a)"):
+            put("covratio", np.sqrt(vals[1] / vals[0]), "{:.1f}")
         print(f"cov sum {title[:3]}: variances along the axes {vals[::-1].round(3)}, standard deviations "
               f"{np.sqrt(vals[::-1]).round(3)}, axis ratio {np.sqrt(vals[1] / vals[0]):.2f} "
               f"(X alone: {np.sqrt(9 / 0.09):.0f}); sample covariance of X+W {np.cov(S.T).round(2).tolist()}, "
@@ -1466,7 +1477,7 @@ def fig_linearisation(with_ut, name):
             a1.plot([c, c], [-1.6, np.cos(c)], color=viz.COLORS["UKF"], lw=0.6, ls=":")
         omega = Pzz - Ht**2 * sig**2
     a1.set_ylim(-1.65, 2.2); a1.set_xlim(t[0], t[-1]); a1.set_xlabel(r"$\theta$")
-    a1.legend(fontsize=6.8, loc="lower left", frameon=True)
+    a1.legend(fontsize=6.8, loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, frameon=False)
     ys = np.linspace(-1.3, 1.5, 500)
     a2.hist(y, bins=120, density=True, color=viz.MUTED, alpha=0.5, label=r"true density of $g(\theta)$")
     a2.axvline(y.mean(), color=viz.INK, lw=1.0, ls="--", label=f"true mean {y.mean():.2f}")
@@ -1600,8 +1611,8 @@ def fig_helicoid():
     ax2.plot(bx, by, color=viz.INK_2, lw=1.0)
     ax2.annotate("", xy=(s0, 0), xytext=(0, 0), arrowprops=dict(arrowstyle="->", color=viz.INK, lw=1.0))
     ax2.scatter([0], [0], s=30, color=viz.INK, zorder=3)
-    ax2.text(0.0, -1.05, "start", fontsize=7.5, color=viz.INK, ha="center")
-    ax2.text(1.9, 0.18, "intended step", fontsize=7.5, color=viz.INK, ha="center")
+    ax2.text(0.0, 0.35, "start", fontsize=7.5, color=viz.INK, ha="center", va="bottom")
+    ax2.text(1.5, -0.3, "intended\nstep", fontsize=7.5, color=viz.INK, ha="center", va="top")
     ax2.text(-1.0, 3.9, "circle of radius $s$", fontsize=7.5, color=viz.INK_2, ha="left")
     ax2.set_aspect("equal"); ax2.set_xlim(-1.2, 6.5); ax2.set_ylim(-4.5, 4.5)
     ax2.set_xlabel("$p^x$"); ax2.set_ylabel("$p^y$")
@@ -1612,6 +1623,7 @@ def fig_helicoid():
         ax.plot([0, 6.2 * np.cos(f)], [0, 6.2 * np.sin(f)], [f, f], color=viz.INK_2, lw=1.0)
     ax.scatter([0], [0], [0], s=30, color=viz.INK, depthshade=False)
     ax.text(0, 0, 0.12, "start pose", fontsize=7.5, color=viz.INK)
+    ax.xaxis.set_rotate_label(False); ax.yaxis.set_rotate_label(False)
     ax.set_xlabel(r"$p^{\,x}$", labelpad=2); ax.set_ylabel(r"$p^{\,y}$", labelpad=2)
     ax.set_zlabel(r"$\varphi$", labelpad=0)
     ax.set_xlim(0, 6.5); ax.set_ylim(-4.5, 4.5); ax.set_zlim(z0, 1.1)
@@ -1660,8 +1672,10 @@ def fig_coupling():
     c1 = np.corrcoef(x1[:, 1], x1[:, 2])[0, 1]
     a3.set_xlim(-4, 4); a3.set_ylim(-4, 4); a3.set_aspect("equal")
     a3.set_xlabel("heading error / its std"); a3.set_ylabel("sideways error / its std")
-    a3.set_title(f"(c) correlation {c1:.3f} (1 step), {c25:.3f} (25)", fontsize=8)
-    a3.legend(fontsize=6.5, loc="lower right", markerscale=6)
+    a3.set_title("(c) sideways against heading", fontsize=8)
+    leg = a3.legend(fontsize=6.5, loc="lower right", markerscale=6, frameon=True)
+    for h in leg.legend_handles:
+        h.set_alpha(1)
     plt.tight_layout()
     save(fig, "ch01_coupling")
     print("coupling corr", round(c1, 3), round(c25, 3))

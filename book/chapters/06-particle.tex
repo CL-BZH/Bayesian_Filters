@@ -28,6 +28,7 @@ the standard remedies.
 The particle filter rests on one idea. We want averages under a
 distribution $\pi$ (the belief) from which we cannot sample directly, but
 we can sample from another distribution $q$. When both have densities,
+and $q(x)>0$ wherever $\pi(x)>0$,
 \[
   \E_\pi[\varphi]=\int\varphi(x)\,\pi(x)\,\mathrm dx
   =\int\varphi(x)\,\frac{\pi(x)}{q(x)}\,q(x)\,\mathrm dx
@@ -69,8 +70,10 @@ estimate of
 $\E_\pi[\varphi]$ is
 \[
   \hat\varphi_N=\sum_{i=1}^Nw^{(i)}\varphi(X^{(i)}),\qquad
-  w^{(i)}=\frac{w(X^{(i)})}{\sum_kw(X^{(k)})}.
+  w^{(i)}=\frac{w(X^{(i)})}{\sum_kw(X^{(k)})},
 \]
+defined when the sum is positive, which holds for all large $N$ with
+probability one (by the proof below, $\frac1N\sum_k\tilde w(X^{(k)})\to1$).
 \end{definition}
 
 \begin{proposition}{Consistency}{isconsistent}
@@ -87,7 +90,8 @@ $\E_q[\tilde w\varphi]=\int\varphi\,\frac{\mathrm d\pi}{\mathrm dq}\,
 $\E_q[\tilde w]=\int\frac{\mathrm d\pi}{\mathrm dq}\,\mathrm dq=1$ (the
 total probability of $\pi$). Both $\tilde w\varphi$ and $\tilde w$ have
 finite means under $q$, since $\E_q|\tilde w\varphi|=\E_\pi|\varphi|$.
-By the strong law of large numbers applied to the numerator and the
+By the strong law of large numbers (Billingsley, Theorem~22.1, in the
+references) applied to the numerator and the
 denominator,
 \[
   \hat\varphi_N=\frac{\frac1N\sum_i\tilde w(X^{(i)})\varphi(X^{(i)})}
@@ -105,7 +109,8 @@ statement and proof.
 \includegraphics[width=0.75\linewidth]{figures/ch06_importance.pdf}
 \caption{Importance sampling. Forty samples are drawn from a wide proposal
 $q$ (dashed); each is weighted by $\pi/q$, so that the weighted samples
-(green, height proportional to the weight) represent the bimodal target
+(green, height proportional to the weight; black ticks: the positions of
+the samples) represent the bimodal target
 $\pi$. Samples where $q$ over-represents $\pi$ get small weights.}
 \label{fig:importance}
 \end{figure}
@@ -258,7 +263,9 @@ $e^{-\cnum{farmax}}$ and $e^{-\cnum{farmin}}$ relative to the true pose
 (eight directions at three steps of the standard run, computed by the
 figure script). The ranges give the order of magnitude: a range off by
 $50=10\,\sigma_r$ contributes a factor $e^{-10^2/2}=e^{-50}$, and a
-bearing off by many $\sigma_\phi$ much more. Such numbers underflow in
+bearing off by many $\sigma_\phi$ much more. The smallest of these
+numbers, and the product of a few such factors over successive updates,
+underflow in
 double precision, whose smallest positive value is about $e^{-745}$. The
 implementation adds log-likelihoods and normalises with
 $\log\sum_ie^{a_i}=a_{\max}+\log\sum_ie^{a_i-a_{\max}}$ (factor
@@ -299,7 +306,7 @@ estimated by the ESS.
 Run without resampling, sequential importance sampling degenerates
 quickly (\cref{fig:ess}). Starting from a Gaussian around the truth with
 $N=1000$, the ESS falls below $2$ at step $\cnum{nbessstep}$ (notebook~05)
-and stays close to $1$ from step $\cnum{esssisone}$ on: one particle
+and stays close to $1$ from step $\cnum{nbsisone}$ on: one particle
 carries almost all the weight, the other 999 are wasted computation, and the
 estimate drifts away
 with that single survivor. The variance of the unnormalised weights, with
@@ -310,16 +317,16 @@ occasionally decrease.
 Resampling is what makes the method
 work.
 
-\begin{figure}[ht]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=\linewidth]{figures/ch06_ess.pdf}
 \caption{Sequential importance sampling with and without resampling:
 $N=1000$ particles started from a Gaussian around the true pose, four
 identified landmarks, the standard run. Left: ESS before resampling (log
 scale). Without resampling it falls below $2$ at step
-$\cnum{esssisfirst}$ and stays close to $1$ from step $\cnum{esssisone}$;
+$\cnum{nbessstep}$ and stays close to $1$ from step $\cnum{nbsisone}$;
 resampling whenever $\ESS<N/2$ keeps it in the hundreds (median
-$\cnum{esspfmedian}$), with brief dips down to $\cnum{esspfmin}$. Right:
+$\cnum{nbpfessmedian}$), with brief dips down to $\cnum{nbpfessmin}$. Right:
 the corresponding position errors.}
 \label{fig:ess}
 \end{figure}
@@ -364,7 +371,10 @@ probability $w^{(i)}$. Systematic: particle $i$ owns an interval $I_i$ of
 length $w^{(i)}$ in $[0,1)$, and the points $(U+k)/N$ form a lattice of
 spacing $1/N$ with a uniformly random offset. Write
 $I_i=[a,a+w^{(i)})$. The point $(U+k)/N$ lies in $I_i$ if and only if
-$Na-U\le k<Na-U+Nw^{(i)}$, so $N_i$ is the number of integers in a
+$Na-U\le k<Na-U+Nw^{(i)}$, and every integer of that interval is one of
+the indices $0,\dots,N-1$ ($a\ge0$ and $U<1$ give $Na-U>-1$; $a+w^{(i)}
+\le1$ and $U\ge0$ give $Na-U+Nw^{(i)}\le N$), so $N_i$ is the number of
+integers in a
 half-open interval of length $Nw^{(i)}$. Such an interval $[b,b+L)$
 contains the integers $\lceil b\rceil,\dots,\lceil b+L\rceil-1$, that is
 $\lceil b+L\rceil-\lceil b\rceil$ of them, and
@@ -439,9 +449,9 @@ motion noise.
 
 On the standard run, with a good initial estimate and identified
 landmarks, the particle filter with $N=1000$ has an RMSE of
-$\cnum{nbpfrmse}$, against $\cnum{nbpfekfrmse}$ for the EKF, at about
-$\cnum{nbpfcost}$ times the cost per step ($\cnum{nbpfms}$ against
-$\cnum{nbpfekfms}$\,ms, notebook~05; the exact figures depend on the
+$\cnum{nbpfrmse}$, against $\cnum{nbpfekfrmse}$ for the EKF (notebook~05),
+at several times the cost per step: about $\cnum{sdpfratio}$ times in
+the comparison of \cref{ch:choosing} (the exact ratio depends on the
 machine). When
 the belief is close to a Gaussian, the particle filter has nothing to add.
 
@@ -475,10 +485,11 @@ information form of \cref{prop:information}, evaluated at the start
 pose; notebook~05 computes them): a box of volume
 $\cnum{nbpostsdone}\times\cnum{nbpostsdtwo}\times\cnum{nbpostsdth}
 \approx\cnum{nbboxvol}$. A uniform particle falls in that box
-with probability $\cnum{nbboxvol}/(6.4\times10^5)\approx1.8\times10^{-7}$,
-so the
-expected number of particles inside it is $1.8\times10^{-7}N$: for
-$N=5000$, $0.0009$, far below one, and below one for any affordable
+with probability $\cnum{nbboxvol}/(6.4\times10^5)\approx
+\cnum{nbboxprob}\times10^{-7}$ (computed from the unrounded values), so the
+expected number of particles inside it is $\cnum{nbboxprob}\times10^{-7}N$:
+for $N=5000$, $\cnum{nbboxexpected}$, far below one, and below one for any
+affordable
 $N$. In \cref{fig:global} the best particle after the first step is
 $\cnum{globalbest}$ units from the robot, and the filter must then crawl
 to it through the motion noise. This is \emph{sample impoverishment}: the
@@ -511,8 +522,12 @@ measurement is a mixture over the landmarks that could have produced it:
   p(\z_k\mid\x)=\frac1{n_\ell}\sum_{j=1}^{n_\ell}\Normal\bigl(\z_k;\,
   h_j(\x),\,R_1\bigr),
 \]
-assuming each landmark equally likely a priori. A particle filter simply
-evaluates it: every particle is scored against every possible
+assuming each landmark equally likely a priori. For several measurements
+the implementation multiplies these mixtures, as if the landmark of each
+measurement were drawn independently: an approximation, since two
+measurements cannot come from the same landmark, which keeps the cost at
+$n_vn_\ell$ terms per particle ($n_v$ measurements). A particle filter
+simply evaluates it: every particle is scored against every possible
 association, and no decision is ever taken. Attributing each measurement
 to the nearest landmark, as an EKF must, amounts to replacing the sum by
 its largest term.
@@ -572,8 +587,10 @@ dividing by $N$ and $N^2$ gives the mean and variance of $m_{t+1}$.
 receives no draws, and a full one receives all of them. From any other
 state $m$, all $N$ draws miss $A$ with probability $(1-m)^N>0$; over the
 finitely many states $k/N$, $0<k<N$, this probability is at least some
-$c>0$. So the probability of not being absorbed during $k$ steps is at
-most $(1-c)^k\to0$: absorption happens with probability one, at a random
+$c>0$. By the Markov property, from every state not yet absorbed the next
+step is absorbing with probability at least $c$, so the probability of not
+being absorbed during $s$ steps is at most $(1-c)^s\to0$ as $s\to\infty$:
+absorption happens with probability one, at a random
 time $\tau$.
 
 \emph{Where it ends.} Taking expectations in $\E[m_{t+1}\mid m_t]=m_t$
@@ -657,7 +674,8 @@ a long memory and a large $\alpha$ a short one.
 
 \begin{definition}{Augmented MCL}{amcl}
 Maintain two exponential averages of $\hat\ell_t$, a slow one and a fast
-one ($0<\alpha_{\mathrm{slow}}\ll\alpha_{\mathrm{fast}}<1$):
+one ($0<\alpha_{\mathrm{slow}}\ll\alpha_{\mathrm{fast}}<1$; the runs below
+use $\alpha_{\mathrm{slow}}=0.001$ and $\alpha_{\mathrm{fast}}=0.1$):
 \[
   w_{\mathrm{slow}}\leftarrow w_{\mathrm{slow}}+\alpha_{\mathrm{slow}}
   (\hat\ell_t-w_{\mathrm{slow}}),\qquad
@@ -679,12 +697,16 @@ $w_{\mathrm{fast}}$ although they are not particle weights.
 When the measurements suddenly become hard to explain, the fast average
 drops below the slow one, and a fraction of the particles is scattered
 over the lawn; some land near the new pose and are quickly amplified by
-the next updates. While tracking normally, $w_{\mathrm{fast}}$ stays
-above $w_{\mathrm{slow}}$ and nothing is injected. (In \cref{fig:amcl} it
-is about $\cnum{amclratio}$ times above, because both start from the
-first value of
-$\hat\ell$, after the global start, and $w_{\mathrm{slow}}$ still
-remembers those low values.) \Cref{fig:amcl} shows the mechanism on one
+the next updates. In the runs of this chapter, $w_{\mathrm{fast}}$ stays
+above $w_{\mathrm{slow}}$ before the kidnapping and nothing is injected,
+but only because both start from the first value of $\hat\ell$, after the
+global start, and $w_{\mathrm{slow}}$ still remembers those low values (in
+\cref{fig:amcl}, $w_{\mathrm{fast}}$ is about $\cnum{amclratio}$ times
+above). In a long run the two averages meet, after a few times
+$1/\alpha_{\mathrm{slow}}$ steps; the noisier fast average then dips
+below the slow one from time to time, and a few random particles are
+injected even while tracking: the price of the method. \Cref{fig:amcl} shows
+the mechanism on one
 kidnapping.
 
 \begin{figure}[ht]
@@ -793,36 +815,37 @@ slope.
   (1-w^{(i)})$ for every $i$.
 \item\label{ex:fixation} In \cref{prop:wrightfisher}, show that
   $\E[m_{t}(1-m_{t})]=m_0(1-m_0)(1-1/N)^t$. After how many resamplings
-  has the ``heterozygosity'' of a $50/50$ split dropped by half, for
+  has the quantity $m_t(1-m_t)$ (the ``heterozygosity'' of population
+  genetics) of a $50/50$ split dropped by half, for
   $N=2000$?
 \end{enumerate}
 
 \subsection*{Solutions}
 
-\solution{6.1} The weights are normalised: $w_i\ge0$ and $\sum_iw_i=1$, and
-$\ESS=1/\sum_iw_i^2$.
+\solution{6.1} The weights are normalised: $w^{(i)}\ge0$ and
+$\sum_iw^{(i)}=1$, and $\ESS=1/\sum_i(w^{(i)})^2$.
 
-\emph{$\ESS\ge1$.} Each $w_i$ is at most $\max_kw_k$, so
+\emph{$\ESS\ge1$.} Each $w^{(i)}$ is at most $\max_kw^{(k)}$, so
 \[
-  \sum_iw_i^2\le\sum_iw_i\,\max_kw_k=\max_kw_k\le1 ,
+  \sum_i(w^{(i)})^2\le\sum_iw^{(i)}\,\max_kw^{(k)}=\max_kw^{(k)}\le1 ,
 \]
-and $\ESS\ge1$. Equality needs $\max_kw_k=1$: one weight is $1$ and the
+and $\ESS\ge1$. Equality needs $\max_kw^{(k)}=1$: one weight is $1$ and the
 others are $0$.
 
 \emph{$\ESS\le N$.} By the Cauchy--Schwarz inequality, applied to
 the vector of ones and the vector of the weights,
 \[
-  1=\Bigl(\sum_i1\cdot w_i\Bigr)^2\le\Bigl(\sum_i1^2\Bigr)
-  \Bigl(\sum_iw_i^2\Bigr)=N\sum_iw_i^2 ,
+  1=\Bigl(\sum_i1\cdot w^{(i)}\Bigr)^2\le\Bigl(\sum_i1^2\Bigr)
+  \Bigl(\sum_i(w^{(i)})^2\Bigr)=N\sum_i(w^{(i)})^2 ,
 \]
 so $\ESS\le N$, with equality when the two vectors are proportional, that
 is when all the weights are equal (to $1/N$).
 
 \emph{In terms of the variance.} The empirical mean of the weights is
-$\frac1N\sum_iw_i=1/N$, so their empirical variance is
+$\frac1N\sum_iw^{(i)}=1/N$, so their empirical variance is
 \[
-  s^2=\frac1N\sum_iw_i^2-\Bigl(\frac1N\Bigr)^2,\qquad\text{that is}\qquad
-  \sum_iw_i^2=Ns^2+\frac1N ,
+  s^2=\frac1N\sum_i(w^{(i)})^2-\Bigl(\frac1N\Bigr)^2,\qquad\text{that is}\qquad
+  \sum_i(w^{(i)})^2=Ns^2+\frac1N ,
 \]
 and $\ESS=\dfrac{1}{Ns^2+1/N}=\dfrac{N}{1+N^2s^2}$, multiplying above and
 below by $N$.
@@ -863,7 +886,7 @@ $\sum_kp_{ik}^2\ge(Nw^{(i)})^2/N=N(w^{(i)})^2$. Hence
 \]
 the variance of multinomial resampling.
 
-\solution{6.4} Let $h_t=m_t(1-m_t)=m_t-m_t^2$. \Cref{prop:wrightfisher}
+\solution{6.4} Let $\gamma_t=m_t(1-m_t)=m_t-m_t^2$. \Cref{prop:wrightfisher}
 gives, given $m_t$, the mean $m_t$ and the variance $m_t(1-m_t)/N$ of
 $m_{t+1}$, so
 \[
@@ -872,11 +895,12 @@ $m_{t+1}$, so
 \]
 (a second moment is the square of the mean plus the variance). Then
 \[
-  \E[h_{t+1}\mid m_t]=\E[m_{t+1}\mid m_t]-\E[m_{t+1}^2\mid m_t]
-  =m_t-m_t^2-\frac{m_t(1-m_t)}N=h_t\Bigl(1-\frac1N\Bigr).
+  \E[\gamma_{t+1}\mid m_t]=\E[m_{t+1}\mid m_t]-\E[m_{t+1}^2\mid m_t]
+  =m_t-m_t^2-\frac{m_t(1-m_t)}N=\gamma_t\Bigl(1-\frac1N\Bigr).
 \]
-Taking expectations, $\E[h_{t+1}]=(1-1/N)\,\E[h_t]$, and after $t$ steps
-$\E[h_t]=(1-1/N)^th_0$.
+Taking expectations, $\E[\gamma_{t+1}]=(1-1/N)\,\E[\gamma_t]$, and after $t$
+steps
+$\E[\gamma_t]=(1-1/N)^t\gamma_0$.
 
 \emph{Halving.} The expected heterozygosity is halved when
 $(1-1/N)^t=1/2$, that is

@@ -49,6 +49,12 @@ for all $n$:
 that is what keeps the mass of the $q_n$ from escaping (an example where
 it escapes is given after the proof below).
 
+For a function $h\ge0$ the integral over a union of growing sets is the
+limit of the integrals over the sets, finite or not (monotone
+convergence; Billingsley, Theorem~16.2, in the references); in particular
+$h$ is integrable when that limit is finite. This is how the integrals of
+non-negative functions below are computed from antiderivatives.
+
 \begin{lemma}{A limit through sequences}{seqlim}
 Let $D$ be a set of nonzero numbers containing numbers as close to $0$ as
 we like, $\omega:D\to\R$, and $L\in\R$. Then $\omega(h)\to L$ as
@@ -783,9 +789,10 @@ degree by the binomial formula gives $e^{w_1}e^{w_2}=e^{w_1+w_2}$. For
 real $y$ the series splits into its even and odd terms, the series of
 $\cos y$ and $\ii\sin y$; so $e^{x+\ii y}=e^x(\cos y+\ii\sin y)$, whose
 modulus is $e^x$. Finally
-$\bigl(e^{w(t+h)}-e^{w(t)}\bigr)/h=e^{w(t)}\,\frac{e^v-1}v\,\frac vh$
-with $v=w(t+h)-w(t)$ (when $v\neq0$), where
-$\abs{(e^v-1)/v-1}\le\sum_{n\ge2}\abs v^{n-1}/n!\le\abs v\,e^{\abs v}\to0$
+$\bigl(e^{w(t+h)}-e^{w(t)}\bigr)/h=e^{w(t)}\,E(v)\,\frac vh$ with
+$v=w(t+h)-w(t)$, where $E(v)=(e^v-1)/v$ for $v\neq0$ and $E(0)=1$ (valid
+for every $h$), and
+$\abs{E(v)-1}\le\sum_{n\ge2}\abs v^{n-1}/n!\le\abs v\,e^{\abs v}\to0$
 and $v/h\to w'(t)$.
 
 \paragraph{One exponential for two expectations.} By Euler's

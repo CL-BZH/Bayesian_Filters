@@ -37,7 +37,13 @@ whose nodes are all the cells met on the way, each split cell being the
 parent of its four quadrants; $Q_0$ is its \emph{root}.
 \end{definition}
 
-\begin{figure}[t]
+The order in which the mixed cells are split does not matter: whether a
+cell is split depends only on the cell (it is mixed and its side exceeds
+$h$), so a cell of depth $k+1$ is met exactly when it is a quadrant of a
+cell of depth $k$ that is met and split. By induction on the depth, the
+cells met, and so the tree, are the same whatever the order.
+
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.8\linewidth]{figures/appE_quadtree_grids.pdf}
 \caption{The grids of side $s_k$ on $Q_0$, each cell labelled by its
@@ -95,7 +101,9 @@ less than $m$, so no cell is deeper than $m$, and the construction ends.
 
 (b) This is true at the start, when the only leaf is $Q_0$. A split
 replaces a leaf by its four quadrants, which cover it and overlap only
-along their sides, so it stays true after every split.
+along their sides; lying inside the leaf they replace, they overlap the
+other current cells only where it did, along sides. So it stays true
+after every split.
 
 (c) At depth $0$, the only cell is $Q_0$, the cell of $G_0$. Suppose that
 a cell at depth $k$ is the cell $(i,j)$ of $G_k$, the square above. Since
@@ -148,7 +156,11 @@ the quadtree splits down to the side $h$, like $G_m$.
 \end{itemize}
 
 \emph{Step 2: the cells that can contain $C$.} For each depth $k$ from
-$0$ to $m$, let $A_k$ be the cell of $G_k$ that contains $C$. Then
+$0$ to $m$, let $A_k$ be the cell of $G_k$ that contains $C$ (it exists
+and is unique: the cell $(i,j)$ of $G_{k+1}$ is a quadrant of the cell
+$(\lfloor i/2\rfloor,\lfloor j/2\rfloor)$ of $G_k$, by the computation of
+(c) read backwards, and of no other, since two cells of $G_k$ share at
+most a side; going up from $C$ gives the $A_k$). Then
 $A_0=Q_0$, $A_m=C$, and each $A_{k+1}$ is the quadrant of $A_k$ that
 contains $C$:
 \[
@@ -229,7 +241,10 @@ The test of the centre is the \emph{point-in-polygon test}: follow a
 half-line from the point, and count how many times it crosses the
 polygon; an odd number means that the point is inside, an even number
 that it is outside, since each crossing goes in or out
-(\cref{fig:qtclassify}a).
+(\cref{fig:qtclassify}a). This needs a half-line that passes through no
+vertex and along no side, which a slight change of its direction
+ensures; and when the lawn has holes (the tree), the edge is several
+polygons, and the crossings with all of them are counted.
 
 \emph{Why the rule is right.} It rests on one fact: \emph{a cell that the
 edge does not meet is in or out}. Suppose that such a cell had a lawn
@@ -362,6 +377,11 @@ of the bound $1/h$. Hence
 and Step~1 gives the bound:
 $1+3\times\text{number of splits}<1+12P/h+12rm$.
 \end{proof}
+
+The quadtree of \cref{def:quadtree} splits only mixed cells, and a mixed
+cell meets the edge. By induction on the depth, each of its split cells
+is also split in the construction of the proposition, so it has at most
+as many leaves, and the bound holds for it too.
 
 \begin{inwords}
 The leaves are about the edge, not about the area. Halving $h$ about
@@ -500,7 +520,8 @@ leaf. Store, for each mixed leaf, those pieces and the status of its
 centre (computed once, when the tree is built). Then follow the segment
 from the centre to the particle. It stays inside the leaf, since a
 square contains the segment between any two of its points, so only those
-pieces of the edge can cross it, and each crossing changes the status,
+pieces of the edge can cross it, and each crossing changes the status
+(when the segment passes through no vertex of the edge),
 as in the point-in-polygon test of \cref{sec:qt-def}. An even number of
 crossings: the particle has the status of the centre; an odd number: the
 other one.
@@ -565,7 +586,10 @@ Gaussian noise independent of $\p_t$. Take the noise round,
 $\w_t\sim\Normal(\vect0,\sigma^2I)$, with the same spread $\sigma$ in
 every direction, as the grid filter of \cref{ch:bayes} does; take
 $\sigma=1.2$, the kernel parameter of its code ($0.3$ cell of $4$ units,
-\cref{sec:grid}), for its steps of $4$. The condition $\p_t\in\ell$ does not
+\cref{sec:grid}), for its steps of $4$. This is a generous value: sampled
+on the cells, that kernel has a standard deviation of only
+$\cnum{nbkernelsampled}$ units, and a smaller $\sigma$ only strengthens the
+conclusions below. The condition $\p_t\in\ell$ does not
 fix $\p_t$, so approximate it by
 putting the robot at the centre of its leaf, $\p_t=\vect c_\ell$:
 \[
@@ -585,7 +609,7 @@ the probability that the first coordinate falls in $[x_0,x_1]$ times the
 probability that the second falls in $[y_0,y_1]$
 (\cref{fig:qtpredict}a):
 \[
-  T_{\ell\ell'}=
+  T_{\ell\ell'}\approx
   \Bigl[\Phi\Bigl(\frac{x_1-\mu_x}{\sigma}\Bigr)
        -\Phi\Bigl(\frac{x_0-\mu_x}{\sigma}\Bigr)\Bigr]
   \Bigl[\Phi\Bigl(\frac{y_1-\mu_y}{\sigma}\Bigr)
@@ -599,12 +623,15 @@ not in it). Its first factor is then
   \Phi\Bigl(\frac{x_1-\mu_x}{\sigma}\Bigr)
   -\Phi\Bigl(\frac{x_0-\mu_x}{\sigma}\Bigr)
   \le1-\Phi\Bigl(\frac{x_0-\mu_x}{\sigma}\Bigr)
-  <1-\Phi(4)=\Phi(-4)\approx3\times10^{-5},
+  <1-\Phi(4)=\Phi(-4)\approx3.2\times10^{-5},
 \]
 since $\Phi$ is at most $1$ and increasing, and the second factor is at
-most $1$: such a leaf receives less than $3\times10^{-5}$. The same holds
+most $1$: such a leaf receives less than $3.2\times10^{-5}$. The same holds
 for a leaf more than $4\sigma$ to the left of $\vect\mu$, above it or
-below it. So $T_{\ell\ell'}$ needs to be computed only for the few leaves
+below it, and all these leaves together receive at most
+$4\,\Phi(-4)\approx1.3\times10^{-4}$, since each lies in one of the four
+half-planes beyond $4\sigma$. So $T_{\ell\ell'}$ needs to be computed only for
+the few leaves
 that meet the square of side $8\sigma$ centred at $\vect\mu$. The probability
 sent to out leaves is dropped and the rest is
 renormalised, which is the mask of \cref{ch:bayes}. On a uniform grid,
@@ -624,16 +651,18 @@ time. Two things then go wrong in a large leaf.
         $\vect\mu=\vect c_\ell+\vect d_t$ is $4$ from the centre, and
         $16$ from the nearest side of the leaf, more than $13\sigma$; so
         $T_{\ell\ell}\approx1$, and the mass of the leaf stays in it.
-        Step after step it stays there, while the robot leaves the leaf after
-five steps: the belief is left behind (the rounding of
+        Step after step it stays there, while a robot that starts at the
+        centre reaches the side of the leaf in five steps: the belief is left
+        behind (the rounding of
 \cref{sec:gs-problem}, at its worst).
   \item \emph{The belief cannot be sharp.} The filter stores one number
         per leaf, the probability that the robot is in it, and reads it
         as spread evenly over the leaf. Suppose that, after a few good
         measurements, the belief is a narrow
 bump: a Gaussian around some point, with a standard deviation of $2$
-units along each axis, so that the robot is very probably within $4$
-units of that point. On the uniform grid of side $4$, this bump covers a
+units along each axis, so that the robot is within $4$ units of that
+point with probability $1-e^{-2}\approx0.86$. On the uniform grid of side $4$,
+this bump covers a
 few cells around the point. In a leaf of side $40$ all
         of it is one number, spread over the whole leaf: the position
         along $x$ is then uniform on an interval of length $40$, with the
@@ -643,6 +672,7 @@ the variance
 $L^2/12$). Inside a large leaf, the filter cannot know the robot
         better than ``somewhere in this leaf''.
 \end{itemize}
+
 \emph{Small cells where the robot is.} The map and the belief need small
 cells in different places. The map needs them along the edge, where
 ``lawn'' changes to ``not lawn'', and the quadtree of the map puts them

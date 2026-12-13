@@ -21,7 +21,9 @@ The RMSE and the mean NEES are computed over the steps after step 20, so
 that the initial transient does not dominate them. The figures therefore
 differ slightly from those quoted in the previous chapters, which were
 for the single standard run: for the EKF, $\cnum{sdekftrackrmse}$ here
-against $\cnum{sdekfseedone}$ for the standard run (seed 1), the ten runs
+against $\cnum{sdekfseedone}$ for the run of seed 1 alone (the standard
+run of the previous chapters, there started from the true pose), the ten
+runs
 ranging from $\cnum{sdekfrunmin}$ to $\cnum{sdekfrunmax}$.
 
 \paragraph{Tracking.} A good initial estimate, drawn from
@@ -66,7 +68,7 @@ PF ($N=5000$, uniform prior) & \cnum{sdpfuncrmse} & \cnum{sdpfuncnees}
 \end{tabular}
 \end{center}
 Everybody converges. The EKF's over-confident transient
-(\cref{fig:ekftransient}) dies out at about step \cnum{nbneesband}, and the
+(\cref{fig:ekftransient}) dies out by about step \cnum{nbneesbelowhi}, and the
 NEES of the
 table, averaged over the steps after 20, hardly shows it. The particle
 filter, starting from nothing, takes longer to settle. Its mean NEES of
@@ -88,7 +90,7 @@ error stays below 10:
 & median & all runs\\
 \midrule
 EKF & \cnum{sdkidekfmedian} & \cnum{sdkidekfall}\\
-UKF & \cnum{sdkidekfmedian} & identical to the EKF\\
+UKF & \cnum{sdkidukfmedian} & \cnum{sdkidukfall}\\
 PF (augmented MCL) & \cnum{sdkidpfmedian} & \cnum{sdkidpfall}\\
 \bottomrule
 \end{tabular}
@@ -115,7 +117,7 @@ mixture likelihood with augmented MCL (\cref{sec:pf-association,sec:amcl});
 \toprule
 & EKF (nearest neighbour) & PF (mixture + recovery)\\
 \midrule
-uncertain start ($\sigma_{xy}=80$, any heading) & lost
+uncertain start ($\sigma_{xy}=80$, $\sigma_\theta=\pi$) & lost
   \cnum{sdassocuncekf}/8 & lost \cnum{sdassocuncpf}/8\\
 kidnapped & lost \cnum{sdassockidekf}/8 & lost \cnum{sdassockidpf}/8\\
 \bottomrule
@@ -186,16 +188,21 @@ On a robot at work the filter is \emph{in the loop}. At each step a
 controller looks at the filter's current estimate $\hx_t$ and chooses the
 command, the robot moves, its sensors read, and the filter is updated:
 \[
-  \uu_t=\pi_t(\hx_{0:t}),\qquad
+  \uu_t=\mathcal C_t(\hx_{0:t}),\qquad
   \x_{t+1}=f(\x_t,\uu_t+\bepsilon_t),\qquad
   \z_{t+1}=h(\x_{t+1})+\vv_{t+1},\qquad
   \hx_{t+1}\ \text{from}\ (\hx_t,\uu_t,\z_{t+1}).
 \]
-The rule $\pi_t$ may use all the past estimates (the path follower below
-remembers how far along the path it has come). Since each estimate is
-computed from the measurements, the command is again computed from the
-measurements, $\uu_t=\pi'_t(\z_{1:t})$ for some rule $\pi'_t$, as in
-\cref{sec:bayesnet-mower}. The controller never sees the true pose
+The rule $\mathcal C_t$ of the controller may use all the past estimates (the
+path
+follower below remembers how far along the path it has come). Since each
+estimate is computed from the measurements, the command is again computed
+from the measurements, $\uu_t=\pi_t(\z_{1:t})$ for some rule $\pi_t$, as
+in \cref{sec:bayesnet-mower}. For the particle filter the estimate also
+depends on the filter's own random draws; they are independent of the
+motion and sensor noises, so, for each value of the draws, the command is
+again a function of $\z_{1:t}$ and the same argument applies. The controller
+never sees the true pose
 $\x_t$. It can only correct
 the error it sees, the distance between the \emph{estimate} and the
 planned path. What matters for the task is the distance between the
@@ -216,7 +223,8 @@ latest compass reading.
 \includegraphics[width=\linewidth]{figures/ch07_closed_loop.pdf}
 \caption{The filter in the loop, on a mowing pattern (seed 1): parallel
 stripes 40 units apart, followed by a controller that aims 12 units ahead
-of the estimated position. Grey: the planned stripes. Colour: where the robot
+of the estimated position (dashed rectangle: the edge of the lawn; stars:
+the landmarks). Grey: the planned stripes. Colour: where the robot
 believes it is. Black: where it
 really is. Left: with dead reckoning the believed path lies on the plan
 (up to the corners, which the controller cuts by up to
@@ -373,7 +381,7 @@ $\bel(\x_T)$: $\hx_T$ by \cref{thm:kf}.
 
 \begin{figure}[ht]
 \centering
-\begin{tikzpicture}[>=Stealth,
+\begin{tikzpicture}[scale=0.97,>=Stealth,
     var/.style={circle,draw=black!70,fill=white,minimum size=7.5mm,
       inner sep=0pt},
     fac/.style={rectangle,fill=black!75,minimum size=2.2mm,inner sep=0pt},
@@ -517,7 +525,7 @@ $1/P=1/r+1/\bar P$ (\cref{prop:steady}), whose solution is unique. So
 $B=P_\infty$ and $b=\bar P_\infty$.
 
 \emph{The numbers.} With $q=0.16$ and $r=64$, $P_\infty=3.12$ and
-$\bar P_\infty=3.28$ (\cref{sec:linmower}), and
+$\bar P_\infty=3.28$ (\cref{prop:steady} and Solution~3.3), and
 \[
   \frac1{P^{\mathrm s}}=\frac1{3.12}+\frac1{3.28}=0.3205+0.3049=0.6254,
   \qquad P^{\mathrm s}=1.60 .
@@ -545,9 +553,10 @@ cloud's mean and covariance and stop the particle filter. When the EKF's NIS
 exceeds its band for
 several steps (or a lift sensor fires), re-initialise the particle filter,
 globally or from a wide Gaussian around the EKF's estimate. A test
-based on the mean and covariance alone does not work: with two distant,
-equally heavy modes, every particle is at a squared Mahalanobis distance
-of about $1$ from the mean, and the cloud looks compact in its own
-units. (In one dimension, with narrow modes at $-a$ and $+a$, the mean is
+based on the mean and covariance alone does not work: the average squared
+Mahalanobis distance of the particles from their mean, measured with the
+cloud's own covariance $\Sigma$, is $\tr(\Sigma^{-1}\Sigma)=n$ for every
+cloud, with one mode or two. (In one dimension, with narrow modes at $-a$ and
+$+a$, the mean is
 $0$ and the variance $a^2$, so every particle is at the squared distance
 $a^2/a^2=1$.)

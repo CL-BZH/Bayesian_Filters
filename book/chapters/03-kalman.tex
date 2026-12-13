@@ -4,7 +4,8 @@
 If the motion and sensor models are linear and every noise is Gaussian,
 the Bayes filter has an exact, closed-form solution: a Gaussian belief
 stays Gaussian, and only its mean and covariance need to be carried
-forward. That solution is the Kalman filter. This chapter derives it from
+forward. That solution is the Kalman filter (Kalman, 1960, in the references).
+This chapter derives it from
 two facts about Gaussians, applies it to a robot made linear by a compass,
 and introduces the tool used throughout the rest of the book to decide
 whether a filter is \emph{honest}: the NEES test.
@@ -63,7 +64,8 @@ When $\Sigma$ is positive definite, such a vector has the density
 This is a consequence of the definition, proved in \cref{lem:dichotomy}.
 
 The level sets of this density are ellipsoids centred at $\bmu$
-(ellipses in the plane, as in \cref{fig:gaussian}, left, below). Their axes
+(ellipses in the plane, as in \cref{fig:gaussian}, left, after the
+conditioning theorem). Their axes
 point along
 the eigenvectors of $\Sigma$, and the half-length of each axis is
 proportional to the standard deviation in its direction, the square root
@@ -146,7 +148,9 @@ mean $\vect a\T\bmu$ and variance $\norm{\vect c}^2=\vect a\T\Sigma\vect a$.
 \begin{lemma}{Affine maps and sums}{affine}
 If $X\sim\Normal(\bmu,\Sigma)$, then $AX+\vect{b}\sim\Normal(A\bmu+\vect{b},
 A\Sigma A\T)$. If moreover $W\sim\Normal(\vect0,Q)$ is independent of
-$X$, then $AX+\vect{b}+W\sim\Normal(A\bmu+\vect{b},A\Sigma A\T+Q)$.
+$X$, then the pair $(X,W)$ is jointly Gaussian, with the covariance
+$\begin{psmallmatrix}\Sigma&0\\0&Q\end{psmallmatrix}$, and
+$AX+\vect{b}+W\sim\Normal(A\bmu+\vect{b},A\Sigma A\T+Q)$.
 \end{lemma}
 
 \begin{proof}
@@ -216,9 +220,11 @@ Gaussian (above, with $u=1$), this gives
   =\E\bigl[e^{\ii\vect a\T X}\bigr]\,\E\bigl[e^{\ii\vect b\T Y}\bigr].
 \]
 The joint characteristic function is the product of the two marginal
-ones. Now take $X'$ and $Y'$ \emph{independent}, with the distributions of
+ones. Now take $\tilde X$ and $\tilde Y$ \emph{independent}, with the
+distributions of
 $X$ and $Y$: by independence their joint characteristic function is the
-same product. By uniqueness, $(X,Y)$ has the distribution of $(X',Y')$,
+same product. By uniqueness, $(X,Y)$ has the distribution of $(\tilde X,\tilde
+Y)$,
 so $X$ and $Y$ are independent.
 \end{proof}
 
@@ -248,7 +254,8 @@ the others, then to the second against the remaining ones, and so on), so $Z$
 has the density
 $(2\pi)^{-n/2}\exp(-\tfrac12\norm{\vect z}^2)$. Since $X=\bmu+LZ$ is an
 invertible affine map of $Z$, the
-change-of-variables formula says that the density of $X$ at $\x$ is the
+change-of-variables formula (Theorem~20.1 of the companion book) says
+that the density of $X$ at $\x$ is the
 density of $Z$ at the point $L^{-1}(\x-\bmu)$ that is mapped to $\x$,
 divided by $\lvert\det L\rvert$, the factor by which $L$ multiplies
 volumes:
@@ -270,7 +277,8 @@ $\vect n\T(X-\bmu)=0$. So $X$ lies in the hyperplane through $\bmu$
 perpendicular to $\vect n$. Applying this to a basis
 $\vect n_1,\dots,\vect n_k$ of the null space of $\Sigma$, $X-\bmu$ is,
 with probability one, orthogonal to the whole null space. For a symmetric
-matrix the orthogonal complement of the null space is the range, so
+matrix the orthogonal complement of the null space is the range
+(Theorem~3.28 of the companion book, with $\Sigma\T=\Sigma$), so
 $X\in\bmu+\operatorname{range}(\Sigma)$, a subspace of dimension
 $n-k=\operatorname{rank}(\Sigma)$. A proper affine subspace has zero
 volume, and a distribution with a density gives probability zero to every
@@ -375,7 +383,8 @@ quantity (before the measurement), $\bx$ and $\bar P$; a hat marks an
   \z_{t}&=H_t\x_t+\vv_t, & \vv_t&\sim\Normal(\vect0,R_t),
 \end{align*}
 with $\x_0\sim\Normal(\hx_0,P_0)$, $R_t\succ0$, and all noises
-independent of each other and of $\x_0$.
+independent of each other and of $\x_0$. The controls $\uu_t$ are known:
+fixed in advance, or computed from the measurements up to time $t$.
 \end{definition}
 
 \paragraph{The update in one dimension.} The heart of the filter is
@@ -867,11 +876,12 @@ $P_0$ would make the first steps look pessimistic.
 the linear robot (compass heading, GPS fixes with
 $\sigma_{\mathrm{gps}}=8$); grey: the $95\%$ band for $n=2$,
 $[\cnum{nbbandlo},\,\cnum{nbbandhi}]$. Left: the correct $R$, inside the
-band at $\cnum{kfneesinside}\%$ of the steps (a consistent filter leaves a
+band at $\cnum{nbkfneesinside}\%$ of the steps (a consistent filter leaves a
 pointwise $95\%$ band about one step in twenty). Middle: the filter believes that the standard deviation
 of the GPS is 4 times smaller than it is ($R/16$): over-confident by an
-order of magnitude. Right: it believes it is 4 times larger ($16R$):
-pessimistic.}
+order of magnitude (average NEES $\cnum{nbkfneessmall}$ over the run).
+Right: it believes it is 4 times larger ($16R$): pessimistic (average
+NEES $\cnum{nbkfneeslarge}$). Notebook~02 prints these values.}
 \label{fig:kfnees}
 \end{figure}
 
@@ -885,6 +895,9 @@ $\Normal(\vect0,S)$ (Exercise~\ref{ex:innov}), so
 $\y\T S^{-1}\y\sim\chi^2_{\dim\z}$ by the same argument (the \emph{NIS}
 test), and that one only needs the data.
 \end{inwords}
+
+Both tests are the standard consistency checks of tracking; Bar-Shalom,
+Li and Kirubarajan (in the references) treat them at length.
 
 \begin{practice}[\nb{02\_kalman\_filter.ipynb}, \code{kf.py}, \code{metrics.py}]
 \code{KalmanFilter} is the generic filter of \cref{thm:kf}, with the
@@ -948,8 +961,10 @@ optimal estimate is the
   heading for the robot ($q=0.16$, $r=64$). How many past GPS fixes does
   the filter effectively average?
 \item\label{ex:wrongR} A Kalman filter is run with a wrong measurement
-  covariance $R'$ while the true one is $R$. Show that the covariance it
-  reports follows the Riccati recursion with $R'$, while the covariance of
+  covariance $R_{\mathrm f}$ while the true one is $R$. Show that the
+  covariance it
+  reports follows the Riccati recursion with $R_{\mathrm f}$, while the
+  covariance of
   its actual error follows a linear recursion that uses the filter's gain
   and the true $R$; write that recursion. Explain the middle panel of
   \cref{fig:kfnees}.
@@ -1030,7 +1045,7 @@ nothing is ignored; it never makes the estimate worse.
   \bar P_\infty&=\frac{q+\sqrt{q^2+4qr}}{2}
   =\frac{0.16+\sqrt{0.0256+40.96}}{2}=3.28,\\
   K_\infty&=\frac{\bar P_\infty}{\bar P_\infty+r}=\frac{3.28}{3.28+64}
-  =0.049 .
+  =0.0488 .
 \end{align*}
 
 \emph{An exponential moving average.} In steady state the update is
@@ -1046,51 +1061,58 @@ to $K\sum_k(1-K)^k=K/K=1$. This is an \emph{exponential moving average},
 a causal one: only past fixes enter.
 
 \emph{How many fixes.} The weights decay by the factor $1-K$ per step;
-their effective number is about $1/K=1/0.049\approx20$. The variance gives
-the same count: an average of $m$ independent fixes has the variance
-$r/m=64/m$, which equals $P_\infty=\bar P_\infty-q=3.12$ for
-$m=64/3.12\approx20.5$.
+their effective number is about $1/K=1/0.0488\approx20.5$. The variance
+gives the same count, exactly: an average of $m$ independent fixes has
+the variance $r/m=64/m$, which equals $P_\infty=\bar P_\infty-q=3.12$ for
+$m=64/3.12\approx20.5$, and indeed $P_\infty=(1-K)\bar P_\infty=Kr$, so
+$r/P_\infty=1/K$.
 
 \solution{3.4} \emph{What the filter reports.} The filter computes its
 covariances and gains from its own recursion, as if the measurement
-covariance were $R'$:
+covariance were $R_{\mathrm f}$:
 \[
-  \bar P'\mapsto F\bigl(\bar P'-\bar P'H\T(H\bar P'H\T+R')^{-1}H\bar
-  P'\bigr)F\T+Q,\qquad K'=\bar P'H\T(H\bar P'H\T+R')^{-1}.
+  \bar P_{\mathrm f}\mapsto F\bigl(\bar P_{\mathrm f}-\bar P_{\mathrm
+  f}H\T(H\bar P_{\mathrm f}H\T+R_{\mathrm f})^{-1}H\bar
+  P_{\mathrm f}\bigr)F\T+Q,\qquad K_{\mathrm f}=\bar P_{\mathrm f}H\T(H\bar
+  P_{\mathrm f}H\T+R_{\mathrm f})^{-1}.
 \]
-This is the Riccati recursion with $R'$, and $\bar P'$ is what it
-reports.
+This is the Riccati recursion with $R_{\mathrm f}$; the filter reports the
+updated
+covariance $P_{\mathrm f}=(I-K_{\mathrm f}H)\bar P_{\mathrm f}$.
 
 \emph{What its error really is.} Its actual error obeys
-$\x-\hx=(I-K'H)(\x-\bx)-K'\vv$, with the true noise
+$\x-\hx=(I-K_{\mathrm f}H)(\x-\bx)-K_{\mathrm f}\vv$, with the true noise
 $\vv\sim\Normal(\vect0,R)$. \Cref{prop:joseph} holds for any gain, so the
 actual covariance follows the linear recursion
 \[
-  P^{\mathrm{true}}=(I-K'H)\,\bar P^{\mathrm{true}}(I-K'H)\T+K'R{K'}\T,
+  P^{\mathrm{true}}=(I-K_{\mathrm f}H)\,\bar P^{\mathrm{true}}(I-K_{\mathrm
+  f}H)\T+K_{\mathrm f}R{K_{\mathrm f}}\T,
   \qquad\bar P^{\mathrm{true}}\leftarrow FP^{\mathrm{true}}F\T+Q ,
 \]
-with the filter's gain $K'$ and the true $R$.
+with the filter's gain $K_{\mathrm f}$ and the true $R$.
 
 \emph{The middle panel of \cref{fig:kfnees}.} The filter believes
-$R'=R/16$. Take the scalar values of \cref{prop:steady}: $F=H=1$,
+$R_{\mathrm f}=R/16$. Take the scalar values of \cref{prop:steady}: $F=H=1$,
 $q=0.16$, the true $r=64$ and the believed $r'=64/16=4$. The filter's own
 steady state is
 \[
-  \bar P'_\infty=\frac{0.16+\sqrt{0.16^2+4\times0.16\times4}}{2}=0.88,
-  \qquad K'=\frac{0.88}{0.88+4}=0.181,
+  \bar P_{\mathrm
+  f,\infty}=\frac{0.16+\sqrt{0.16^2+4\times0.16\times4}}{2}=0.88,
+  \qquad K_{\mathrm f}=\frac{0.88}{0.88+4}=0.181,
 \]
-against $0.049$ with the right $r$: the filter averages fewer fixes. The
-variance it reports is $P'_\infty=\bar P'_\infty-q=0.88-0.16=0.72$. The
+against $0.0488$ with the right $r$: the filter averages fewer fixes. The
+variance it reports is $P_{\mathrm f,\infty}=\bar P_{\mathrm
+f,\infty}-q=0.88-0.16=0.72$. The
 actual variance $P^{\mathrm{true}}$, written $P$ in the next display, is
 the fixed point of the recursion above:
 \begin{align*}
-  P&=(1-K')^2(P+q)+K'^2r
+  P&=(1-K_{\mathrm f})^2(P+q)+K_{\mathrm f}^2r
   &&\text{fixed point}\\
-  P\bigl(1-(1-K')^2\bigr)&=(1-K')^2q+K'^2r
+  P\bigl(1-(1-K_{\mathrm f})^2\bigr)&=(1-K_{\mathrm f})^2q+K_{\mathrm f}^2r
   &&\text{collect }P\\
   P&=\frac{0.819^2\times0.16+0.181^2\times64}{1-0.819^2}
   =\frac{0.107+2.10}{0.329}\approx6.7
-  &&K'=0.181,
+  &&K_{\mathrm f}=0.181,
 \end{align*}
 about nine times the reported $0.72$. NEES measures the actual error in
 units of the reported covariance, hence values an order of magnitude

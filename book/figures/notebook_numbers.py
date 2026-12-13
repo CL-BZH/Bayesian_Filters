@@ -69,11 +69,16 @@ SPECS = [
     ("nbneesfive", "03", r"average NEES at steps 1, 5, 20: " + NUM + ", " + NUM + ", " + NUM, 2),
     ("nbneestwenty", "03", r"average NEES at steps 1, 5, 20: " + NUM + ", " + NUM + ", " + NUM, 3),
     ("nbneesband", "03", r"first step inside the band: " + NUM, 1),
+    ("nbkfneesinside", "02", r"correct R: average NEES inside the band at " + NUM + "%", 1),
+    ("nbkfneessmall", "02", r"R too small \(sigma / 4\): average NEES inside the band at " + NUM + "% of the steps, mean " + NUM, 2, "{:.0f}"),
+    ("nbkfneeslarge", "02", r"R too large \(sigma x 4\): average NEES inside the band at " + NUM + "% of the steps, mean " + NUM, 2, "{:.1f}"),
+    ("nbneesbelowhi", "03", r"below the upper edge of the band from step " + NUM, 1),
     ("nbseenzero", "03", r"landmarks seen at a step: 0: " + NUM, 1),
     ("nbseenone", "03", r"landmarks seen at a step: .*1: " + NUM, 1),
     ("nbseentwo", "03", r"landmarks seen at a step: .*2: " + NUM, 1),
     ("nbseenthree", "03", r"landmarks seen at a step: .*3: " + NUM, 1),
     ("nbseenfour", "03", r"landmarks seen at a step: .*4: " + NUM, 1),
+    ("nbrhomean", "00", r"mean of rho\s+sqrt\(N\) \* RMS of rho[\s\S]*?\n\s*1000\s+" + NUM, 1, "{:.2f}"),
     # notebook 04
     ("nbukfmeanerr", "04", r"UKF: mean error\s+" + NUM, 1),
     ("nbexactmean", "04", r"exact mean \(" + NUM + r", 0\):\s+EKF " + NUM + r" away,\s+UKF " + NUM, 1),
@@ -89,7 +94,12 @@ SPECS = [
     ("nbukfneesfive", "04", r"UKF: average NEES at steps 1, 5, 20 =\s+" + NUM + r"\s+" + NUM + r"\s+" + NUM, 2),
     ("nbukfneestwenty", "04", r"UKF: average NEES at steps 1, 5, 20 =\s+" + NUM + r"\s+" + NUM + r"\s+" + NUM, 3),
     # notebook 05
-    ("nbessstep", "05", r"SIS: ESS < 2 from step " + NUM, 1),
+    ("nbessstep", "05", r"SIS: ESS first below 2 at step " + NUM, 1),
+    ("nbsisone", "05", r"below 1\.5 from step " + NUM, 1),
+    ("nbpfessmedian", "05", r"PF: ESS median " + NUM, 1),
+    ("nbpfessmin", "05", r"PF: ESS median " + NUM + ", minimum " + NUM, 2),
+    ("nbboxprob", "05", r"with probability (\d\.\d)e-07", 1),
+    ("nbboxexpected", "05", r"expected number of the 5000 uniform particles in the box: " + NUM, 1),
     ("nbresamp", "05", r"PF resampled at " + NUM + "% of the steps", 1),
     ("nbpfekfrmse", "05", r"EKF: RMSE " + NUM + r",\s+" + NUM + r" ms/step\s*\nPF: RMSE " + NUM + r",\s+" + NUM, 1),
     ("nbpfekfms", "05", r"EKF: RMSE " + NUM + r",\s+" + NUM + r" ms/step\s*\nPF: RMSE " + NUM + r",\s+" + NUM, 2),
@@ -128,10 +138,10 @@ for name in ("KF", "EKF", "UKF", "PF"):
         SPECS.append((f"sd{name.lower()}track{col}", "06",
                       r"\n" + name + r"\s+" + NUM + r"\s+" + NUM + r"\s+" + NUM + r"\s+" + NUM + r"\s*\n", c))
 SPECS += [
-    ("sdukfcost", "06", r"\nEKF\s+" + NUM + r"\s+" + NUM + r"\s+" + NUM + r"[\s\S]*?\nUKF\s+" + NUM + r"\s+"
-     + NUM + r"\s+" + NUM, lambda m: f"{round((float(m.group(6)) / float(m.group(3)) - 1) * 10) * 10:.0f}"),
-    ("sdpfcost", "06", r"\nEKF\s+" + NUM + r"\s+" + NUM + r"\s+" + NUM + r"[\s\S]*?\nPF\s+" + NUM + r"\s+"
-     + NUM + r"\s+" + NUM, lambda m: f"{float(m.group(6)) / float(m.group(3)):.0f}"),
+    ("sdukfcost", "06", r"relative to the EKF \(median over the runs\): UKF " + NUM, lambda m: f"{round((float(m.group(1)) - 1) * 10) * 10:.0f}"),
+    ("sdukfratio", "06", r"relative to the EKF \(median over the runs\): UKF " + NUM, 1),
+    ("sdpfcost", "06", r"relative to the EKF \(median over the runs\): UKF " + NUM + ", PF " + NUM, lambda m: f"{float(m.group(2)):.0f}"),
+    ("sdpfratio", "06", r"relative to the EKF \(median over the runs\): UKF " + NUM + ", PF " + NUM, 2),
 ]
 for name in ("EKF", "UKF", "PF"):
     for c, col in enumerate(("rmse", "nees"), start=1):
@@ -164,7 +174,7 @@ for run in (6, 8):
     w = {6: "six", 8: "eight"}[run]
     SPECS += [(f"sdrun{w}start", "06", pat, 1, "{:.0f}"), (f"sdrun{w}ten", "06", pat, 6),
               (f"sdrun{w}five", "06", pat, 7)]
-for name in ("EKF", "PF"):
+for name in ("EKF", "UKF", "PF"):
     for what in ("median", "all"):
         pat, fn = _kidnap(name, what)
         SPECS.append((f"sdkid{name.lower()}{what}", "06", pat, fn))

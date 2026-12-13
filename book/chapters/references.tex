@@ -8,10 +8,14 @@
 \refgroup{Mathematical background}
 \begin{itemize}[nosep,leftmargin=1.5em]
 \item \emph{Advanced Calculus for Machine Learning}, companion book,
-  \url{https://github.com/CL-BZH/advanced-calculus-for-ml}.
+  \url{https://github.com/CL-BZH/advanced-calculus-for-ml}. Calculus,
+  linear algebra and integration results cited by theorem number.
 \item P.~Billingsley, \emph{Probability and Measure}, 3rd ed., Wiley,
-  1995. Characteristic functions and their uniqueness theorem
-  (Theorem~26.2; Section~29 for random vectors).
+  1995. Monotone convergence (Theorem~16.2), the strong law of large
+  numbers (Theorem~22.1), characteristic functions and their uniqueness
+  theorem (Theorem~26.2; Section~29 for random vectors).
+\item F.~S.~Woods, \emph{Advanced Calculus}, Ginn, 1926. Where Feynman
+  learned differentiation under the integral sign (\cref{app:feynman}).
 \end{itemize}
 \refgroup{Textbooks}
 \begin{itemize}[nosep,leftmargin=1.5em]
@@ -50,6 +54,13 @@
 \item D.~Koller and N.~Friedman, \emph{Probabilistic Graphical Models},
   MIT Press, 2009. Bayesian networks and d-separation
   (\cref{app:bayesnet}).
+\item S.~L.~Lauritzen, \emph{Graphical Models}, Oxford University Press,
+  1996. A formal proof of d-separation (cited by Bishop, Section~8.2.2).
+\item B.~D.~O.~Anderson and J.~B.~Moore, \emph{Optimal Filtering},
+  Prentice-Hall, 1979. Cited by Simon and by S\"arkk\"a and Svensson for
+  the convergence of the Riccati recursion (\cref{ch:kalman}).
+\item T.~Kailath, A.~H.~Sayed and B.~Hassibi, \emph{Linear Estimation},
+  Prentice-Hall, 2000. Same (\cref{ch:kalman}).
 \item Y.~Bar-Shalom, X.~R.~Li and T.~Kirubarajan, \emph{Estimation with
   Applications to Tracking and Navigation}, Wiley, 2001. Consistency
   tests (NEES, NIS) and data association.
@@ -57,14 +68,20 @@
 \refgroup{Kalman filters}
 \begin{itemize}[nosep,leftmargin=1.5em]
 \item R.~E.~Kalman, ``A new approach to linear filtering and prediction
-  problems'', \emph{Journal of Basic Engineering} 82(1), 1960.
+  problems'', \emph{Journal of Basic Engineering} 82(1), 1960. The
+  filter of \cref{ch:kalman}.
 \item B.~M.~Bell and F.~W.~Cathey, ``The iterated Kalman filter update as
   a Gauss--Newton method'', \emph{IEEE Transactions on Automatic Control}
-  38(2), 1993.
+  38(2), 1993. The iterated EKF as Gauss--Newton (\cref{ch:ekf}).
 \item S.~J.~Julier and J.~K.~Uhlmann, ``A new extension of the Kalman
-  filter to nonlinear systems'', \emph{Proc.\ SPIE} 3068, 1997.
+  filter to nonlinear systems'', \emph{Proc.\ SPIE} 3068, 1997. The
+  unscented transform and filter. The scaled weights are from
+  S.~J.~Julier, ``The scaled unscented transformation'', \emph{Proc.\
+  American Control Conference}, 2002 (both cited by S\"arkk\"a and
+  Svensson, Section~8.7).
 \item E.~A.~Wan and R.~van der Merwe, ``The unscented Kalman filter for
-  nonlinear estimation'', \emph{Proc.\ IEEE AS-SPCC}, 2000.
+  nonlinear estimation'', \emph{Proc.\ IEEE AS-SPCC}, 2000. The UKF
+  with the parameters $\alpha$, $\beta$, $\kappa$ (\cref{ch:ukf}).
 \item T.~Lefebvre, H.~Bruyninckx and J.~De Schutter, ``Comment on `A new
   method for the nonlinear transformation of means and covariances in
   filters and estimators''', \emph{IEEE Transactions on Automatic Control}
@@ -74,12 +91,16 @@
 \begin{itemize}[nosep,leftmargin=1.5em]
 \item N.~J.~Gordon, D.~J.~Salmond and A.~F.~M.~Smith, ``Novel approach to
   nonlinear/non-Gaussian Bayesian state estimation'', \emph{IEE
-  Proceedings F} 140(2), 1993.
+  Proceedings F} 140(2), 1993. The bootstrap filter (\cref{ch:particle}).
 \item A.~Kong, J.~S.~Liu and W.~H.~Wong, ``Sequential imputations and
   Bayesian missing data problems'', \emph{Journal of the American
-  Statistical Association} 89(425), 1994.
+  Statistical Association} 89(425), 1994. The effective sample size;
+  its delta-method derivation goes back to A.~Kong, ``A note on
+  importance sampling using standardized weights'', Technical Report
+  348, University of Chicago, 1992 (cited by Owen, Section~9.3).
 \item F.~Dellaert, D.~Fox, W.~Burgard and S.~Thrun, ``Monte Carlo
-  localization for mobile robots'', \emph{Proc.\ IEEE ICRA}, 1999.
+  localization for mobile robots'', \emph{Proc.\ IEEE ICRA}, 1999. Monte
+  Carlo localisation (\cref{ch:particle}).
 \item A.~Doucet, S.~Godsill and C.~Andrieu, ``On sequential Monte Carlo
   sampling methods for Bayesian filtering'', \emph{Statistics and
   Computing} 10, 197--208, 2000. Growth of the variance of the weights
@@ -89,14 +110,17 @@
   Nonlinear Filtering}, Oxford University Press, 2011 (version 1.1 of
   the technical report, Dec.~2008). Bias of self-normalised importance
   sampling (Section~3.2), resampling (Section~3.4), central limit theorem
-  (Section~3.6).
+  (Section~3.6), with proofs in P.~Del Moral, \emph{Feynman--Kac
+  Formulae}, Springer, 2004, Chapter~9 (cited there).
 \item R.~Douc, O.~Capp\'e and E.~Moulines, ``Comparison of resampling schemes
-  for particle filtering'', \emph{Proc.\ ISPA}, 2005.
+  for particle filtering'', \emph{Proc.\ ISPA}, 2005. Variance of
+  resampling schemes (\cref{ch:particle}).
 \end{itemize}
 \refgroup{Smoothing and factor graphs}
 \begin{itemize}[nosep,leftmargin=1.5em]
 \item F.~Dellaert and M.~Kaess, ``Factor graphs for robot perception'',
-  \emph{Foundations and Trends in Robotics} 6(1--2), 2017.
+  \emph{Foundations and Trends in Robotics} 6(1--2), 2017. Smoothing over
+  factor graphs (\cref{sec:smoothing}).
 \item \emph{Visual SLAM for an Autonomous Lawnmower}, companion course,
   \url{https://github.com/CL-BZH/vslam-course}.
 \end{itemize}

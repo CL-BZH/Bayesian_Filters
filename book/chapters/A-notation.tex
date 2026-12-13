@@ -25,7 +25,7 @@ $\x_{0:t}$, $\z_{1:t}$ & the sequences $(\x_0,\dots,\x_t)$ (the
 $\theta'=\theta+\delta$, $\p'$ & intended heading and position after one
   step & \\
 $\varphi$, $d$, $\q$ & actual heading, distance driven and position after
-  one step & \\
+  one step (in \cref{ch:particle}, $\varphi$ is a test function) & \\
 $e_\parallel$, $e_\perp$, $e_\theta$ & errors along the heading, sideways,
   and in heading & \\
 $\bepsilon_t=(\varepsilon_s,\varepsilon_\delta)$ & control noise (on the
@@ -43,7 +43,13 @@ $\w_t$, $\vv_t$ & motion and measurement noise of that model,
 $\psi_t$ & heading during the drive of step $t$ (in the grid filter, the
   compass reading) & \code{run.z\_compass[t]}\\
 $\pi_t$ & rule computing the control from the measurements,
-  $\uu_t=\pi_t(\z_{1:t})$ & \\
+  $\uu_t=\pi_t(\z_{1:t})$ (in \cref{ch:particle}, $\pi$ alone is a target
+  distribution) & \\
+$\mathcal C_t$ & controller of the closed loop, $\uu_t=\mathcal C_t(\hx_{0:t})$
+  (\cref{sec:closedloop}) & \\
+$\z_t=\p_t+\vv_t$, $c_t=\wrap(\theta_t+\nu_t)$ & GPS fix and compass
+  reading (\cref{sec:sensors}), with $\sigma_{\mathrm{gps}}$ and
+  $\sigma_c$ & \code{run.z\_gps}, \code{run.z\_compass}\\
 $n_\ell$, $\bell_j$ & number of landmarks; position of landmark $j$ &
   \code{world.n\_landmarks}, \code{world.landmarks[j]}\\
 $h_j$, $H$ & range--bearing model and its Jacobian &
@@ -51,6 +57,14 @@ $h_j$, $H$ & range--bearing model and its Jacobian &
 $R_1=\diag(\sigma_r^2,\sigma_\phi^2)$ & noise of one range--bearing pair &
   \code{world.range\_bearing\_cov}\\
 $\z_t$ & measurement taken at $\x_t$ & \code{run.z\_rb[t-1]}\\
+$\vv_t$ & measurement noise, of whichever sensor is used & \\
+$\mathcal M$ & reflection across the line through two landmarks
+  (\cref{prop:mirror}) & \\
+$\eta_t$ & normaliser of the Bayes update (\cref{thm:bayes}) & \\
+$\Normal(\x;\bmu,\Sigma)$ & Gaussian density with mean $\bmu$ and
+  covariance $\Sigma$ at $\x$ & \\
+$\E$, $\Var$, $\Pr$, $\tr$, $\mathbf 1_E$ & expectation, variance,
+  probability, trace, indicator of a set $E$ & \\
 $p(a)$, $p(a\mid b)$ & distribution of $a$ (given $b$), written as a
   density (\cref{sec:assumptions}) & \\
 $\Cov(X,Y)$, $\Cov(X)$ & cross-covariance and covariance matrices & \\
@@ -65,15 +79,33 @@ $\hx_0$, $P_0$ & initial estimate and its covariance;
   $P_0=\diag(\sigma_{xy}^2,\sigma_{xy}^2,\sigma_\theta^2)$ in the
   uncertain-start runs & \\
 $\y$, $S$, $K$ & innovation, its covariance, gain & \\
+$P_\infty$, $\bar P_\infty$ & steady-state updated and predicted
+  covariances (\cref{prop:steady}) & \\
+$\x^{(i)}$, $K^{(i)}$, $H^{(i)}$ & in \cref{prop:gaussnewton}: the $i$-th
+  Gauss--Newton iterate and its gain and Jacobian & \\
 $\chi_j$, $W^{(m)}_j$, $W^{(c)}_j$ & sigma points and weights &
   \code{sigma\_points}, \code{merwe\_weights}\\
+$\alpha$, $\beta$, $\kappa$, $\lambda$ & parameters of the sigma points,
+  $\lambda=\alpha^2(n+\kappa)-n$ (\cref{def:sigma}) & \\
+$\hat\bmu_Y$, $\hat\Sigma_Y$ & unscented mean and covariance of $Y=g(X)$
+  & \code{unscented\_transform}\\
+$\tilde H$, $\Omega$ & statistically linearised measurement matrix and the
+  added noise (\cref{thm:slr}) & \\
 $N$, $\x^{(i)}$, $w^{(i)}$ & number of particles; particle $i$ and its
   normalised weight & \code{pf.particles}, \code{pf.weights}\\
 $\ESS$ & effective sample size & \code{effective\_sample\_size}\\
+$q$, $\varpi_t$ & proposal; posterior of the path (\cref{ch:particle}) & \\
+$N_i$ & number of copies of particle $i$ after resampling & \\
+$\hat\ell_t$, $w_{\mathrm{slow}}$, $w_{\mathrm{fast}}$ & estimated
+  predictive likelihood and its two averages (\cref{def:amcl}) &
+  \code{pf.w\_slow}, \code{pf.w\_fast}\\
+$m_t$ & fraction of the particles in one mode
+  (\cref{prop:wrightfisher}) & \\
 $\NEES_t$ & $(\x_t-\hx_t)\T P_t^{-1}(\x_t-\hx_t)$, heading difference
   wrapped & \code{nees}\\
 NIS & $\y\T S^{-1}\y$, the same test on the innovation & \\
-$J$ & least-squares cost of a trajectory (\cref{sec:smoothing}) & \\
+$J$ & least-squares cost: of one update (\cref{prop:gaussnewton}), of a
+  trajectory (\cref{sec:smoothing}) & \\
 $\wrap$ & reduction of an angle to $[-\pi,\pi)$ & \code{wrap\_angle}\\
 $\operatorname{atan2}(y,x)$ & angle of the vector $(x,y)$ from the
   $x$-axis, in $(-\pi,\pi]$ & \code{np.arctan2}\\

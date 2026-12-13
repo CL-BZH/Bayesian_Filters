@@ -16,14 +16,14 @@ For the pose $\x=(p^x,p^y,\theta)$, the control $\uu=(s,\delta)$,
 $\theta'=\theta+\delta$, and a landmark at $\bell$ with $\vect d=\bell-\p
 =(d_x,d_y)\neq\vect0$, $q=\norm{\vect d}^2$, away from the jumps of
 $\wrap$:
-\[
+\begin{gather*}
   F=\frac{\partial f}{\partial\x}=\begin{pmatrix}1&0&-s\sin\theta'\\
-  0&1&s\cos\theta'\\0&0&1\end{pmatrix},\quad
+  0&1&s\cos\theta'\\0&0&1\end{pmatrix},\qquad
   V=\frac{\partial f}{\partial\uu}=\begin{pmatrix}\cos\theta'&
-  -s\sin\theta'\\\sin\theta'&s\cos\theta'\\0&1\end{pmatrix},\quad
+  -s\sin\theta'\\\sin\theta'&s\cos\theta'\\0&1\end{pmatrix},\\
   H=\frac{\partial h}{\partial\x}=\begin{pmatrix}-d_x/\sqrt q&-d_y/\sqrt q
   &0\\ d_y/q&-d_x/q&-1\end{pmatrix}.
-\]
+\end{gather*}
 \esswords{moving towards the landmark shortens the range by the distance
 moved; moving by $a$ across the line of sight turns it by about $a/r$;
 turning the robot by $\Delta\theta$ turns the bearing by $-\Delta\theta$.}

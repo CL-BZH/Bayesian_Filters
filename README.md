@@ -23,7 +23,8 @@ and ends with a comparison of the filters, a closed-loop experiment and the step
 The LaTeX sources are in `book/`; `make book` compiles it and `make figures` regenerates its
 figures from the `bayesian_filters` package, with the notebooks' random seeds. Every number
 that the book quotes from a computation is printed by a notebook or by the figure script and
-read into the book by `make numbers`, so it cannot drift from the code.
+read into the book (`make figures` writes the figure script's numbers, `make numbers` reads the
+notebooks' outputs), so it cannot drift from the code.
 
 [`book/essentials.pdf`](book/essentials.pdf) is a short companion volume: chapter by chapter,
 what to retain (definitions, results, methods, the proofs worth knowing, classic examples,
@@ -49,7 +50,7 @@ Read them in order. Each one derives its filter, implements it, and tests it on 
 
 | Scenario | EKF | UKF | PF |
 |---|---|---|---|
-| Tracking, landmarks identified | RMSE 1.16, cheapest | RMSE 1.16, about 1.6× the EKF's time | RMSE 1.22, about 8× the EKF's time |
+| Tracking, landmarks identified | RMSE 1.16, cheapest | RMSE 1.16, about 1.7× the EKF's time | RMSE 1.22, about 8× the EKF's time |
 | Uncertain start | converges, over-confident at first | converges, consistent | needs no guess, converges slower |
 | Kidnapped, landmarks identified | recovers in ~66 steps (median) | same as EKF | recovers in ~21 steps (augmented MCL) |
 | Kidnapped, landmarks **not** identified | lost in 3 of 8 runs | — | lost in 0 of 8 runs |
