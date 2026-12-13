@@ -311,6 +311,10 @@ $\x^\star_{0:T}$ that minimises
 has $\x^\star_T=\hx_T$, the Kalman filter's estimate at time $T$.
 \end{proposition}
 
+Barfoot (Sections~3.1 and~3.3.1, in the references) derives the same
+result the other way round, by factoring the batch solution into a
+forward pass, which is the Kalman filter, and a backward one.
+
 \begin{proof}
 Since $P_0$, the $Q_t$ and the $R_t$ are invertible, every factor below
 has a density. By Bayes' rule the posterior of the trajectory,

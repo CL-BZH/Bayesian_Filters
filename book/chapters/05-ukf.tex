@@ -182,10 +182,13 @@ curvature show up in the results.
 
 The covariance $\hat\Sigma_Y$ is correct to first order, like the EKF's, and
 captures part of the higher-order terms; $\beta$ adds information about
-the fourth moment. (These statements are not proved here; they are the claims
-of Julier and
-Uhlmann, and of Wan and van der Merwe, in the references, who introduced
-the transform and its scaled weights. The next example
+the fourth moment. (These statements are not proved here. S\"arkk\"a and
+Svensson, Section~8.7, state them: the mean is exact for polynomials of
+degree up to three, the covariance only for polynomials of degree one,
+and some fourth-order terms of the covariance can be matched by the
+choice of the parameters; they trace the transform to Julier and Uhlmann
+and the scaled weights to Julier, 2002. See also Wan and van der Merwe
+in the references. The next example
 can be checked by hand.) For $y=x^2$ with $x\sim\Normal(\mu,\sigma^2)$, the
 choice $\alpha=1$, $\beta=2$, $\kappa=0$ gives both the mean
 $\mu^2+\sigma^2$ and the variance $4\mu^2\sigma^2+2\sigma^4$
@@ -328,7 +331,8 @@ distribution.}
 \end{figure}
 
 \begin{theorem}{The UKF update is a Kalman update with an inflated $R$}{slr}
-(Lefebvre, Bruyninckx and De Schutter, in the references.)
+(Lefebvre, Bruyninckx and De Schutter, in the references; S\"arkk\"a and
+Svensson, Sections~9.5 and~9.6.)
 Assume all $W^{(c)}_j\ge0$. Define the \emph{statistically linearised}
 measurement matrix $\tilde H=P_{xz}\T\bar P^{-1}$ and the residuals
 $\vect\zeta_j=Z_j-\hat\z-\tilde H(\chi_j-\bx)$. Then

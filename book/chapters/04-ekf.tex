@@ -435,7 +435,9 @@ resulting linear least-squares problem exactly, and repeat from the
 solution.
 
 \begin{proposition}{EKF and iterated EKF updates are Gauss--Newton steps}{gaussnewton}
-The posterior mode of $\Normal(\x;\bx,\bar P)\,\Normal(\z;h(\x),R)$
+(Bell and Cathey, in the references; S\"arkk\"a and Svensson,
+Section~7.4.) The posterior mode of $\Normal(\x;\bx,\bar
+P)\,\Normal(\z;h(\x),R)$
 minimises
 \[
   J(\x)=\tfrac12\norm{\x-\bx}_{\bar P}^2+\tfrac12\norm{\z-h(\x)}_R^2,
@@ -492,7 +494,9 @@ stopped after the first iteration. When the estimate is far from the
 truth, one step is not enough; iterating, with re-linearisation at each
 step, gets closer to the posterior mode when it converges (Gauss--Newton
 without step control need not converge; see Bell and Cathey in the
-references). That mode is the one of the Gaussian predicted belief times
+references, and S\"arkk\"a and Svensson, Sections~7.4 and~7.5, for
+iterations with step control). That mode is the one of the Gaussian predicted
+belief times
 the likelihood. This is also the bridge to
 modern SLAM, which solves the same least-squares problem for a whole
 trajectory at once (Chapter~\ref{ch:choosing}).

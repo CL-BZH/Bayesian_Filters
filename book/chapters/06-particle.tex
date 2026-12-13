@@ -17,7 +17,8 @@ effort where the probability is. The cloud can take any shape
 without linearisation; the motion model only needs to be \emph{sampled},
 which suits its degenerate transition (\cref{prop:degenerate}). Applied to
 robot localisation this is \emph{Monte Carlo localisation} (Dellaert,
-Fox, Burgard and Thrun, in the references). This chapter
+Fox, Burgard and Thrun, in the references; Thrun, Burgard and Fox,
+Section~8.3 and Table~8.2). This chapter
 derives it from importance sampling, then studies its three failure
 modes---weight degeneracy, sample impoverishment and mode collapse---and
 the standard remedies.
@@ -111,7 +112,8 @@ The self-normalised estimate is
 biased for finite $N$
 (Exercise~\ref{ex:isbias}), but the bias is $O(1/N)$ and vanishes as $N$
 grows (a second-order expansion of the ratio; not proved here, see Doucet
-and Johansen in the references).
+and Johansen in the references; Murphy, Section~11.5.2, states that the
+bias vanishes as $N$ grows).
 
 \section{From the Bayes filter to particles}
 
@@ -225,7 +227,8 @@ and the weighted covariance of the cloud.
 \end{definition}
 
 With resampling at every step, this is the \emph{bootstrap filter} of
-Gordon, Salmond and Smith (in the references).
+Gordon, Salmond and Smith (in the references; S\"arkk\"a and Svensson,
+Section~11.5, Algorithm~11.9).
 
 The implementation departs from this definition in three ways, all common
 in practice. It propagates the particles with a motion noise inflated by
@@ -275,7 +278,9 @@ For normalised weights, $\ESS=1/\sum_i(w^{(i)})^2\in[1,N]$.
 $\ESS=N$ when all the weights are equal and $\ESS=1$ when one particle
 carries all the weight (Exercise~\ref{ex:ess}). It approximates the number
 of independent samples drawn directly from the target that would give the
-same variance (Kong, Liu and Wong, in the references):
+same variance (Kong, Liu and Wong, in the references; S\"arkk\"a and
+Svensson, Section~11.5, equation (11.31), and Murphy, Section~13.2.5,
+use the same quantity to decide when to resample):
 a first-order expansion of the ratio that defines $\hat\varphi_N$ (the
 delta method), together with the further approximation that the weights
 are uncorrelated with $(\varphi-\E_\pi\varphi)^2$, gives
@@ -367,7 +372,8 @@ probability $\zeta_i$, hence the variance $\zeta_i(1-\zeta_i)$.
 \end{proof}
 
 Douc, Capp\'e and Moulines (in the references) compare these and other
-resampling schemes.
+resampling schemes; S\"arkk\"a and Svensson, Section~11.4 (Algorithms
+11.3 to 11.7), and Murphy, Section~13.2.4, describe them.
 
 \begin{figure}[ht]
 \centering
@@ -627,7 +633,8 @@ $\varphi(\x)=p(\z_{t+1}\mid\x)$, which is
 bounded, and the target $\belbar$; the identification of the limit is
 \cref{prop:evidence}. A resampled and propagated cloud is not a set of
 independent draws, and its consistency is a theorem of its own, not proved
-here (see Doucet and Johansen in the references).
+here (see Doucet and Johansen in the references; Simon, Section~15.4,
+states the convergence of the particle filter as $N\to\infty$).
 \end{proof}
 
 The idea of \emph{augmented} Monte Carlo localisation is to watch this
@@ -654,8 +661,10 @@ and replace each particle, with probability $p$, by a pose drawn
 uniformly over the lawn.
 \end{definition}
 
-This is the method of Thrun, Burgard and Fox (in the references), stated
-in their notation, whose averages are written $w_{\mathrm{slow}}$ and
+This is the method of Thrun, Burgard and Fox (in the references,
+Section~8.3.5, Table~8.3, with the injection probability of their
+equation~(8.5)), stated in their notation, whose averages are written
+$w_{\mathrm{slow}}$ and
 $w_{\mathrm{fast}}$ although they are not particle weights.
 
 When the measurements suddenly become hard to explain, the fast average

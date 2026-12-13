@@ -104,8 +104,9 @@ about it.
 \begin{itemize}[nosep]
   \item A distribution is determined by its characteristic function: two
         random vectors with the same characteristic function have the
-        same distribution (the uniqueness theorem of probability; see
-        Billingsley in the references).
+        same distribution (the uniqueness theorem of probability:
+        Billingsley, Theorem~26.2 for a random variable, and Section~29,
+        after the inversion formula (29.3), for a random vector).
   \item For a scalar Gaussian $G$ with mean $m$ and variance $v$, and a
         number $u$, $\E[e^{\ii uG}]=e^{\ii um-u^2v/2}$. For $m=0$ and
         $v=1$ this is computed in \cref{sec:feyn-complex}; in general
@@ -685,8 +686,15 @@ unique positive semi-definite fixed point. (The conditions are called
 detectability and
 stabilisability. Roughly: the sensor sees every direction of the state in
 which the error would otherwise grow, and the noise $Q$ excites every such
-direction. The general result is not proved here; see Bar-Shalom, Li and
-Kirubarajan in the references.) The scalar case can be solved by hand, and
+direction. The general result is not proved here. Simon, Section~7.3,
+Theorem~23, states that under these two conditions the fixed-point
+equation, the \emph{discrete algebraic Riccati equation}, has a unique
+positive semi-definite solution, and that the filter built on it is
+stable; S\"arkk\"a and Svensson, Section~6.3, state the convergence of
+$P_t$ to its steady-state value. Both point to Anderson and Moore,
+\emph{Optimal Filtering}, 1979, and to Kailath, Sayed and Hassibi,
+\emph{Linear Estimation}, 2000, for the proofs.) The scalar case can be solved
+by hand, and
 \cref{fig:riccati} shows the convergence.
 
 \begin{proposition}{Steady state of a random walk observed in noise}{steady}
