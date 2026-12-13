@@ -6,7 +6,7 @@ integrable function bounds the derivative of the integrand for all values
 of the parameter. The device gives $\E[\cos\theta]=e^{-\sigma^2/2}$ for a
 Gaussian angle, used throughout the book, and the Gaussian moments.}
 
-\begin{essthm}[3]{Differentiation under the integral sign}{prop:diffint}
+\begin{essthm}[2]{Differentiation under the integral sign}{prop:diffint}
 Let $J$ be an open interval, $S\subset\R$ and $f:J\times S\to\R$ with
 (1) $x\mapsto f(a,x)$ integrable on $S$ for each $a\in J$; (2)
 $a\mapsto f(a,x)$ differentiable on $J$ for each $x\in S$; (3) an
@@ -24,13 +24,20 @@ $\abs{q_n}\le g$ for one integrable $g$, then $q$ is integrable and
 $\int_Sq_n\to\int_Sq$.
 \end{essthm}
 
-\begin{essex}[2]{When (3) fails}{fig:feynescape}
-$f(a,x)=a^3x\,e^{-a^2x^2}$ on $S=(0,\infty)$, $J=(-1,1)$: $F(a)=a/2$, so
-$F'(0)=\tfrac12$, but $\partial_af(0,x)=0$ for every $x$. The derivative
+\begin{essex}[2]{When the domination fails}{fig:feynescape}
+Take $f(a,x)=a^3x\,e^{-a^2x^2}$ on $S=(0,\infty)$ and $J=(-1,1)$, so that
+hypothesis (3) of Proposition~\bk{prop:diffint} fails. Then $F(a)=a/2$
+and $F'(0)=\tfrac12$, but $\partial_af(0,x)=0$ for every $x$. The derivative
 is a bump that moves off to infinity as $a\to0$: no integrable $g$ bounds
 it. And $\int_0^\infty\sin(ax)/x\,\mathrm dx$ is only an improper
 integral, to which the rule does not apply.
 \end{essex}
+
+\essfig[0.85\linewidth]{figures/appD_escape.pdf}{(a) The derivative
+$\partial_af(a,\cdot)$ for $a=0.4$, $0.2$, $0.1$, $0.05$: the same bump,
+lower and wider each time, moving off to the right. (b) Its integral is
+$\tfrac12$ for every $a\ne0$, but $0$ at $a=0$ (book,
+Figure~\bk{fig:feynescape}).}
 
 \begin{essmethod}[3]{Feynman's trick}
 To compute one number $I$ given as an integral:
@@ -47,19 +54,22 @@ To compute one number $I$ given as an integral:
 \end{essmethod}
 
 \begin{essex}[3]{The mean of the cosine of a Gaussian angle}{sec:feyn-ode}
-For $\theta\sim\Normal(0,\sigma^2)$, let $F(a)=\E[\cos(a\theta)]$. Then
-$F'(a)=-\E[\theta\sin(a\theta)]=-a\sigma^2F(a)$ (integration by parts
-against the Gaussian density), $F(0)=1$, so
+For $\theta\sim\Normal(0,\sigma^2)$, let $m(a)=\E[\cos(a\theta)]$. Then
+$m'(a)=-\E[\theta\sin(a\theta)]=-a\sigma^2m(a)$ (integration by parts
+against the Gaussian density), $m(0)=1$, so
 $\E[\cos(a\theta)]=e^{-a^2\sigma^2/2}$ and $\E[\cos\theta]=
 e^{-\sigma^2/2}$; $\E[\sin(a\theta)]=0$ by symmetry. The complex route
 gives both at once: $\E[e^{\ii a\theta}]=e^{-a^2\sigma^2/2}$
-(\bk{sec:feyn-complex}).
+(\S\bk{sec:feyn-complex}).
 \end{essex}
 
 \begin{essex}[2]{Two more examples}{ex:lntwo}
-$\int_0^1\frac{x-1}{\ln x}\,\mathrm dx=\ln2$: with $F(a)=\int_0^1\frac{x^a
--1}{\ln x}\,\mathrm dx$, $F'(a)=\frac1{a+1}$ and $F(0)=0$. The moments of
-$\theta\sim\Normal(0,\sigma^2)$: $\E[\theta^{2k}]=1\cdot3\cdots(2k-1)\,
-\sigma^{2k}$, so $\E[\theta^4]=3\sigma^4$; the odd moments are $0$
-(\bk{ex:gaussmoments}).
+The integral $\int_0^1\frac{x-1}{\ln x}\,\mathrm dx$ is $\ln2$: with
+$F(a)=\int_0^1\frac{x^a-1}{\ln x}\,\mathrm dx$, one finds
+$F'(a)=\frac1{a+1}$ and $F(0)=0$. The moments of a Gaussian
+$\theta\sim\Normal(0,\sigma^2)$ follow the same way:
+$\E[\theta^{2k}]=1\cdot3\cdots(2k-1)\,\sigma^{2k}$, so
+$\E[\theta^4]=3\sigma^4$, and the odd moments are $0$
+(\bk{ex:gaussmoments}). The basic integral behind them is
+$\int_\R e^{-ax^2}\,\mathrm dx=\sqrt{\pi/a}$ for $a>0$.
 \end{essex}

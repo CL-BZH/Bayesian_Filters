@@ -10,7 +10,7 @@
 \colorlet{bookexample}{black!55}
 \colorlet{bookkey}{violet!75!black}
 \colorlet{bookintuition}{wordsgreen}
-\colorlet{bookpitfall}{red!70!black}
+\colorlet{bookpitfall}{orange!80!black}
 \colorlet{booksummary}{codegrey}
 % =====================================================================
 %  essentials.tex -- layout of the "Essentials" volume of a book of the
@@ -29,6 +29,7 @@
 %  Writing rules (see also STYLE.md): one column; every box is readable on
 %  its own, in full sentences, with its setting and all its hypotheses;
 %  the book reference in the corner is a pointer, never a prerequisite.
+\usepackage{xstring}
 \newgeometry{margin=2.2cm,top=2.2cm,bottom=2.2cm,headheight=14pt}
 
 % ---------- stars --------------------------------------------------------
@@ -49,7 +50,13 @@
 % \bk{label}: the number of a result of the book (prefix book- added).
 \newcommand{\bk}[1]{\ref*{book-#1}}
 % \bkp{label}: number and page, for the corner of a box.
-\newcommand{\bkp}[1]{\ifblank{#1}{}{\ref*{book-#1}, p.~\pageref*{book-#1}}}
+% The kind of a label is shown in front of its number, so that a section,
+% a figure or an appendix is not mistaken for a result of the same number.
+\newcommand{\bkkind}[1]{\IfBeginWith{#1}{sec:}{\S}{%
+  \IfBeginWith{#1}{fig:}{Fig.~}{\IfBeginWith{#1}{app:}{App.~}{%
+  \IfBeginWith{#1}{ch:}{Ch.~}{\IfBeginWith{#1}{eq:}{Eq.~}{}}}}}}
+\newcommand{\bkp}[1]{\ifblank{#1}{}{\bkkind{#1}\ref*{book-#1},
+  p.~\pageref*{book-#1}}}
 % \exr{label}: an exercise of the book.
 \newcommand{\exr}[1]{Ex.~\ref*{book-#1}}
 
@@ -78,7 +85,8 @@
 \newtcolorbox{essexercises}{essbox=booksummary,
   title={Typical exercises}}
 
-% "In words": one line of meaning under a statement (\inwords is the\n% books box, so the one-line version is \esswords here).
+% "In words": one line of meaning under a statement (\inwords is the
+% book's box, so the one-line version is \esswords here).
 \newcommand{\esswords}[1]{\par\smallskip
   {\color{bookintuition}\textit{In words:}} #1}
 
@@ -90,11 +98,12 @@
 \newcommand{\esschapter}[3]{%
   \clearpage
   \phantomsection
+  \IfBeginWith{#1}{app:}{\def\esskind{Appendix}}{\def\esskind{Chapter}}%
   \addcontentsline{toc}{chapter}{\ref*{book-#1}\enspace #2}%
-  \markboth{Chapter~\ref*{book-#1}. #2}{Chapter~\ref*{book-#1}. #2}%
-  \noindent{\color{bookaccent}\scshape Chapter~\ref*{book-#1}}
-  \hfill{\footnotesize book p.~\pageref*{book-#1}}\par
-  \noindent{\LARGE\bfseries #2}\par\smallskip
+  \markboth{\esskind~\ref*{book-#1}. #2}{\esskind~\ref*{book-#1}. #2}%
+  \noindent{\color{bookaccent}\scshape \esskind~\ref*{book-#1}}
+  \hfill{\footnotesize book p.~\pageref*{book-#1}}\par\vspace{2pt}
+  \noindent{\LARGE\bfseries #2\par}\smallskip
   \noindent{\color{bookaccent}\rule{\linewidth}{0.8pt}}\par
   \noindent{\small\itshape #3}\par\medskip}
 
@@ -106,11 +115,16 @@
 
 % \essfig[width]{file}{caption}: a figure of the book, or a small drawing,
 % inside the flow of a chapter (not floating), with a short caption.
-\newcommand{\essfig}[3][0.8\linewidth]{\par\medskip
-  \begin{center}\includegraphics[width=#1]{#2}\par\smallskip
+\newcommand{\essfig}[3][0.8\linewidth]{\par\medskip\noindent
+  \begin{minipage}{\linewidth}\centering
+  \includegraphics[width=#1]{#2}\par\smallskip
   \begin{minipage}{0.9\linewidth}\small\itshape #3\end{minipage}
-  \end{center}\medskip}
+  \end{minipage}\par\medskip}
 % \esstikz{tikz code}{caption}: the same for a TikZ drawing.
-\newcommand{\esstikz}[2]{\par\medskip\begin{center}#1\par\smallskip
+\newcommand{\esstikz}[2]{\par\medskip\noindent
+  \begin{minipage}{\linewidth}\centering #1\par\smallskip
   \begin{minipage}{0.9\linewidth}\small\itshape #2\end{minipage}
-  \end{center}\medskip}
+  \end{minipage}\par\medskip}
+
+% pages are not stretched to a flush bottom
+\raggedbottom

@@ -183,7 +183,8 @@ $q_{t+1}(\x_{0:t+1})=q_t(\x_{0:t})\,p(\x_{t+1}\mid\x_t,\uu_t)$, starting
 from $q_0=\varpi_0=p(\x_0)$, so that the first weights are all equal,
 $\tilde w_0=1$.
 
-\begin{proposition}{Sequential importance sampling with the motion proposal}{sis}
+\begin{proposition}{Sequential importance sampling with the motion proposal}%
+  {sis}
 With this proposal, the weights obey
 \[
   \tilde w_{t+1}(\x_{0:t+1})\propto\tilde w_t(\x_{0:t})\;
@@ -276,6 +277,7 @@ weights, break as soon as the number of visible landmarks or the noise
 level changes.
 
 \section{Weight degeneracy}
+\label{sec:degeneracy}
 
 At each update the weights are multiplied by likelihoods, and after a few
 updates they become very uneven: a few particles carry almost all the
@@ -567,7 +569,8 @@ The drift has a simple explanation, which needs one notion. A
 present value, is the present value: it has no tendency to go up or down,
 but it does fluctuate.
 
-\begin{proposition}{Mode masses are martingales with absorbing ends}{wrightfisher}
+\begin{proposition}{Mode masses are martingales with absorbing ends}%
+  {wrightfisher}
 Idealise the situation: two modes $A$ and $B$ whose particles all have
 the same likelihood, so that the weights stay equal, and multinomial
 resampling at every step. Let

@@ -1574,6 +1574,7 @@ $23^\circ$ to its left. Without noise the sensor returns $(5,\,0.404)$.
 \end{example}
 
 \subsection{Other sensors, and which landmark is which}
+\label{sec:othersensors}
 
 Two simpler sensors are used in Chapters~\ref{ch:bayes}
 and~\ref{ch:kalman}: a \emph{GPS-like position fix}
@@ -1618,7 +1619,8 @@ the robot from $\x_t$ to $\x_{t+1}$, and the measurement $\z_{t+1}$ is
 taken at $\x_{t+1}$ (the code stores it at index $t$ of its measurement
 arrays, \cref{app:notation}). There is no measurement at the start pose $\x_0$.
 
-\begin{definition}{Markov state and conditionally independent measurements}{markov}
+\begin{definition}{Markov state and conditionally independent measurements}%
+  {markov}
 \begin{enumerate}[label=(A\arabic*),nosep]
 \item\label{A1} \emph{Markov motion}: given $\x_{t}$ and $\uu_t$, the
   next state is independent of all earlier states, controls and
@@ -2650,7 +2652,8 @@ product of the sum with itself, and using $\norm{\vect\omega_j}^2=1$,
   =\sum_{j\neq k}\cos(\theta_j-\theta_k),
 \end{gather*}
 the last form by the subtraction formula, since
-$\vect\omega_j\T\vect\omega_k=\cos\theta_j\cos\theta_k+\sin\theta_j\sin\theta_k$.
+$\vect\omega_j\T\vect\omega_k=\cos\theta_j\cos\theta_k
++\sin\theta_j\sin\theta_k$.
 Hence
 \[
   \varrho=\frac1N\sqrt{N+X},\qquad \varrho^2=\frac{N+X}{N^2}.

@@ -46,12 +46,12 @@ whatever the value $\y$.}
 \end{essthm}
 
 \begin{essproof}[3]{Remove from $X$ what $Y$ explains}{thm:conditioning}
-Let $Z=X-\Sigma_{xy}\Sigma_{yy}^{-1}Y$. Then $\Cov(Z,Y)=\Sigma_{xy}-
-\Sigma_{xy}\Sigma_{yy}^{-1}\Sigma_{yy}=0$, and $(Z,Y)$ is jointly Gaussian
-(an affine map of $(X,Y)$), so $Z$ is independent of $Y$. Given $Y=\y$,
-$X=Z+\Sigma_{xy}\Sigma_{yy}^{-1}\y$ with $Z$ unchanged: its mean is
-$\bmu_x-\Sigma_{xy}\Sigma_{yy}^{-1}\bmu_y$ and its covariance
-$\Sigma_{xx}-\Sigma_{xy}\Sigma_{yy}^{-1}\Sigma_{yx}$.
+With $K=\Sigma_{xy}\Sigma_{yy}^{-1}$, split $X$ into a part explained by
+$Y$ and the remainder $E=X-\bmu_x-K(Y-\bmu_y)$. Then $\Cov(E,Y)=
+\Sigma_{xy}-K\Sigma_{yy}=0$, and $(E,Y)$ is jointly Gaussian (an affine map
+of $(X,Y)$), so $E$ is independent of $Y$. Given $Y=\y$,
+$X=\bmu_x+K(\y-\bmu_y)+E$ with $E$ unchanged: of mean $\vect0$ and
+covariance $\Sigma_{xx}-K\Sigma_{yx}$.
 \end{essproof}
 
 \essfig[0.85\linewidth]{figures/ch03_gaussian.pdf}{Left: a slice of a joint
@@ -63,11 +63,13 @@ $\Normal(1.6,0.8)$ (book, Figure~\bk{fig:gaussian}).}
 \esssection{The filter}
 
 \begin{essdef}[3]{Linear-Gaussian model}{def:lgmodel}
-$\x_{t+1}=F_t\x_t+B_t\uu_t+\w_t$, $\w_t\sim\Normal(\vect0,Q_t)$;
-$\z_t=H_t\x_t+\vv_t$, $\vv_t\sim\Normal(\vect0,R_t)$, $R_t\succ0$;
-$\x_0\sim\Normal(\hx_0,P_0)$; all noises independent of one another and of
-$\x_0$. A hat ($\hx$, $P$) marks the updated belief, a bar ($\bx$,
-$\bar P$) the predicted one.
+The state moves as $\x_{t+1}=F_t\x_t+B_t\uu_t+\w_t$ with
+$\w_t\sim\Normal(\vect0,Q_t)$, and is measured as $\z_t=H_t\x_t+\vv_t$
+with $\vv_t\sim\Normal(\vect0,R_t)$, $R_t\succ0$. The start is
+$\x_0\sim\Normal(\hx_0,P_0)$, and all the noises are independent of one
+another and of $\x_0$. The controls are known: fixed in advance, or
+computed from the measurements up to time $t$. A hat ($\hx$, $P$) marks
+the updated belief, a bar ($\bx$, $\bar P$) the predicted one.
 \end{essdef}
 
 \begin{essthm}[3]{Kalman filter}{thm:kf}
@@ -82,7 +84,8 @@ $\bel(\x_t)=\Normal(\hx_t,P_t)$, $\belbar(\x_{t+1})=
   P_{t+1}=(I-KH)\bar P_{t+1},
 \end{align*}
 with $H$ and $R$ taken at time $t+1$. $\y$ is the innovation, $S$ its
-covariance, $K$ the gain.
+covariance, $K$ the gain. The innovation has mean $\vect0$ and covariance
+$S$, and is uncorrelated with the updated error (\exr{ex:innov}).
 \end{essthm}
 
 \begin{essproof}[3]{Two Gaussian facts}{thm:kf}
@@ -94,20 +97,37 @@ $\bx+\bar PH\T S^{-1}\y$ and the covariance $\bar P-\bar PH\T S^{-1}
 H\bar P=(I-KH)\bar P$.
 \end{essproof}
 
+\begin{essthm}[3]{The update in one dimension}{eq:scalarkf}
+A prediction $x\sim\Normal(\bar x,\bar P)$ and a reading $z=x+v$, with
+$v\sim\Normal(0,R)$ independent of $x$, give $x\mid z\sim\Normal(\hat x,
+P)$ with
+\[
+  \hat x=\bar x+K(z-\bar x),\qquad K=\frac{\bar P}{\bar P+R},\qquad
+  P=(1-K)\bar P=\frac{\bar PR}{\bar P+R}.
+\]
+\esswords{a weighted average $(1-K)\bar x+Kz$ that follows the more
+precise source; precisions add, $1/P=1/\bar P+1/R$; and $P$ does not
+depend on the reading.}
+\end{essthm}
+
 \begin{essex}[3]{One update in one dimension}{ex:scalarkf}
-Prediction $\Normal(0,4)$, sensor variance $R=1$, reading $z=2$. Then
-$K=\bar P/(\bar P+R)=4/5=0.8$, $\hat x=0+0.8\times2=1.6$,
-$P=(1-K)\bar P=0.8$, smaller than both $4$ and $1$: in precisions,
-$1/0.8=1/4+1/1$.
+The prediction is $\Normal(0,4)$ and the sensor, of noise variance $R=1$,
+reads $z=2$. The gain is $K=\bar P/(\bar P+R)=4/5=0.8$, so the estimate
+moves four fifths of the way to the reading, $\hat x=0+0.8\times2=1.6$,
+and its variance is $P=(1-K)\bar P=0.8$, smaller than both $4$ and $1$:
+in precisions, $1/0.8=1/4+1/1$.
 \end{essex}
 
 \begin{essthm}[3]{Information form}{prop:information}
 If $\bar P$ and $R$ are invertible, the update gives
 $P^{-1}=\bar P^{-1}+H\T R^{-1}H$ and $K=PH\T R^{-1}$.
 \esswords{information adds: what was known plus what the measurement
-tells. An update never increases the uncertainty in any direction, and a
+tells. An update never increases the uncertainty in any direction. A
 direction $\vect n$ that the sensor does not see ($H\vect n=\vect0$)
-gains nothing from it.}
+receives no information from the measurement itself,
+$\vect n\T P^{-1}\vect n=\vect n\T\bar P^{-1}\vect n$; its variance can
+still decrease, through its correlation with the directions that the
+sensor does see: this is how a position fix corrects a heading.}
 \end{essthm}
 
 \begin{essthm}[2]{Joseph form}{prop:joseph}
@@ -169,20 +189,30 @@ $P_\infty$ (book, Figure~\bk{fig:riccati}).}
 \esssection{Is the filter honest?}
 
 \begin{essdef}[3]{NEES}{def:nees}
-The normalised estimation error squared is
-$\NEES_t=(\x_t-\hx_t)\T P_t^{-1}(\x_t-\hx_t)$ (with the heading difference
-wrapped).
+For a filter that reports the estimate $\hx_t$ and the covariance
+$P_t\succ0$ while the true state is $\x_t$, the normalised estimation
+error squared is $\NEES_t=(\x_t-\hx_t)\T P_t^{-1}(\x_t-\hx_t)$ (with the
+heading difference wrapped).
 \end{essdef}
 
 \begin{essthm}[3]{NEES of a consistent filter}{prop:neeschi2}
 If $\x_t-\hx_t\sim\Normal(\vect0,P_t)$ with $P_t\succ0$ in $\R^n$, then
 $\NEES_t\sim\chi^2_n$ and $\E[\NEES_t]=n$; over $N$ independent runs,
-$N$ times the average NEES is $\chi^2_{nN}$, which gives a $95\%$ band
-for the average. On real data the same test is applied to the
+$N$ times the average NEES is $\chi^2_{nN}$, so the average lies in
+$[\chi^2_{nN}(0.025),\chi^2_{nN}(0.975)]/N$ with probability $95\%$,
+$\chi^2_k(p)$ being the $p$-quantile. Above the band the filter is
+over-confident, below it pessimistic. For a fair test the initial
+estimate is drawn from $\Normal(\x_0,P_0)$. On real data the same test is
+applied to the
 innovations: $\y\T S^{-1}\y\sim\chi^2_{\dim\z}$ (the NIS).
 \esswords{are the errors as big as the filter says? Too large an NEES:
 over-confident (too small $R$ or $Q$); too small: too cautious.}
 \end{essthm}
+
+\essfig[0.95\linewidth]{figures/ch03_kf_nees.pdf}{Average NEES over 50
+runs of the linear robot, with its $95\%$ band (grey). Left: the correct
+$R$, inside the band. Middle: $R/16$, over-confident by an order of
+magnitude. Right: $16R$, pessimistic (book, Figure~\bk{fig:kfnees}).}
 
 \begin{esspitfall}
 \begin{tight}

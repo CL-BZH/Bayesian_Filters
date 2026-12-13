@@ -15,13 +15,14 @@ about information, not about which variable acts on which. Neither kind
 of independence implies the other.
 \end{essdef}
 
-\begin{essdef}[3]{Bayesian network}{def:bn}
+\begin{essdef}[2]{Bayesian network}{def:bn}
 Take the variables in an order; the parents $\mathrm{pa}(v)$ of a variable
 are those left behind the bar of its chain-rule factor after the
 removals the model allows. The network has an arrow from each parent to
 its child and stands for $p(v_1,\dots,v_n)=\prod_kp(v_k\mid
 \mathrm{pa}(v_k))$. A missing arrow is an assumption; an arrow that is
-present assumes nothing.
+present assumes nothing. The direction of an arrow depends on the order
+chosen: the same pair can be drawn $\x\to\z$ or $\z\to\x$.
 \end{essdef}
 
 \esstikz{\begin{tikzpicture}[>=Stealth,node distance=0.9cm,
@@ -62,7 +63,7 @@ descendants is in $\mathcal S$. $X$ and $Y$ are d-separated by $\mathcal
 S$ if every path between them is blocked.
 \end{essdef}
 
-\begin{essthm}[3]{d-separation implies conditional independence}{thm:dsep}
+\begin{essthm}[2]{d-separation implies conditional independence}{thm:dsep}
 If $X$ and $Y$ (or two sets of variables) are d-separated by $\mathcal S$
 in a Bayesian network, then $X\indep Y\mid\mathcal S$ for every
 distribution that factorises along the network. There is no converse: an
@@ -81,6 +82,11 @@ Lauritzen, 1996).
         open, the graph does not guarantee it.
 \end{steps}
 \end{essmethod}
+
+\esstikz{\input{figures/tikz/bn_main}}{The robot model as a Bayesian
+network, for three steps: poses $\x_t$ (hidden), measurements $\z_t$
+(observed, shaded) and controls $\uu_t$ (squares, known inputs) (book,
+Figure~\bk{fig:bayesnet}).}
 
 \begin{essthm}[2]{The robot's network}{sec:bayesnet-mower}
 In the network of the robot (poses in a chain, each measurement hanging

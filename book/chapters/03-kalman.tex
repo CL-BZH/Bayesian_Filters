@@ -650,7 +650,8 @@ This is the computation of \cref{sec:errors} again: an error on the
 distance moves the robot along its heading, and an error on the heading,
 here the compass error, moves it sideways by $s_t$ per radian. $G_t$ is the
 upper $2\times2$ block of the matrix
-$V=\bigl(\begin{smallmatrix}\cos\theta'&-s\sin\theta'\\\sin\theta'&s\cos\theta'\\0&1\end{smallmatrix}\bigr)$
+$V=\bigl(\begin{smallmatrix}\cos\theta'&-s\sin\theta'\\
+\sin\theta'&s\cos\theta'\\0&1\end{smallmatrix}\bigr)$
 of \eqref{eq:firstorder}, whose columns give the effects on the pose of a
 distance error and of a heading error, with the heading $\theta'$ replaced
 by the compass reading $c_{t+1}$.
@@ -762,7 +763,8 @@ For the robot, $r=\sigma_{\mathrm{gps}}^2=\cnum{kfr}$ in both directions.
 Along the heading, $q=\sigma_s^2=\cnum{kfqa}$, and
 \[
   \bar
-  P_\infty=\frac{\cnum{kfqa}+\sqrt{\cnum{kfqa}^2+4\times\cnum{kfqa}\times\cnum{kfr}}}{2}
+  P_\infty=\frac{\cnum{kfqa}+\sqrt{\cnum{kfqa}^2
+     +4\times\cnum{kfqa}\times\cnum{kfr}}}{2}
   =\frac{\cnum{kfqa}+\cnum{kfroota}}{2}=\cnum{kfpba},\qquad
   P_\infty=\cnum{kfpba}-\cnum{kfqa}=\cnum{kfpa} .
 \]
@@ -784,7 +786,8 @@ $R=rI$ and a diagonal $P_0$, the recursion keeps $P$ diagonal, and each
 axis follows the scalar recursion of \cref{prop:steady}, which with
 $q=\cnum{kfqm}$ gives
 $\bar
-P_\infty=(\cnum{kfqm}+\sqrt{\cnum{kfqm}^2+4\times\cnum{kfqm}\times\cnum{kfr}})/2=\cnum{kfpbm}$
+P_\infty=(\cnum{kfqm}+\sqrt{\cnum{kfqm}^2+4\times\cnum{kfqm}
+\times\cnum{kfr}})/2=\cnum{kfpbm}$
 and $P_\infty=\cnum{kfpbm}-\cnum{kfqmtwo}=\cnum{kfpm}$ per axis, a trace of
 $2\times\cnum{kfpm}=\cnum{kftrace}$. The filter's own covariance, with the
 rotating $Q_t$, settles a little lower: over 20 runs (seeds 0 to 19,
@@ -877,7 +880,8 @@ the linear robot (compass heading, GPS fixes with
 $\sigma_{\mathrm{gps}}=8$); grey: the $95\%$ band for $n=2$,
 $[\cnum{nbbandlo},\,\cnum{nbbandhi}]$. Left: the correct $R$, inside the
 band at $\cnum{nbkfneesinside}\%$ of the steps (a consistent filter leaves a
-pointwise $95\%$ band about one step in twenty). Middle: the filter believes that the standard deviation
+pointwise $95\%$ band about one step in twenty). Middle: the filter believes
+that the standard deviation
 of the GPS is 4 times smaller than it is ($R/16$): over-confident by an
 order of magnitude (average NEES $\cnum{nbkfneessmall}$ over the run).
 Right: it believes it is 4 times larger ($16R$): pessimistic (average

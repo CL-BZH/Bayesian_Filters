@@ -433,6 +433,7 @@ covariance absurd. So every difference of angles is wrapped before it
 enters a covariance or an innovation.
 
 \section{Where the UKF earns its keep}
+\label{sec:ukfkeep}
 
 With four landmarks in view and a good start, the UKF and the EKF are
 indistinguishable on the standard run (RMSE $\cnum{nbukfrmse}$ against
@@ -459,7 +460,8 @@ error drops slightly faster.
 the
 same $20$ runs: the initial estimate is drawn from $\Normal(\x_0,P_0)$
 with $\sigma_{xy}=30$ and $\sigma_\theta=0.8$. Left: average NEES (log
-scale) and its $95\%$ band for $n=3$. Right: median position error. The UKF is within the band after a few
+scale) and its $95\%$ band for $n=3$. Right: median position error. The UKF is
+within the band after a few
 updates; the EKF is over-confident by up to two orders of magnitude.}
 \label{fig:ukftransient}
 \end{figure}

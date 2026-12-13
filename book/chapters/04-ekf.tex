@@ -208,7 +208,8 @@ that a bearing error of $0.05$\,rad produces at 100 units: combining four
 landmarks and the motion model over time pays off. Each error component
 stays inside its own $\pm2\sigma$ band $\cnum{nbekfiny}\%$ to
 $\cnum{nbekfinx}\%$ of the time
-(notebook~03 counts them), where a Gaussian gives $95\%$: the filter is accurate and its covariance is
+(notebook~03 counts them), where a Gaussian gives $95\%$: the filter is
+accurate and its covariance is
 honest.
 
 \begin{figure}[ht]
@@ -377,6 +378,7 @@ covariance through $F$.}
 \end{figure}
 
 \section{Over-confidence}
+\label{sec:overconfidence}
 
 Linearisation has a second effect, this time in the update: it makes the
 EKF \emph{over-confident} after an uncertain start. Twenty runs start from an
@@ -447,7 +449,8 @@ linearise the non-linear residual at the current point, solve the
 resulting linear least-squares problem exactly, and repeat from the
 solution.
 
-\begin{proposition}{EKF and iterated EKF updates are Gauss--Newton steps}{gaussnewton}
+\begin{proposition}{EKF and iterated EKF updates are Gauss--Newton steps}%
+  {gaussnewton}
 (Bell and Cathey, in the references; S\"arkk\"a and Svensson,
 Section~7.4.) The posterior mode of $\Normal(\x;\bx,\bar
 P)\,\Normal(\z;h(\x),R)$

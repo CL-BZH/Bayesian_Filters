@@ -11,6 +11,18 @@ with the dimension.}
 
 \esssection{Belief and recursion}
 
+\begin{essdef}[3]{Prior, posterior, likelihood}{ch:bayes}
+A distribution of the state held \emph{before} a measurement is taken
+into account is a \emph{prior}; the distribution \emph{after} it is the
+\emph{posterior}. For the measurement $\z$ actually received,
+$p(\z\mid\x)$ read as a function of the state $\x$ is the
+\emph{likelihood}: how well each state explains that measurement. Its
+value is a density in $\z$, not a probability, and not a density in
+$\x$; only ratios between states matter: if $p(\z\mid\x)=3\,p(\z\mid
+\x')$, a reading close to $\z$ is three times more probable from $\x$
+than from $\x'$.
+\end{essdef}
+
 \begin{essdef}[3]{Belief and predicted belief}{def:belief}
 The belief is $\bel(\x_t)=p(\x_t\mid\z_{1:t},\uu_{0:t-1})$, the
 distribution of the current state given all the measurements and
@@ -21,8 +33,9 @@ control, before the next measurement.
 
 \begin{essthm}[3]{Bayes filter}{thm:bayes}
 Assume Markov motion and conditionally independent measurements (given
-$\x_t,\uu_t$ the next state does not depend on the past; given $\x_t$ the
-measurement $\z_t$ does not depend on anything else), with controls fixed
+$\x_t,\uu_t$ the next state does not depend on the past; given $\x_t$,
+the measurement $\z_t$ does not depend on the earlier poses, controls and
+measurements), with controls fixed
 in advance or computed from the measurements already received. Then
 \begin{align*}
   \text{predict:}\quad&\belbar(\x_{t+1})=\int p(\x_{t+1}\mid\x_t,\uu_t)\,
@@ -57,12 +70,14 @@ $\belbar$, and the denominator is the normaliser.
 \end{essproof}
 
 \begin{essex}[2]{A two-state filter}{ex:grassgravel}
-Grass $G$ or gravel $P$; the robot stays on the same surface with
-probability $0.9$; the sensor says ``rough'' with probability $0.8$ on
-gravel, $0.3$ on grass. From $\bel=(0.8,0.2)$: predict
-$\belbar(G)=0.9\times0.8+0.1\times0.2=0.74$, $\belbar(P)=0.26$; on
-``rough'', multiply by $0.3$ and $0.8$: $0.222$ and $0.208$, which add
-up to $\eta^{-1}=0.43$; normalise: $\bel=(0.516,0.484)$.
+The robot is on grass $G$ or on gravel $P$. Between two steps it stays
+on the same surface with probability $0.9$, and its sensor says
+``rough'' with probability $0.8$ on gravel and $0.3$ on grass. Start
+from $\bel=(0.8,0.2)$. The prediction gives
+$\belbar(G)=0.9\times0.8+0.1\times0.2=0.74$ and $\belbar(P)=0.26$. The
+sensor then says ``rough'': multiplying by the likelihoods $0.3$ and
+$0.8$ gives $0.222$ and $0.208$, which add up to $\eta^{-1}=0.43$, and
+normalising gives $\bel=(0.516,0.484)$.
 \end{essex}
 
 \begin{essthm}[2]{The normaliser is the predictive likelihood}{prop:evidence}
@@ -100,7 +115,7 @@ $b_i\approx\Pr(\p_t\in C_i\mid\z_{1:t},\uu_{0:t-1})$, $\sum_ib_i=1$.
 Cells off the lawn get $0$ (a mask).
 \end{essdef}
 
-\begin{essthm}[3]{Prediction with a known heading is a convolution}{prop:conv}
+\begin{essthm}[2]{Prediction with a known heading is a convolution}{prop:conv}
 If the heading $\psi_t$ during the drive is known and
 $\p_{t+1}=\p_t+\vect d_t+\w_t$, with $\vect d_t=s_t(\cos\psi_t,
 \sin\psi_t)$ and $\w_t\sim\Normal(\vect0,\Sigma_t)$ independent of
@@ -108,8 +123,10 @@ $\p_t$, then $\belbar=\bel(\,\cdot-\vect d_t)\ast\Normal(\vect0,
 \Sigma_t)$: the belief shifted by $\vect d_t$ and blurred by the noise
 density. The convolution is $(a\ast g)(\p)=\int a(\p-\vect q)\,
 g(\vect q)\,\mathrm d\vect q$, the density of the sum of two independent
-vectors with densities $a$ and $g$. Two Gaussian blurs make one, with the
-covariances added (\exr{ex:blur}).
+vectors with densities $a$ and $g$. A convolution keeps the total mass,
+adds the covariances of the independent terms, and so widens the belief
+in every direction; two Gaussian blurs make one, with the covariances
+added (\exr{ex:blur}).
 \end{essthm}
 
 \begin{essmethod}[2]{the grid filter}
@@ -120,7 +137,9 @@ covariances added (\exr{ex:blur}).
   \item Blur with a sampled Gaussian kernel; set the cells off the lawn
         to $0$.
   \item Multiply by the likelihood of the measurement at the cell
-        centres, and normalise.
+        centres, $b_i\leftarrow\eta\,p(\z\mid\vect c_i)\,\bar b_i$, and
+        normalise. The mask is itself a Bayes update, with likelihood
+        $1$ on the lawn and $0$ off it.
 \end{steps}
 \end{essmethod}
 
@@ -131,8 +150,13 @@ Let $\mathcal M$ be the reflection across the line through two landmarks
 $\bell_1$, $\bell_2$. Then $\norm{\bell_j-\mathcal M(\p)}=\norm{\bell_j-\p}$
 for $j=1,2$: two ranges cannot tell $\p$ from $\mathcal M(\p)$, and a belief
 invariant under $\mathcal M$ stays invariant after a range-only update.
-Motion breaks the tie: the robot and its mirror image move by the same
-$\vect d$, which is not reflected.
+Motion breaks the tie when the displacement $\vect d$ is not parallel
+to that line. The filter moves both bumps by the same $\vect d$, whereas
+the mirror image of the robot moves by the reflected displacement
+$\mathcal M(\vect d)$. The wrong bump, at $\mathcal M(\p)+\vect d$, is then
+no longer the mirror image of the robot, its ranges stop agreeing with the
+measurements, and the following updates remove it; this takes a few
+steps, until its range errors exceed $\sigma_r$.
 \esswords{the true posterior can have several bumps, and the right one
 need not be the biggest for a while; a Gaussian belief would put its mean
 between them, where the robot certainly is not.}
@@ -143,7 +167,7 @@ belief with two landmarks (stars) at measurements 1, 4, 5, 8 and 10: two
 mirror bumps, and the motion slowly picks the right one (red circle;
 book, Figure~\bk{fig:gridbimodal}).}
 
-\begin{essthm}[1]{The cost of a grid}{sec:twobumps}
+\begin{essthm}[1]{The cost of a grid}{sec:gridcost}
 A grid with $n$ intervals per coordinate has $n^d$ cells for a
 $d$-dimensional state, and every step touches every cell: $6\,400$ cells
 for a position with $n=80$, about half a million for a pose, $2.6\times
@@ -153,7 +177,7 @@ Gaussian: the Kalman filters) or sample (the particle filter).
 
 \begin{esspitfall}
 \begin{tight}
-  \item Forgetting the normalisation, or the mask, on a grid.
+  \item On a grid, the normalisation or the mask is forgotten.
   \item Committing early to the most probable bump: with symmetric
         landmarks or range-only sensing, carry several hypotheses.
   \item Reading the update as ``the measurement causes the pose'': it is

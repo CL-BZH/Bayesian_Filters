@@ -61,25 +61,32 @@ Only the fourth-order remainders differ, each $O(\norm\Sigma^2)$.
 \end{essproof}
 
 \begin{essex}[2]{The mean of a cosine}{ex:utcos}
-$\theta\sim\Normal(0.5,0.8^2)$, $g=\cos$, $n=1$, $\lambda=0$: sigma points
-$-0.3$, $0.5$, $1.3$ with mean weights $\tfrac12,0,\tfrac12$. Unscented
-mean $\tfrac12(\cos(-0.3)+\cos1.3)=0.611$; true mean
-$e^{-0.32}\cos0.5=0.637$; linearised $\cos0.5=0.878$. The error falls from
-$0.241$ to $0.026$.
+Let $\theta\sim\Normal(0.5,0.8^2)$ and $g=\cos$, in dimension $n=1$ with
+$\lambda=0$. The sigma points are $-0.3$, $0.5$ and $1.3$, with the mean
+weights $\tfrac12$, $0$, $\tfrac12$, so the unscented mean is
+$\tfrac12(\cos(-0.3)+\cos1.3)=0.611$. The true mean is
+$e^{-0.32}\cos0.5=0.637$, and the linearised one $\cos0.5=0.878$: the
+error falls from $0.241$ to $0.026$.
 \end{essex}
 
-\essfig[0.85\linewidth]{figures/ch05_arc.pdf}{The arc of the EKF chapter
-(forty units with a $45^\circ$ heading uncertainty): the unscented
-transform (orange) puts its mean close to the true one, where the EKF's
-(blue) sits on the arc (book, Figure~\bk{fig:utarc}).}
+\essfig[0.5\linewidth]{figures/ch05_arc.pdf}{The arc of the EKF chapter
+(forty units with a $45^\circ$ heading uncertainty; grey: samples, with
+the true mean and $2\sigma$ ellipse dashed): the unscented transform
+(orange) puts its mean close to the true one, where the EKF's (blue) sits
+on the arc. Inset: five of the seven transformed sigma points land within
+2 units of the EKF's mean (book, Figure~\bk{fig:utarc}).}
 
 \esssection{The filter}
 
 \begin{essdef}[3]{Unscented Kalman filter}{def:ukf}
-\emph{Predict}: sigma points of the augmented Gaussian of the state and
-the control noise; push each through $f(\chi^x_j,\uu+\chi^\varepsilon_j)$;
-$(\bx,\bar P)$ is the unscented transform of the results. \emph{Update}:
-fresh sigma points $\chi_j$ of $\Normal(\bx,\bar P)$, $Z_j=h(\chi_j)$,
+\emph{Predict}: because the control noise acts inside $f$, augment the
+state with it, $\x^a=(\x,\bepsilon)\sim\Normal\bigl((\hx,\vect0),
+\diag(P,M)\bigr)$, of dimension $n_a=5$; draw its $2n_a+1=11$ sigma points
+$\chi^a_j=(\chi^x_j,\chi^\varepsilon_j)$, push each through
+$f(\chi^x_j,\uu+\chi^\varepsilon_j)$, and take for $(\bx,\bar P)$ the
+weighted mean and covariance of the results. \emph{Update}: draw fresh
+sigma points $\chi_j$ of $\Normal(\bx,\bar P)$ ($2n+1=7$ of them), and
+compute $Z_j=h(\chi_j)$ and
 \begin{gather*}
   \hat\z=\sum_jW^{(m)}_jZ_j,\quad
   S=\sum_jW^{(c)}_j(Z_j-\hat\z)(Z_j-\hat\z)\T+R,\quad
@@ -90,7 +97,8 @@ Headings and bearings are averaged with the circular mean, and every
 residual is wrapped.
 \end{essdef}
 
-\begin{essthm}[2]{The UKF update is a Kalman update with an inflated $R$}{thm:slr}
+\begin{essthm}[3]{The UKF update is a Kalman update with an inflated $R$}%
+{thm:slr}
 In the UKF update above, assume all $W^{(c)}_j\ge0$. Let
 $\tilde H=P_{xz}\T\bar P^{-1}$ (the statistically linearised measurement
 matrix) and $\vect\zeta_j=Z_j-\hat\z-\tilde H(\chi_j-\bx)$. Then
@@ -101,15 +109,19 @@ covariance $R+\Omega\succeq R$ (Lefebvre et al.; S\"arkk\"a and Svensson,
 Sections~9.5--9.6).
 \esswords{the UKF fits the best straight line to $h$ over the points,
 and adds what the line cannot explain to the measurement noise: it
-trusts the measurement less exactly where the EKF trusted it too much.}
+trusts the measurement less exactly where the EKF trusted it too much.
+For a linear $h$ the points lie on the line, $\Omega=0$, and the update is
+exactly the Kalman update.}
 \end{essthm}
 
-\essfig[0.85\linewidth]{figures/ch05_regression.pdf}{The regression line
-through the three sigma points of $\cos$ (slope $\tilde H$), against the
-tangent of the EKF; the scatter of the points about the line is $\Omega$
-(book, Figure~\bk{fig:regression}).}
+\essfig[0.85\linewidth]{figures/ch05_regression.pdf}{Left: the regression
+line fitted to the three sigma points of $\cos$ (slope $\tilde H$) and the
+tangent used by the EKF; the two outer points lie on the line, the centre
+point is off it, and that weighted scatter is $\Omega$. Right: the true
+density of $\cos\theta$ with the EKF's and the UKF's Gaussians (book,
+Figure~\bk{fig:regression}).}
 
-\begin{essthm}[1]{Where the UKF earns its keep}{fig:ukftransient}
+\begin{essthm}[1]{Where the UKF earns its keep}{sec:ukfkeep}
 With identified landmarks and a good start, the UKF and the EKF are equally
 accurate; the UKF costs about $\cnum{sdukfcost}\%$ more per step. After an
 uncertain start the UKF is consistent within a few steps, where the EKF
@@ -120,8 +132,8 @@ stays over-confident (book, Figure~\bk{fig:ukftransient}).
 \begin{tight}
   \item A negative centre weight (for instance $\lambda=3-n$ with $n>3$)
         can make $\hat\Sigma_Y$ indefinite (\exr{ex:negative}).
-  \item Averaging angle components of sigma points as numbers, or
-        forgetting to wrap residuals.
+  \item The angle components of sigma points are averaged as numbers,
+        or the residuals are left unwrapped.
   \item The UKF is still Gaussian: it cannot represent several bumps.
 \end{tight}
 \end{esspitfall}

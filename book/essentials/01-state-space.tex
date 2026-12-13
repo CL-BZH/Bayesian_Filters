@@ -41,7 +41,7 @@ components for three pose components.
   \coordinate (P) at (0,0);
   \coordinate (Pp) at (3,0);
   \coordinate (Q) at ($(0,0)+(8:3.35)$);
-  \draw[thick,black!80,->] (P) -- (Pp) node[below right=-1pt]{$\p'$};
+  \draw[thick,black!80,->] (P) -- (Pp) node[below left=-1pt]{$\p'$};
   \draw[thick,blue!70!black,->] (P) -- (Q) node[above]{$\q$};
   \fill (P) circle (1.2pt) node[below left]{$\p$};
   \draw[dashed,black!50] (Pp) -- ++(2.0,0)
@@ -50,11 +50,13 @@ components for three pose components.
     node[above,font=\small]{$e_\perp$ axis};
   \draw[orange!85!black,very thick] (Pp) -- ($(Pp)+(0.32,0)$);
   \draw[orange!85!black,very thick] ($(Pp)+(0.32,0)$) -- (Q);
-  \node[font=\small,orange!85!black] at (3.2,-0.25){$\varepsilon_s$};
+  \draw[decorate,decoration={brace,mirror,amplitude=3pt},
+    orange!85!black] ($(Pp)+(0,-0.08)$) -- ($(Pp)+(0.32,-0.08)$)
+    node[midway,below=2pt,font=\small]{$\varepsilon_s$};
   \node[font=\small,orange!85!black,anchor=west] at (3.42,0.16)
     {$\approx s\,\varepsilon_\delta$};
   \draw[->,black!60] (1.2,0) arc[start angle=0,end angle=8,radius=1.2];
-  \node[font=\small] at (1.45,0.1){$\varepsilon_\delta$};
+  \node[font=\small] at (1.75,0.17){$\varepsilon_\delta$};
 \end{tikzpicture}}{One step in the frame of the intended step (black,
 ending at $\p'$). The actual step (blue) is longer by $\varepsilon_s$ and
 turned by $\varepsilon_\delta$, so its end is pushed sideways by about
@@ -70,11 +72,14 @@ with $\theta'=\theta_t+\delta_t$:
         $V=\partial f/\partial\uu=\begin{psmallmatrix}\cos\theta'&
         -s\sin\theta'\\ \sin\theta'&s\cos\theta'\\0&1\end{psmallmatrix}$,
         a Gaussian with covariance $Q_t=VMV\T$, of rank $2$;
-  \item in the frame of the step (along the intended heading, across it,
-        heading), the errors are $e_\parallel=\varepsilon_s$,
-        $e_\perp=s\varepsilon_\delta$, $e_\theta=\varepsilon_\delta$:
-        the sideways error and the heading error have correlation $1$
-        when $s>0$.
+  \item in the frame of the step (origin at the intended end position
+        $\p'$, first axis along the intended heading $\theta'$, second
+        axis to its left), the position error has, to first order, the
+        components $e_\parallel=\varepsilon_s$ along and
+        $e_\perp=s\varepsilon_\delta$ across, and the heading error is
+        exactly $e_\theta=\varepsilon_\delta$: to first order the
+        sideways error and the heading error have correlation $1$ when
+        $s>0$.
 \end{tight}
 \esswords{the control errors are independent, but the pose errors are
 not: turning a bit too much both changes the heading and pushes the robot
@@ -82,9 +87,16 @@ sideways. This is why a filter's covariance has large position--heading
 terms.}
 \end{essthm}
 
-\begin{essthm}[2]{The exact transition is degenerate and not Gaussian}{prop:degenerate}
-From a known pose $(\p,\theta)$ with the control $(s,\delta)$, the end
-pose $(\q,\varphi)$ has $\varphi=\theta+\delta+\varepsilon_\delta$ and
+\begin{essthm}[2]{The exact transition is degenerate and not Gaussian}%
+{prop:degenerate}
+A distribution on $\R^3$ is \emph{degenerate} when all its probability
+lies on a set without volume (a point, a curve, a surface); it then has
+no density on $\R^3$. From a known pose $(\p,\theta)$ with the control
+$(s,\delta)$, executed with the independent errors
+$\varepsilon_s\sim\Normal(0,\sigma_s^2)$ and
+$\varepsilon_\delta\sim\Normal(0,\sigma_\delta^2)$, $\sigma_s,
+\sigma_\delta>0$, the end pose $(\q,\varphi)$ has
+$\varphi=\theta+\delta+\varepsilon_\delta$ and
 $\q=\p+d(\cos\varphi,\sin\varphi)$, $d=s+\varepsilon_s$. With
 probability one it lies on a surface (a helicoid), so it has no density
 on $\R^3$, and it is not Gaussian. Given $\varphi$, the end position lies
@@ -95,10 +107,23 @@ known pose, two steps already give a density (\bk{prop:twostep}), and a
 belief that has a density keeps one after a step.
 \end{essthm}
 
-\essfig[0.62\linewidth]{figures/ch01_helicoid.pdf}{The poses reachable in
-one step (noise exaggerated) lie on a helicoid: each horizontal slice, at
-a fixed heading, is a straight segment (book,
-Figure~\bk{fig:helicoid}).}
+\essfig[0.8\linewidth]{figures/ch01_helicoid.pdf}{Left: the poses
+reachable in one step from the start pose (black dot), noise exaggerated:
+the sampled end poses (orange) lie on a helicoid (blue), whose slices at a
+fixed heading are straight segments; grey: their shadow on the lawn.
+Right: the shadow from above, bent along the circle of radius $s$ (the
+``banana'') (book, Figure~\bk{fig:helicoid}).}
+
+\begin{essthm}[2]{What the degeneracy means for the filters}{prop:degenerate}
+The filters of the book only \emph{sample} the motion model (draw an end
+pose) and \emph{evaluate} the sensor model, so they never need the density
+of the transition. A method that must evaluate the transition (the
+smoother of Chapter~\bk{ch:choosing}) puts the question to the noise
+instead: on the helicoid exactly one noise value with
+$\abs{\varepsilon_\delta}<\pi$ leads to a given end pose, and two
+candidates are compared through $\bepsilon_t\T M^{-1}\bepsilon_t$, with
+the pose computed from the noise.
+\end{essthm}
 
 \begin{essmethod}[2]{first-order covariance of a noisy model}
 For $\x_{t+1}=f(\x_t,\uu_t+\bepsilon_t)$ with $\bepsilon_t\sim
@@ -137,8 +162,9 @@ For angles $\theta_j$ with weights $w_j$, let
 $C=\sum_jw_j\cos\theta_j$ and $S=\sum_jw_j\sin\theta_j$. When
 $(C,S)\neq(0,0)$, the circular mean is $\bar\theta=
 \operatorname{atan2}(S,C)$: the direction of the weighted sum of the unit
-vectors. It minimises $\sum_jw_j\bigl(1-\cos(\theta_j-m)\bigr)$, the
-weighted squared chords (\exr{ex:circmean}). With non-negative
+vectors. It minimises $\sum_jw_j\bigl(1-\cos(\theta_j-m)\bigr)$, half
+the weighted sum of the squared chords $2-2\cos(\theta_j-m)$ between the
+directions (\exr{ex:circmean}). With non-negative
 weights, $\varrho/\sum_jw_j$, where $\varrho=\sqrt{C^2+S^2}$, is between
 $0$ and $1$ and measures how concentrated the angles are.
 \esswords{average directions, not numbers: the plain average of $3.1$
@@ -161,7 +187,7 @@ independent of everything else. The bearing is measured from the heading,
 so it carries information about $\theta$.
 \end{essdef}
 
-\begin{essdef}[2]{GPS fix and compass}{sec:sensors}
+\begin{essdef}[2]{GPS fix and compass}{sec:othersensors}
 A GPS-like position fix is $\z_t=\p_t+\vv_t$,
 $\vv_t\sim\Normal(\vect0,\sigma_{\mathrm{gps}}^2I)$; a compass reads
 $c_t=\wrap(\theta_t+\nu_t)$, $\nu_t\sim\Normal(0,\sigma_c^2)$. When the
@@ -170,15 +196,36 @@ otherwise the filter must work it out.
 \end{essdef}
 
 \begin{essex}[1]{One reading}{ex:onereading}
-Robot at $\p=(2,1)$, heading $\theta=\pi/6$; landmark at $\bell=(5,5)$.
-Then $\vect d=(3,4)$, range $5$, direction
-$\operatorname{atan2}(4,3)=0.927$\,rad, bearing $0.927-0.524=0.404$\,rad:
-the landmark is seen $23^\circ$ to the left.
+A robot at $\p=(2,1)$ with heading $\theta=\pi/6$ looks at a landmark at
+$\bell=(5,5)$. The vector to the landmark is $\vect d=(3,4)$, so the range
+is $5$ and the direction is $\operatorname{atan2}(4,3)=0.927$\,rad. The
+bearing, measured from the heading, is $0.927-0.524=0.404$\,rad: the
+landmark is seen $23^\circ$ to the left. A reading locates a landmark to
+about $\sigma_r$ along the line of sight and $r\sigma_\phi$ across it.
 \end{essex}
+
+\begin{essdef}[0]{The values of the simulations}{def:noise}
+In the simulations of the book a step is $s=4$ long, with
+$\sigma_s=0.4$ and $\sigma_\delta=0.03$\,rad; the range--bearing sensor
+has $\sigma_r=5$ and $\sigma_\phi=0.05$\,rad, the GPS-like fix
+$\sigma_{\mathrm{gps}}=8$ per axis and the compass $\sigma_c=0.02$\,rad.
+\end{essdef}
 
 \esssection{The two assumptions and the joint distribution}
 
-\begin{essdef}[3]{Markov motion, conditionally independent measurements}{def:markov}
+\begin{essdef}[2]{Notation and indexing}{sec:assumptions}
+A range of indices is a sequence: $\x_{0:t}=(\x_0,\dots,\x_t)$, the
+\emph{trajectory}, and likewise $\uu_{0:t}$ and $\z_{1:t}$. The letter $p$
+denotes a distribution, written as a density: $p(a\mid b)$ is the
+distribution of $a$ given $b$, and when it has no density
+$\int g(a)\,p(a\mid b)\,\mathrm da$ is read as the average of $g(a)$. The
+control $\uu_t$ moves the robot from $\x_t$ to $\x_{t+1}$, the measurement
+$\z_{t+1}$ is taken at $\x_{t+1}$, and there is no measurement at the
+start pose $\x_0$.
+\end{essdef}
+
+\begin{essdef}[3]{Markov motion, conditionally independent measurements}%
+{def:markov}
 (A1) Given $\x_t$ and $\uu_t$, the next pose is independent of all
 earlier poses, controls and measurements:
 $p(\x_{t+1}\mid\x_{0:t},\uu_{0:t},\z_{1:t})=p(\x_{t+1}\mid\x_t,\uu_t)$.
@@ -194,7 +241,8 @@ Under (A1)--(A2), with controls fixed in advance,
   p(\x_{t+1}\mid\x_t,\uu_t)\,p(\z_{t+1}\mid\x_{t+1}),
 \]
 and the same product holds when each control is computed from the
-measurements already received, $\uu_t=\pi_t(\z_{1:t})$.
+measurements already received, $\uu_t=\pi_t(\z_{1:t})$, except that its
+left side is then $p(\x_{0:T},\z_{1:T})$, with nothing behind the bar.
 \esswords{the whole story is a chain of local pieces, ``move'' and
 ``look''; the state summarises the past, which makes a recursive filter
 possible.}
@@ -206,7 +254,7 @@ possible.}
         distribution only when it carries no information about the
         variable in front, given those that stay. Coming later in time,
         or being unable to influence it, is not a reason
-        (\bk{sec:assumptions}).
+        (\S\bk{sec:assumptions}).
   \item Controls computed from the true pose break the filter's
         assumptions; in a simulation, compute them from the measurements.
   \item Subtracting angles without $\wrap$, locating a vector with
@@ -220,10 +268,15 @@ possible.}
 \esssection{Why filter: dead reckoning}
 
 \begin{essthm}[2]{Dead-reckoning error on a straight path}{prop:deadreckoning}
-Start at the origin heading along the $x$-axis and receive $t$ controls
-$(s,0)$, with the noise of \bk{def:noise}. To first order in the noise,
-the heading after $t$ steps has variance $t\sigma_\delta^2$, the lateral
-error $e_t$ has variance $s^2\sigma_\delta^2\,t(t+1)(2t+1)/6\approx
+Dead reckoning ignores the sensors and integrates the controls,
+$\hx_{t+1}=f(\hx_t,\uu_t)$. Start at the origin heading along the
+$x$-axis and receive $t$ controls $(s,0)$, each executed with independent
+errors $\varepsilon_s\sim\Normal(0,\sigma_s^2)$ on the distance and
+$\varepsilon_\delta\sim\Normal(0,\sigma_\delta^2)$ on the turn. Let
+$e_t=p^y_t$ be the lateral error and $a_t=st-p^x_t$ the forward shortfall
+with respect to dead reckoning. To first order in the noise, the heading
+after $t$ steps has variance $t\sigma_\delta^2$, the lateral error has
+variance $s^2\sigma_\delta^2\,t(t+1)(2t+1)/6\approx
 s^2\sigma_\delta^2t^3/3$, and the robot falls short of the
 dead-reckoning position by $\E[a_t]\approx s\sigma_\delta^2t(t+1)/4$ on
 average.

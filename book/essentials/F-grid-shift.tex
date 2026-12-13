@@ -11,7 +11,7 @@ A move by $k+f$ cells ($k$ whole, $0\le f<1$) sends the mass of cell $i$
 to cells $i+k$ and $i+k+1$, in the proportions $1-f$ and $f$: the overlap
 of the moved copy of the cell. In two dimensions the shares are products,
 $(1-f_x)(1-f_y)$, $f_x(1-f_y)$, $(1-f_x)f_y$, $f_xf_y$
-(\bk{sec:gs-2d}).
+(\S\bk{sec:gs-2d}).
 \end{essthm}
 
 \essfig[0.6\linewidth]{figures/appF_shift_1d.pdf}{A move by $0.7$ cell:
@@ -19,11 +19,16 @@ the moved copy of cell 0 covers $0.3$ of cell 0 and $0.7$ of cell 1 (book,
 Figure~\bk{fig:gs1d}).}
 
 \begin{essthm}[2]{What sharing costs, and the leftover rule}{sec:gs-filter}
-Each shared step adds up to $f(1-f)\le\tfrac14$\,cell$^2$ of variance per
-axis, much more than the motion noise of one step: the grid filter is
+Each shared step adds exactly $f(1-f)\le\tfrac14$\,cell$^2$ of variance
+per axis (sharing is a convolution with $(1-f,f)$, so after $t$ steps
+$\Var X_t=\Var X_0+t\,f(1-f)$), against about $0.01$\,cell$^2$ for the
+motion noise of one step: the grid filter is
 more cautious than the model. Rounding each step instead drifts (steps of
 $0.87$ cell moved by $1$ are $0.13t$ cells too far after $t$ steps).
-Rounding the total, $M_t=\lfloor D_t\rceil$, stays within half a cell; it
+Write $D_t$ for the true total displacement after $t$ steps, in cells,
+$M_t$ for the whole number of cells the belief has moved, and $\lfloor
+x\rceil$ for the whole number nearest to $x$. Rounding the total,
+$M_t=\lfloor D_t\rceil$, stays within half a cell; it
 needs only the leftover $r_t=D_t-M_t$:
 $M_t=M_{t-1}+\lfloor r_{t-1}+\Delta\rceil$ for steps of $\Delta$ cell.
 \end{essthm}
@@ -33,6 +38,13 @@ $M_t=M_{t-1}+\lfloor r_{t-1}+\Delta\rceil$ for steps of $\Delta$ cell.
   \item Add the step to the leftover: $r\leftarrow r+\Delta$.
   \item Move the belief by the whole number of cells nearest to $r$, and
         subtract it from $r$.
-  \item Let the motion noise (the blur) do the spreading.
+  \item The belief moves by whole cells only, so its mass is never shared
+        and the move adds no spread; the error is the leftover, at most
+        half a cell.
 \end{steps}
 \end{essmethod}
+
+\essfig[0.5\linewidth]{figures/appF_shift_carry.pdf}{Steps of $0.87$ cell
+moved by whole cells: rounding each step (orange) drifts away from the
+true displacement (dashed); rounding the total (blue) stays within half
+a cell of it (shaded) (book, Figure~\bk{fig:gscarry}).}

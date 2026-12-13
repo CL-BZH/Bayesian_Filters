@@ -8,7 +8,8 @@ belief.}
 
 \begin{essdef}[2]{Quadtree of a lawn}{def:quadtree}
 Let $Q_0$ be a square of side $s_0$ containing the lawn, and
-$h=s_0/2^m$. A cell is in (all its points on the lawn), out (none) or
+$h=s_0/2^m$ the smallest side, $m\ge1$ an integer. A cell is in (all its
+points on the lawn), out (none) or
 mixed. Starting from $Q_0$, split every mixed cell of side larger than
 $h$ into its four quadrants. The cells left are the leaves; every leaf is
 in, out, or mixed of side $h$ (\bk{prop:qtbasic}).
@@ -21,13 +22,17 @@ leaves gives the same answer at every point as the mask on the grid.
 \end{essthm}
 
 \begin{essthm}[2]{Number of leaves}{prop:qtcount}
-If the edge is made of $r$ closed curves of total length $P$, and every
-cell of side larger than $h$ that meets the edge is split, the number of
+For a root square of side $s_0$ and a smallest side $h=s_0/2^m$ ($m\ge1$
+an integer), if the edge is made of $r$ closed curves of total length
+$P$, and every cell of side larger than $h$ that meets the edge is split,
+the number of
 leaves is at most $1+12P/h+12rm$. Halving $h$ doubles the main term,
 where it quadruples the number of cells of a uniform grid. On average a
 curve of length $\ell$ meets about $4\ell/(\pi s)$ cells of side $s$
 (Cauchy--Crofton; Santal\'o, Part~I, Chapter~8, Section~3), which makes
-the real count about three times smaller than the bound.
+the real count about three times smaller than the bound. The quadtree
+pays off when $h\ll A/P$, $A$ the area of the lawn; the leaf of a point
+is found from the root in at most $m=\log_2(s_0/h)$ steps.
 \end{essthm}
 
 \essfig[0.9\linewidth]{figures/appE_quadtree.pdf}{The quadtree of a curved
@@ -36,7 +41,9 @@ follow the edge (book, Figure~\bk{fig:quadtree}).}
 
 \begin{essmethod}[1]{classify a cell against a polygonal edge}
 \begin{steps}
-  \item If the edge crosses the cell, the cell is mixed.
+  \item If the edge meets the cell, call the cell mixed (a cell that the
+        edge only touches is split for nothing, which costs a few leaves
+        and changes no answer).
   \item Otherwise all its points have the status of its centre: count
         the crossings of a half-line from the centre with the edge; odd
         means on the lawn (in), even means off (out).

@@ -16,10 +16,14 @@ random particles.}
 \begin{essdef}[3]{Importance sampling, self-normalised}{def:is}
 To average $\varphi$ under a target $\pi$ known up to a constant, draw
 $X^{(1)},\dots,X^{(N)}$ independently from a proposal $q$ with
-$\pi\ll q$, compute weights $w(X^{(i)})\propto\pi(X^{(i)})/q(X^{(i)})$
+$\pi\ll q$ (every set of $q$-probability zero has $\pi$-probability zero;
+with densities, $q>0$ wherever $\pi>0$), compute weights
+$w(X^{(i)})\propto\pi(X^{(i)})/q(X^{(i)})$
 (the density $\mathrm d\pi/\mathrm dq$, known up to a constant), normalise
 them, $w^{(i)}=w(X^{(i)})/\sum_kw(X^{(k)})$, and estimate
-$\E_\pi[\varphi]$ by $\hat\varphi_N=\sum_iw^{(i)}\varphi(X^{(i)})$.
+$\E_\pi[\varphi]$ by $\hat\varphi_N=\sum_iw^{(i)}\varphi(X^{(i)})$. It
+rests on the identity $\E_\pi[\varphi]=\E_q[\varphi\,\pi/q]$: an average
+under $\pi$ is a weighted average under $q$.
 \end{essdef}
 
 \begin{essthm}[2]{Consistency}{prop:isconsistent}
@@ -31,9 +35,11 @@ estimate is unbiased.
 \end{essthm}
 
 \begin{essex}[1]{Two outcomes}{ex:istwo}
-Target $(0.2,0.8)$ on $\{a,b\}$, proposal $(0.5,0.5)$, $\varphi(a)=0$,
-$\varphi(b)=10$, so $\E_\pi\varphi=8$. Ten draws: $a$ six times, $b$ four
-times. Plain average $4$; weights $0.4$ and $1.6$; weighted average
+On the two outcomes $\{a,b\}$, the target is $(0.2,0.8)$ and the
+proposal $(0.5,0.5)$; with $\varphi(a)=0$ and $\varphi(b)=10$,
+$\E_\pi\varphi=8$. Ten draws from the proposal give $a$ six times and
+$b$ four times. Their plain average is $4$. The weights $\pi/q$ are $0.4$
+for $a$ and $1.6$ for $b$, and the self-normalised average is
 $64/8.8=7.3$.
 \end{essex}
 
@@ -44,17 +50,24 @@ particles: move each particle with its own noise (left), weight it by the
 likelihood (middle, area of the dots), resample (right: heavy particles
 copied, light ones dropped; book, Figure~\bk{fig:pfcycle}).}
 
-\begin{essthm}[3]{Sequential importance sampling with the motion proposal}{prop:sis}
+\begin{essthm}[3]{Sequential importance sampling with the motion proposal}%
+{prop:sis}
 Take as target the posterior of the path,
 $\varpi_t(\x_{0:t})=p(\x_{0:t}\mid\z_{1:t},\uu_{0:t-1})$, whose marginal on
 $\x_t$ is the belief, and extend the proposal by the motion model,
 $q_{t+1}=q_t\,p(\x_{t+1}\mid\x_t,\uu_t)$, from $q_0=p(\x_0)$. Then the
-weights obey $\tilde w_{t+1}\propto\tilde w_t\,p(\z_{t+1}\mid\x_{t+1})$:
+importance weights $\tilde w_t=\mathrm d\varpi_t/\mathrm dq_t$ obey
+$\tilde w_{t+1}\propto\tilde w_t\,p(\z_{t+1}\mid\x_{t+1})$:
 the transition cancels, and it is only ever sampled, never evaluated.
 \end{essthm}
 
 \begin{essdef}[3]{Particle filter (sequential importance resampling)}{def:pf}
-Given particles and normalised weights $(\x_t^{(i)},w_t^{(i)})$:
+A particle filter represents the belief by $N$ weighted poses,
+$\bel(\x_t)\approx\sum_iw_t^{(i)}\delta_{\x_t^{(i)}}$ with
+$\sum_iw_t^{(i)}=1$: the average of any function $\varphi$ of the pose is
+approximated by $\sum_iw_t^{(i)}\varphi(\x_t^{(i)})$. For the motion
+$\x_{t+1}=f(\x_t,\uu_t+\bepsilon_t)$, $\bepsilon_t\sim\Normal(\vect0,M)$,
+one cycle is:
 \begin{steps}
   \item Predict: draw $\bepsilon^{(i)}\sim\Normal(\vect0,M)$ and set
         $\x_{t+1}^{(i)}=f(\x_t^{(i)},\uu_t+\bepsilon^{(i)})$.
@@ -65,7 +78,11 @@ Given particles and normalised weights $(\x_t^{(i)},w_t^{(i)})$:
 \end{steps}
 Estimate: weighted mean (circular mean for the heading) and weighted
 covariance. With resampling at every step this is the bootstrap filter
-(Gordon, Salmond and Smith).
+(Gordon, Salmond and Smith). The book's implementation inflates the
+motion noise by $1.5$ in standard deviation, gives the likelihood $0$ to a
+particle more than 5 units off the lawn, and restarts from a uniform cloud
+if every particle has likelihood $0$; all its particle-filter results use
+these settings.
 \end{essdef}
 
 \begin{essmethod}[2]{weights in practice}
@@ -92,14 +109,19 @@ variation of the weights; Kong, Liu and Wong). Resample when
 $\ESS<N/2$, say.
 \end{essdef}
 
-\begin{essthm}[2]{Without resampling the weights degenerate}{fig:ess}
+\begin{essthm}[2]{Without resampling the weights degenerate}{sec:degeneracy}
 The variance of the unnormalised weights, with the measurements treated
 as random, can only grow over time (Doucet, Godsill and Andrieu,
 Proposition~1). In the book's run, sequential importance sampling has
 $\ESS<2$ for the first time at step $\cnum{nbessstep}$ and stays close to $1$
 from step $\cnum{nbsisone}$: one particle carries almost all
-the weight and the estimate drifts with it (book, Figure~\bk{fig:ess}).
+the weight and the estimate drifts with it.
 \end{essthm}
+
+\essfig[0.85\linewidth]{figures/ch06_ess.pdf}{Left: the ESS (log scale)
+along a run with $N=1000$, without resampling and with resampling
+whenever $\ESS<N/2$. Right: the corresponding position errors (book,
+Figure~\bk{fig:ess}).}
 
 \begin{essthm}[2]{Multinomial and systematic resampling}{prop:resampling}
 Let $N_i$ be the number of copies of particle $i$. Multinomial resampling
@@ -145,7 +167,8 @@ explodes with the dimension: the particle filter's real weakness.
 
 \esssection{Several modes}
 
-\begin{essthm}[2]{Unknown association: the mixture likelihood}{sec:pf-association}
+\begin{essthm}[2]{Unknown association: the mixture likelihood}%
+{sec:pf-association}
 When the sensor does not say which of the $n_\ell$ landmarks it saw, the
 likelihood of one measurement is
 $p(\z_k\mid\x)=\frac1{n_\ell}\sum_j\Normal(\z_k;h_j(\x),R_1)$ (landmarks
@@ -154,7 +177,8 @@ commits to an association; with symmetric landmarks the posterior has
 several bumps, which the cloud represents.
 \end{essthm}
 
-\begin{essthm}[2]{Mode masses are martingales with absorbing ends}{prop:wrightfisher}
+\begin{essthm}[2]{Mode masses are martingales with absorbing ends}%
+{prop:wrightfisher}
 Idealise: two modes whose particles all have the same likelihood, and
 multinomial resampling at every step. The fraction $m_t$ of particles in
 the first mode is a martingale, $\E[m_{t+1}\mid m_t]=m_t$,
@@ -166,11 +190,22 @@ back. More particles slow it down; nothing stops it. Report a multimodal
 belief by its modes, not its mean.}
 \end{essthm}
 
-\essfig[0.95\linewidth]{figures/ch06_modes.pdf}{Four symmetric modes
-whose true masses stay $0.25$ forever: the particle masses drift, and
-modes die (book, Figure~\bk{fig:modes}).}
+\essfig[0.95\linewidth]{figures/ch06_modes.pdf}{Four symmetric modes whose
+true masses stay $0.25$ forever, with $N=20\,000$ particles, after steps
+1, 10, 30 and 300 (masses above each panel): the particle masses drift,
+down to $0.02$ for one mode after 300 steps. With $N=2000$ only one mode
+is left by step 30 (book, Figure~\bk{fig:modes}).}
 
 \esssection{The kidnapped robot}
+
+\begin{essdef}[2]{Kidnapped robot}{sec:amcl}
+A robot is \emph{kidnapped} when it is picked up and put down elsewhere
+without being told: the filter keeps receiving ordinary controls and
+measurements. This is harder than global localisation, where the filter
+knows that it does not know: here it is confidently wrong, and must first
+discover it. A converged particle filter has no particles near the new
+pose.
+\end{essdef}
 
 \begin{essthm}[2]{Estimating the predictive likelihood}{prop:avglik}
 For a predicted cloud $(\x^{(i)},w^{(i)})$ approximating $\belbar$,
@@ -195,9 +230,14 @@ the measurements are suddenly explained much worse than usual, scatter
 some particles; some land near the robot and are amplified.}
 \end{essdef}
 
+\essfig[0.65\linewidth]{figures/ch06_amcl.pdf}{Augmented MCL around a
+kidnapping at step 200: the fast average of the likelihood falls below
+the slow one, random particles are injected, and the position error drops
+back (book, Figure~\bk{fig:amcl}).}
+
 \begin{esspitfall}
 \begin{tight}
-  \item Raw weights underflow: use log-weights.
+  \item Raw weights underflow, so keep log-weights.
   \item Resampling at every step throws away diversity; resample when the
         ESS is low.
   \item The weighted mean of a multimodal cloud lies between the modes.

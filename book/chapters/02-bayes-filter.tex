@@ -718,7 +718,9 @@ $X$, enlarged by $\sqrt{1.5}\approx1.22$.}
 \label{fig:covsum}
 \end{figure}
 
-\begin{proposition}[unbreakable]{Prediction with a known heading is a convolution}{conv}
+\begin{proposition}[unbreakable]%
+  {Prediction with a known heading is a convolution}%
+  {conv}
 Suppose the heading $\psi_t$ during the drive is known (in the grid
 filter, it is the compass reading) and the position moves by
 $\p_{t+1}=\p_t+\vect{d}_t+\w_t$, with the displacement
@@ -986,7 +988,8 @@ same at $\p$ and $\mathcal M(\p)$.
   \coordinate (A) at (0,0);
   \coordinate (B) at (4,0);
   \def\ra{2.9}\def\rb{2.3}\def\dx{1.0}\def\dy{1.0}
-  % the robot before the step: the intersection of the old circles (as in Fig. 2.7)
+  % the robot before the step: the intersection of the old circles (as in Fig.
+  % 2.7)
   \pgfmathsetmacro{\xi}{(\ra*\ra-\rb*\rb+16)/8}
   \pgfmathsetmacro{\yi}{sqrt(\ra*\ra-\xi*\xi)}
   % the robot after the step, and its new ranges
@@ -1233,6 +1236,7 @@ where the robot certainly is not.
 \end{inwords}
 
 \section{The cost of a grid}
+\label{sec:gridcost}
 
 The grid is exact up to discretisation and can represent any belief. Its
 cost is the number of cells, and every step touches every cell. If the

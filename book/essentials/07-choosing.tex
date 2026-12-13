@@ -12,28 +12,54 @@ smoothing that problem is the basis of modern SLAM.}
 \esssection{The showdown}
 
 \begin{essthm}[2]{What the comparison shows}{sec:showdown}
-Averaged over several runs of the book's simulation (RMSE and NEES after
-step 20):
+The book's simulation runs each scenario over several seeds, with the
+range--bearing sensor for the EKF, the UKF and the particle filter. A
+filter is \emph{lost} when its median position error over the last 50
+steps exceeds 10 units; RMSE and NEES are measured after step 20.
 \begin{tight}
-  \item \emph{Tracking, identified landmarks}: RMSE
-        $\cnum{sdekftrackrmse}$ (EKF), $\cnum{sdukftrackrmse}$ (UKF),
-        $\cnum{sdpftrackrmse}$ (PF, $N=1000$); mean NEES close to $3$ for
-        all three; the UKF costs about $\cnum{sdukfcost}\%$ more than
-        the EKF per step, the particle filter about $\cnum{sdpfcost}$
-        times as much.
-  \item \emph{Uncertain start}: everybody converges; the EKF is
-        over-confident at first; the particle filter needs no initial
+  \item In \emph{tracking with identified landmarks}, the RMSE is
+        $\cnum{sdekftrackrmse}$ for the EKF, $\cnum{sdukftrackrmse}$ for
+        the UKF and $\cnum{sdpftrackrmse}$ for the particle filter
+        ($N=1000$), with a mean NEES close to $3$ for all three; the UKF
+        costs about $\cnum{sdukfcost}\%$ more than the EKF per step, the
+        particle filter about $\cnum{sdpfcost}$ times as much.
+  \item After an \emph{uncertain start} every filter converges; the EKF is
+        over-confident at first, and the particle filter needs no initial
         guess but can sit for a while on a wrong spot.
-  \item \emph{Kidnapped, identified landmarks}: the Kalman filters
-        recover, slowly (median $\cnum{sdkidekfmedian}$ steps); the
-        particle filter with augmented MCL in about
+  \item After a \emph{kidnapping with identified landmarks} the Kalman
+        filters recover slowly (median $\cnum{sdkidekfmedian}$ steps for
+        the EKF), the particle filter with augmented MCL in about
         $\cnum{sdkidpfmedian}$ steps.
-  \item \emph{Unknown association}: the EKF with nearest neighbour is
+  \item With \emph{unknown association} the EKF with nearest neighbour is
         lost in $\cnum{sdassocuncekf}$ of 8 uncertain starts and
-        $\cnum{sdassockidekf}$ of 8 kidnappings; the particle filter in
+        $\cnum{sdassockidekf}$ of 8 kidnappings, the particle filter in
         none.
 \end{tight}
 The times depend on the machine; their ratios are what matter.
+\end{essthm}
+
+\begin{essthm}[3]{Scorecard}{sec:scorecard}
+\begin{center}\small
+\begin{tabular}{@{}p{2.9cm}p{2.0cm}p{2.5cm}p{2.5cm}p{3.1cm}@{}}
+\toprule
+& KF & EKF & UKF & PF\\
+\midrule
+needs & linear models & Jacobians & model evaluations &
+  a likelihood to evaluate\\
+tracking & good & good, cheapest & good & good, about
+  $\cnum{sdpfcost}\times$ the cost\\
+uncertain start & --- & converges, over-confident at first &
+  converges, consistent & no guess needed; slower, sometimes stuck for a
+  while on a wrong spot\\
+kidnapped, identified landmarks & --- & recovers slowly & recovers
+  slowly & recovers fast (injection)\\
+unknown association & --- & often lost & (same problem) & recovers\\
+multimodal belief & no & no & no & yes, but modes can die\\
+cost per step & $O(n^3)$ & $O(n^3)$ & $O(n^3)$, $2n+1$ points &
+  $O(N)$, $N$ grows fast with $n$\\
+\bottomrule
+\end{tabular}
+\end{center}
 \end{essthm}
 
 \begin{essmethod}[3]{choosing a filter}
@@ -54,7 +80,8 @@ The times depend on the machine; their ratios are what matter.
 On a robot at work the controller computes the command from the filter's
 estimate, $\uu_t=\mathcal C_t(\hx_{0:t})$, hence from the measurements, and the
 Bayes filter stays exact. What matters for the task is the cross-track
-error of the true robot. With dead reckoning in the loop the estimate
+error, the distance between the true position and the planned path. With dead
+reckoning in the loop the estimate
 stays on the plan while the robot drifts away; with a filter in the loop
 the robot follows its stripes to within about one unit in RMS (book,
 Figure~\bk{fig:closedloop}). A lost filter steers the robot with the same
@@ -70,8 +97,10 @@ Figure~\bk{fig:closedloop}).}
 \esssection{From filtering to smoothing}
 
 \begin{essthm}[3]{The Kalman filter solves a least-squares problem}{prop:batch}
-For the linear-Gaussian model with $P_0$, the $Q_t$ and the $R_t$
-invertible and the controls given, the trajectory minimising
+For $\x_{t+1}=F_t\x_t+B_t\uu_t+\w_t$, $\z_t=H_t\x_t+\vv_t$, with
+$\x_0\sim\Normal(\hx_0,P_0)$, $\w_t\sim\Normal(\vect0,Q_t)$,
+$\vv_t\sim\Normal(\vect0,R_t)$ independent, $P_0$, $Q_t$, $R_t$ invertible
+and the controls given, the trajectory minimising
 \[
   J(\x_{0:T})=\tfrac12\norm{\x_0-\hx_0}_{P_0}^2
   +\tfrac12\sum_{t=0}^{T-1}\norm{\x_{t+1}-F_t\x_t-B_t\uu_t}_{Q_t}^2
@@ -94,12 +123,57 @@ $\Lambda^{-1}\vect b$; its last block is $\E[\x_T\mid\z_{1:T},\uu]$, the
 mean of the belief, $\hx_T$.
 \end{essproof}
 
+\begin{essdef}[2]{Smoothing}{sec:smoothing}
+\emph{Smoothing} estimates the whole trajectory from all the
+measurements, where a filter estimates only the current state. With
+non-linear $f$ and $h$, the last pose of the minimiser of $J$ is no
+longer the filter's estimate: the EKF linearises each measurement once and
+never revisits it, whereas Gauss--Newton over the whole trajectory
+re-linearises every past state at each iteration. The cost is a sum of
+small terms, each with a few variables, drawn as a factor graph.
+\end{essdef}
+
+\esstikz{\begin{tikzpicture}[scale=0.97,>=Stealth,
+    var/.style={circle,draw=black!70,fill=white,minimum size=7.5mm,
+      inner sep=0pt},
+    fac/.style={rectangle,fill=black!75,minimum size=2.2mm,inner sep=0pt},
+    meas/.style={rectangle,fill=orange!85!black,minimum size=2.2mm,
+      inner sep=0pt}]
+  \foreach \i/\lab in {0/0,1/1,2/2,3/3,5/T}{
+    \node[var] (x\i) at (2*\i,0) {$\x_{\lab}$};}
+  \node at (8,0) {$\cdots$};
+  \node[fac,label={[font=\scriptsize]above:prior}] (p0) at (-1.1,0) {};
+  \draw (p0) -- (x0);
+  \foreach \a/\b in {0/1,1/2,2/3}{
+    \node[fac] (m\a) at (2*\a+1,0) {};
+    \draw (x\a) -- (m\a) -- (x\b);}
+  \node[fac] (m3) at (7,0) {}; \draw (x3) -- (m3) -- (7.6,0);
+  \node[fac] (m4) at (9,0) {}; \draw (8.4,0) -- (m4) -- (x5);
+  \foreach \i in {1,2,3,5}{
+    \node[meas] (z\i) at (2*\i,-1.1) {};
+    \draw (x\i) -- (z\i);}
+  \node[font=\scriptsize,right] at (10.25,-1.1) {measurement factors
+    $p(\z_t\mid\x_t)$};
+  \node[font=\scriptsize,above] at (5,0.45) {motion factors
+    $p(\x_{t+1}\mid\x_t,\uu_t)$};
+  \draw[decorate,decoration={brace,amplitude=4pt,mirror},black!60]
+    (-0.4,-2.3) -- (10.4,-2.3) node[midway,below=4pt,font=\scriptsize]
+    {smoothing: estimate all of them};
+  \draw[decorate,decoration={brace,amplitude=4pt,mirror},black!60]
+    (9.6,-1.65) -- (10.4,-1.65) node[midway,below=4pt,font=\scriptsize]
+    {filtering};
+\end{tikzpicture}}{The factor graph of the trajectory: one variable per
+pose (circles), one factor per term of $J$ (squares): the prior, the
+motion between consecutive poses, and the measurement at each pose. A
+filter estimates only the newest pose; a smoother estimates the whole
+chain (book, Figure~\bk{fig:factorgraph}).}
+
 \begin{esspitfall}
 \begin{tight}
-  \item Comparing filters on different sensors (the KF uses GPS and
+  \item Filters are compared on different sensors (the KF uses GPS and
         compass, the others landmarks) or on a single run.
-  \item In a simulation, steering from the true pose: it makes every
-        filter look better than it can be.
+  \item In a simulation the robot is steered from its true pose, which
+        makes every filter look better than it can be.
   \item $J$ divides by $Q_t$: for the robot $Q_t$ has rank $2$, so the
         motion term is written with the control noise as the unknown.
 \end{tight}

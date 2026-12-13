@@ -11,7 +11,7 @@ association fails when the estimate is far off.}
 
 \esssection{Linearisation}
 
-\begin{essthm}[3]{Jacobians of the robot's models}{prop:jacobians}
+\begin{essthm}[2]{Jacobians of the robot's models}{prop:jacobians}
 For the pose $\x=(p^x,p^y,\theta)$, the control $\uu=(s,\delta)$,
 $\theta'=\theta+\delta$, and a landmark at $\bell$ with $\vect d=\bell-\p
 =(d_x,d_y)\neq\vect0$, $q=\norm{\vect d}^2$, away from the jumps of
@@ -26,7 +26,8 @@ $\wrap$:
 \end{gather*}
 \esswords{moving towards the landmark shortens the range by the distance
 moved; moving by $a$ across the line of sight turns it by about $a/r$;
-turning the robot by $\Delta\theta$ turns the bearing by $-\Delta\theta$.}
+turning the robot by $\Delta\theta$ turns the bearing by $-\Delta\theta$.
+Know how to derive them, and check them by finite differences.}
 \end{essthm}
 
 \begin{essdef}[3]{Extended Kalman filter}{def:ekf}
@@ -37,8 +38,11 @@ For $\x_{t+1}=f(\x_t,\uu_t+\bepsilon_t)$, $\bepsilon_t\sim
   &\text{update:}&\y&=\z-h(\bx)\ (\text{bearings wrapped}),&S&=H\bar PH\T+R,
   \\&&K&=\bar PH\T S^{-1},&\hx&=\bx+K\y\ (\theta\text{ wrapped}),
 \end{align*}
-$P=(I-KH)\bar P(I-KH)\T+KRK\T$, with $F$, $V$ at $(\hx,\uu)$ and $H$ at
-$\bx$. Several landmarks: stack the measurements and the rows of $H$, with
+$P=(I-KH)\bar P(I-KH)\T+KRK\T$, where $F=\partial f/\partial\x$ and
+$V=\partial f/\partial\uu$ are evaluated at $(\hx,\uu)$ and
+$H=\partial h/\partial\x$ at $\bx$. The mean goes through the true models;
+only the covariance goes through the Jacobians. Several landmarks: stack the
+measurements and the rows of $H$, with
 $R$ block diagonal.
 \esswords{the EKF pretends the world is flat over the region where the
 robot probably is, and applies the exact Kalman update to that flat
@@ -68,24 +72,46 @@ the second-order term gives $\tfrac12\E[\vect e\T\nabla^2g_i\vect e]=
 is bounded by a constant times $\E\norm{\vect e}^4\le3n^2\norm\Sigma^2$.
 \end{essproof}
 
-\essfig[0.85\linewidth]{figures/ch04_arc.pdf}{Forty units driven with a
-$45^\circ$ heading uncertainty: the true positions (grey) lie on an arc,
-whose mean is well inside it; the EKF's prediction (blue) puts the mean
-on the arc and an ellipse that does not follow it (book,
-Figure~\bk{fig:arc}).}
+\begin{essex}[2]{The banana}{fig:ekfbanana}
+One step $s$ with no turn and the noise $\sigma_s$, $\sigma_\delta$: the
+reachable positions fill a region bent along the circle of radius $s$.
+The EKF's Gaussian has its mean at the intended end position and an
+ellipse that is straight where the banana is bent. The true mean is at
+$s\,e^{-\sigma_\delta^2/2}$ along the heading, short of $s$, because for
+$\theta\sim\Normal(\bar\theta,\sigma_\theta^2)$,
+$\E[\cos\theta]=e^{-\sigma_\theta^2/2}\cos\bar\theta\approx\cos\bar\theta
+\,(1-\sigma_\theta^2/2)$ (\exr{ex:ecos}).
+\end{essex}
 
-\begin{essthm}[2]{Over-confidence after an uncertain start}{fig:ekftransient}
-Started far from the truth, the EKF linearises at a wrong point: its
-covariance shrinks faster than its error, and its NEES stays far above the
-band for tens of steps before it converges (book,
-Figure~\bk{fig:ekftransient}). The linearised range also underestimates
+\essfig[0.5\linewidth]{figures/ch04_arc.pdf}{Forty units driven with a
+$45^\circ$ heading uncertainty: the true positions (grey) lie on an arc,
+whose mean (black dot, with its dashed $2\sigma$ ellipse) is well inside
+it; the EKF's prediction (blue) puts the mean on the arc and an ellipse
+that does not follow it (book, Figure~\bk{fig:arc}).}
+
+\begin{essthm}[2]{Over-confidence after an uncertain start}{sec:overconfidence}
+Started far from the truth, the EKF becomes over-confident, in three
+steps: (1) $H$ is evaluated at the wrong place; (2) the covariance update
+depends only on $H$ and $R$, so it shrinks as if the linear model were
+exact; (3) the mean has moved only part of the way, along the wrong
+slopes. The filter then claims a small uncertainty around an estimate
+still far off, gives the next measurements little weight, and its NEES
+stays above the band for tens of steps. Remedies: inflate $Q$ or $R$
+while the uncertainty is large, the UKF, or iterate the update. The
+linearised range also underestimates
 the mean range, by about $\sigma_\perp^2/(2r)$ for a position variance
 $\sigma_\perp^2$ across the line of sight (\exr{ex:rangebias}).
 \end{essthm}
 
 \esssection{The update as a Gauss--Newton step}
 
-\begin{essthm}[3]{EKF and iterated EKF updates are Gauss--Newton steps}{prop:gaussnewton}
+\essfig[0.85\linewidth]{figures/ch04_transient.pdf}{The EKF after an
+uncertain start, 20 runs: average NEES with the $95\%$ band for $n=3$
+(left) and median position error (right) (book,
+Figure~\bk{fig:ekftransient}).}
+
+\begin{essthm}[3]{EKF and iterated EKF updates are Gauss--Newton steps}%
+{prop:gaussnewton}
 The posterior mode of $\Normal(\x;\bx,\bar P)\,\Normal(\z;h(\x),R)$
 minimises
 \[
@@ -94,18 +120,23 @@ minimises
 \]
 One Gauss--Newton step from $\x^{(i)}$, with $H^{(i)}$ the Jacobian of $h$
 at $\x^{(i)}$, is
-$\x^{(i+1)}=\bx+K^{(i)}\bigl(\z-h(\x^{(i)})-H^{(i)}(\bx-\x^{(i)})\bigr)$,
-$K^{(i)}=\bar P{H^{(i)}}\T\bigl(H^{(i)}\bar P{H^{(i)}}\T+R\bigr)^{-1}$.
+\[
+  \x^{(i+1)}=\bx+K^{(i)}\bigl(\z-h(\x^{(i)})-H^{(i)}(\bx-\x^{(i)})\bigr),
+  \qquad K^{(i)}=\bar P{H^{(i)}}\T\bigl(H^{(i)}\bar P{H^{(i)}}\T+R
+  \bigr)^{-1}.
+\]
 From $\x^{(0)}=\bx$ the first step is the EKF update; iterating is the
-iterated EKF.
+iterated EKF. The mode it seeks depends on how the state is written,
+whereas the maximum of a likelihood does not.
 \esswords{the EKF is an optimiser stopped after one step; iterating
 re-linearises at better points.}
 \end{essthm}
 
-\begin{essex}[2]{Gauss--Newton without step control need not converge}{ex:gndiverge}
-Scalar state, $h=\arctan$, $R=1$, $z=0$, $\bar x=0$, start at
-$x^{(0)}=2$. Without the prior, each step is
-$x\mapsto x-(1+x^2)\arctan x$ and $\abs{x^{(i)}}\ge2\times1.1^i\to\infty$.
+\begin{essex}[2]{Gauss--Newton without step control need not converge
+(Exercise \bk{ex:gndiverge})}{prop:gaussnewton}
+Take a scalar state with $h=\arctan$, $R=1$, the reading $z=0$ and
+$\bar x=0$, and start at $x^{(0)}=2$. Without the prior, each step is
+$x\mapsto x-(1+x^2)\arctan x$, and $\abs{x^{(i)}}\ge2\times1.1^i\to\infty$.
 With $\bar P=100$, the iterates end up alternating between $\pm
 \cnum{gncycle}$, although $0$ is the only minimiser of $J$. With a line
 search satisfying the Wolfe conditions, Gauss--Newton converges here
@@ -119,11 +150,15 @@ For each measurement $\z_k$ whose landmark is unknown:
 \begin{steps}
   \item For each candidate landmark $j$, compute the innovation
         $\y_{kj}=\z_k-h_j(\bx)$ (bearing wrapped) and
-        $S_j=H_j\bar PH_j\T+R_1$.
+        $S_j=H_j\bar PH_j\T+R_1$, where $R_1=\diag(\sigma_r^2,
+        \sigma_\phi^2)$ is the noise covariance of one range--bearing
+        reading.
   \item Choose $j^\star=\arg\min_j\y_{kj}\T S_j^{-1}\y_{kj}+\log\det S_j$,
         the landmark under which the measurement is most likely.
   \item Optionally gate: reject the measurement if the best squared
-        Mahalanobis distance exceeds a high quantile of $\chi^2_2$.
+        \emph{Mahalanobis distance} $\y_{kj}\T S_j^{-1}\y_{kj}$, the
+        innovation measured in units of its own spread, exceeds a high
+        quantile of $\chi^2_2$.
 \end{steps}
 \end{essmethod}
 
@@ -132,11 +167,12 @@ For each measurement $\z_k$ whose landmark is unknown:
   \item Nearest-neighbour association fails when the estimate is off by
         more than about half the spacing of the landmarks: each wrong
         update pulls further away and shrinks the covariance
-        (\bk{sec:ekf-association}).
-  \item An innovation or a heading update without $\wrap$.
-  \item Trusting the EKF's covariance just after an uncertain start or a
-        kidnapping: it is over-confident exactly when it matters.
-  \item Iterating the update without step control.
+        (\S\bk{sec:ekf-association}).
+  \item The innovation of a bearing, or the updated heading, is left
+        unwrapped.
+  \item The EKF's covariance is trusted just after an uncertain start or
+        a kidnapping, when it is over-confident.
+  \item The update is iterated without step control.
 \end{tight}
 \end{esspitfall}
 
