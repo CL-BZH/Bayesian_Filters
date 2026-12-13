@@ -97,6 +97,9 @@ denominator,
 the constant $c$ cancelling in the ratio.
 \end{proof}
 
+Owen (Section~9.2, Theorem~9.2, in the references) gives the same
+statement and proof.
+
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.75\linewidth]{figures/ch06_importance.pdf}
@@ -111,9 +114,9 @@ $\pi$. Samples where $q$ over-represents $\pi$ get small weights.}
 The self-normalised estimate is
 biased for finite $N$
 (Exercise~\ref{ex:isbias}), but the bias is $O(1/N)$ and vanishes as $N$
-grows (a second-order expansion of the ratio; not proved here, see Doucet
-and Johansen in the references; Murphy, Section~11.5.2, states that the
-bias vanishes as $N$ grows).
+grows (a second-order expansion of the ratio; not proved here; Doucet
+and Johansen, Section~3.2, in the references, state that the bias and
+the variance are both $O(1/N)$).
 
 \section{From the Bayes filter to particles}
 
@@ -278,9 +281,12 @@ For normalised weights, $\ESS=1/\sum_i(w^{(i)})^2\in[1,N]$.
 $\ESS=N$ when all the weights are equal and $\ESS=1$ when one particle
 carries all the weight (Exercise~\ref{ex:ess}). It approximates the number
 of independent samples drawn directly from the target that would give the
-same variance (Kong, Liu and Wong, in the references; S\"arkk\"a and
-Svensson, Section~11.5, equation (11.31), and Murphy, Section~13.2.5,
-use the same quantity to decide when to resample):
+same variance (Kong, Liu and Wong, in the references; Doucet, Godsill
+and Andrieu, Section~III, equations (34) and (35); Owen, Section~9.3,
+equations (9.13) to (9.15), whose end notes attribute the delta-method
+derivation to Kong, 1992; S\"arkk\"a and Svensson, Section~11.5,
+equation (11.31), and Murphy, Section~13.2.5, use the same quantity to
+decide when to resample):
 a first-order expansion of the ratio that defines $\hat\varphi_N$ (the
 delta method), together with the further approximation that the weights
 are uncorrelated with $(\varphi-\E_\pi\varphi)^2$, gives
@@ -297,8 +303,10 @@ and stays close to $1$ from step $\cnum{esssisone}$ on: one particle
 carries almost all the weight, the other 999 are wasted computation, and the
 estimate drifts away
 with that single survivor. The variance of the unnormalised weights, with
-the measurements treated as random, can only grow over time (Kong, Liu
-and Wong, in the references); in a given run it can occasionally decrease.
+the measurements treated as random, can only grow over time (Doucet,
+Godsill and Andrieu, Section~II.C, Proposition~1, an extension of a
+theorem of Kong, Liu and Wong; both in the references); in a given run it can
+occasionally decrease.
 Resampling is what makes the method
 work.
 
@@ -633,8 +641,9 @@ $\varphi(\x)=p(\z_{t+1}\mid\x)$, which is
 bounded, and the target $\belbar$; the identification of the limit is
 \cref{prop:evidence}. A resampled and propagated cloud is not a set of
 independent draws, and its consistency is a theorem of its own, not proved
-here (see Doucet and Johansen in the references; Simon, Section~15.4,
-states the convergence of the particle filter as $N\to\infty$).
+here: Doucet and Johansen, Section~3.6, in the references, state a
+central limit theorem for it and point to Del Moral, \emph{Feynman--Kac
+Formulae}, 2004, Chapter~9, for the proofs.
 \end{proof}
 
 The idea of \emph{augmented} Monte Carlo localisation is to watch this
