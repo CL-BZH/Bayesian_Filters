@@ -447,7 +447,7 @@ One Gauss--Newton step on $J$ from $\x^{(i)}$, with $H^{(i)}=\partial h/\partial
 \x(\x^{(i)})$, gives
 \begin{equation}\label{eq:iekf}
   \x^{(i+1)}=\bx+K^{(i)}\bigl(\z-h(\x^{(i)})-H^{(i)}(\bx-\x^{(i)})\bigr),\qquad
-  K^{(i)}=\bar {PH^{(i)}}\T(H^{(i)}\bar {PH^{(i)}}\T+R)^{-1}.
+  K^{(i)}=\bar P{H^{(i)}}\T\bigl(H^{(i)}\bar P{H^{(i)}}\T+R\bigr)^{-1}.
 \end{equation}
 From $\x^{(0)}=\bx$, the first step is exactly the EKF update. Iterating to
 convergence is the \emph{iterated} EKF.
@@ -492,10 +492,13 @@ the EKF update $\bx+K\y$.
 The EKF update is one step of an optimiser on the right cost function,
 stopped after the first iteration. When the estimate is far from the
 truth, one step is not enough; iterating, with re-linearisation at each
-step, gets closer to the posterior mode when it converges (Gauss--Newton
-without step control need not converge; see Bell and Cathey in the
-references, and S\"arkk\"a and Svensson, Sections~7.4 and~7.5, for
-iterations with step control). That mode is the one of the Gaussian predicted
+step, gets closer to the posterior mode when it converges. Gauss--Newton
+without step control need not converge (Exercise~\ref{ex:gndiverge}).
+With a line search whose step lengths satisfy the Wolfe conditions, it
+converges to a stationary point under a full-rank condition on the
+Jacobians (Nocedal and Wright, Section~10.3, Theorem~10.1, in the
+references); S\"arkk\"a and Svensson, Section~7.5, describe iterated EKFs
+with such step control. That mode is the one of the Gaussian predicted
 belief times
 the likelihood. This is also the bridge to
 modern SLAM, which solves the same least-squares problem for a whole
@@ -702,6 +705,20 @@ landmark by about
 \item\label{ex:gate} With a gate at the $99\%$ quantile of $\chi^2_2$,
   what fraction of correct measurements does a consistent EKF reject? And
   an EKF whose innovation covariance $S$ is ten times too small?
+\item\label{ex:gndiverge} \emph{Iterating without step control.} Take a
+  scalar state, the measurement function $h(x)=\arctan x$, $R=1$, the
+  measurement $z=0$, the predicted mean $\bar x=0$, and start the
+  iterations of \eqref{eq:iekf} at $x^{(0)}=2$ instead of $\bar x$.
+  \begin{enumerate}[nosep,label=(\alph*)]
+  \item Without the prior term of $J$ (that is, Gauss--Newton on
+    $\tfrac12\arctan(x)^2$ alone), show that the iterates move away from
+    the minimiser $0$: $\abs{x^{(i+1)}}\ge1.1\,\abs{x^{(i)}}$ as soon
+    as $\abs{x^{(i)}}\ge2$.
+  \item With the prior variance $\bar P=100$, show that $J$ has the
+    single minimiser $0$, that the map $x^{(i)}\mapsto x^{(i+1)}$ is odd,
+    and that a point $c>0$ with $x^{(i)}=c\Rightarrow x^{(i+1)}=-c$ gives
+    iterates that never converge. Compute the iterates numerically.
+  \end{enumerate}
 \end{enumerate}
 
 \subsection*{Solutions}
@@ -815,3 +832,47 @@ $\y\T S^{-1}\y=10\,\y_0\T S^{-1}\y_0=10X$, with $X\sim\chi^2_2$. It
 exceeds $9.21$ when $X>0.921$, which happens with probability
 $e^{-0.921/2}=e^{-0.46}=0.63$: the filter rejects most of the
 measurements that would correct it.
+
+\solution{4.5} \emph{The iteration.} With $\bar x=0$ and $z=0$, write
+$d=h'(x)=1/(1+x^2)$ for the derivative at the current iterate $x$. The
+step \eqref{eq:iekf} is $x\mapsto K(dx-\arctan x)$ with
+$K=\bar Pd/(\bar Pd^2+1)$. Dividing the numerator and the denominator by
+$\bar P$ and subtracting $x$ gives the equivalent form
+\[
+  x\;\mapsto\;x-\frac{x/\bar P+d\arctan x}{1/\bar P+d^2},
+\]
+which also makes sense for $1/\bar P=0$.
+
+\emph{(a) No prior.} With $1/\bar P=0$ the step is
+$x\mapsto x-\arctan(x)/d=x-(1+x^2)\arctan x$, the Newton step for the
+root of $\arctan$. The map is odd, so take $x\ge2$. Since
+$\arctan$ increases, $\arctan x\ge\arctan2=\tfrac\pi2-\arctan\tfrac12$,
+and $\arctan t<t$ for $t>0$ (its derivative $1/(1+t^2)$ is less than
+$1$), so $\arctan2>\tfrac\pi2-\tfrac12>1.07$. Then the new iterate is
+negative, and its absolute value is
+\[
+  (1+x^2)\arctan x-x>1.07x^2-x=x\,(1.07x-1)\ge1.14\,x>1.1\,x ,
+\]
+using $x\ge2$ twice. So every iterate is at least $2$ in absolute value,
+and $\abs{x^{(i)}}\ge2\times1.1^i\to\infty$. From $x^{(0)}=2$ the figure
+script finds $\cnum{gnplainone}$, $\cnum{gnplaintwo}$,
+$\cnum{gnplainthree}$.
+
+\emph{(b) Prior variance $100$.} The cost
+$J(x)=x^2/200+\tfrac12\arctan(x)^2$ is even and increases with $\abs x$,
+so $0$ is its only minimiser. The step is odd, since $x/\bar P$ and
+$d\arctan x$ are odd and $d$ is even. If the step sends $c$ to $-c$, it
+sends $-c$ to $c$, and the iterates from $c$ alternate between $c$ and
+$-c$ for ever. The figure script finds such a point,
+$c=\cnum{gncycle}$, by solving ``step of $c$ $=-c$'' numerically; from
+$x^{(0)}=2$ the iterates are $\cnum{gncycleone}$, $\cnum{gncycletwo}$,
+\dots, and from iteration $\cnum{gncyclesteps}$ on they stay within $0.01$
+of $\pm\cnum{gncycle}$. The prior does not cure the problem: the steps
+are too long. A line search does. Write $J$ as half the sum of the squares
+of the residuals $x/10$ and $\arctan x$: the Jacobian of the residuals
+has the entry $1/10$, so its singular value is at least $1/10$, and the
+level sets of $J$ are bounded, since $J(x)\ge x^2/200$. With step lengths
+satisfying the Wolfe conditions, Theorem~10.1 of Nocedal and Wright then
+gives $J'(x^{(i)})\to0$. As $J'(x)=x/100+\arctan(x)/(1+x^2)$ has the sign
+of $x$ and vanishes only at $0$, and $J'$ is bounded below by $x/100$ in
+absolute value, the iterates tend to $0$.

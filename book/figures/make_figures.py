@@ -1724,7 +1724,38 @@ def fig_closed_loop():
         print("closed loop, 10 runs, %-15s cross-track RMS %6.2f  estimation RMSE %6.2f  left the lawn %d/10" % (name, xt, est, left))
 
 
+def gauss_newton_numbers():
+    """Exercise 4.5: the iterated update for h = arctan, z = 0, R = 1, prior mean 0,
+    started from x = 2, without a prior (plain Gauss-Newton) and with a prior variance
+    of 100."""
+    from scipy.optimize import brentq
+
+    def step(x, pbar):
+        d = 1.0 / (1.0 + x * x)            # h'(x)
+        return x - (x / pbar + np.arctan(x) * d) / (1.0 / pbar + d * d)
+
+    x, plain = 2.0, []
+    for _ in range(3):
+        x = step(x, np.inf)
+        plain.append(x)
+    for k, v in zip(("one", "two", "three"), plain):
+        put(f"gnplain{k}", v, "{:.1f}")
+    c = brentq(lambda c: step(c, 100.0) + c, 4.0, 5.0)   # step(c) = -c: a 2-cycle
+    x, xs = 2.0, []
+    for _ in range(60):
+        x = step(x, 100.0)
+        xs.append(x)
+    n = 1 + next(i for i, v in enumerate(xs) if all(abs(abs(w) - c) < 0.01 for w in xs[i:]))
+    put("gncycle", c, "{:.2f}")
+    put("gncyclesteps", n, "{:d}")
+    put("gncycleone", xs[0], "{:.2f}")
+    put("gncycletwo", xs[1], "{:.2f}")
+    print(f"Gauss-Newton on arctan: plain {plain}; with prior 100: 2-cycle at +-{c:.4f}, "
+          f"within 0.01 of it from iteration {n}; first iterates {xs[:4]}")
+
+
 if __name__ == "__main__":
+    gauss_newton_numbers()
     fig_closed_loop()
     fig_transition()
     fig_helicoid()
