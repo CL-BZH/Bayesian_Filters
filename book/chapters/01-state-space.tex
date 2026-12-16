@@ -325,7 +325,20 @@ $\varepsilon_\delta$ and, to first order, moves the robot by
 $s\,\varepsilon_\delta$ at a right angle to the intended heading. The
 error neglected is of second order: the end point also falls back along
 the heading, by $s(1-\cos\varepsilon_\delta)\approx
-s\,\varepsilon_\delta^2/2$. It will matter in \cref{sec:deadreckoning}.
+s\,\varepsilon_\delta^2/2$.\footnote{With $\varepsilon_s=0$,
+$\q-\p'=s\bigl(\cos(\theta'+\varepsilon_\delta)-\cos\theta',\,
+\sin(\theta'+\varepsilon_\delta)-\sin\theta'\bigr)$. Its component along
+the heading $(\cos\theta',\sin\theta')$ is the dot product
+$s\bigl(\cos(\theta'+\varepsilon_\delta)\cos\theta'
++\sin(\theta'+\varepsilon_\delta)\sin\theta'\bigr)-s
+=s\cos\varepsilon_\delta-s=-s(1-\cos\varepsilon_\delta)$, by
+$\cos(\alpha-\beta)=\cos\alpha\cos\beta+\sin\alpha\sin\beta$ with
+$\alpha=\theta'+\varepsilon_\delta$, $\beta=\theta'$; in the same way,
+its component sideways, along $(-\sin\theta',\cos\theta')$, is
+$s\sin\varepsilon_\delta$. Finally
+$1-\cos\varepsilon_\delta=2\sin^2(\varepsilon_\delta/2)
+\approx2(\varepsilon_\delta/2)^2=\varepsilon_\delta^2/2$, since
+$\sin x\approx x$ for small $x$.} It will matter in \cref{sec:deadreckoning}.
 
 \paragraph{Both errors together.} When both errors are present and small,
 their effects add up, to first order:
@@ -337,12 +350,17 @@ their effects add up, to first order:
   s\cos\theta'\\ 1\end{pmatrix}}_{\text{sideways, and heading}}
   \;=\;V\bepsilon_t,
 \end{equation}
-where the third entry of each vector is the heading error and
+where each vector has three entries, like the pose: the change in $x$,
+in $y$, and in the heading. The third entry is therefore the effect on
+the heading: $0$ for the distance error, which leaves the heading
+unchanged, and $1$ for the turn error, which changes it by
+$1\cdot\varepsilon_\delta$. The two vectors are the columns of the
+matrix
 \[
   V=\begin{pmatrix}\cos\theta'&-s\sin\theta'\\ \sin\theta'&s\cos\theta'
-  \\0&1\end{pmatrix}
+  \\0&1\end{pmatrix}.
 \]
-is the matrix with these two vectors as columns. Its first column is the
+Its first column is the
 derivative of $f$ with respect to $s$, its second the derivative with
 respect to $\delta$ (differentiate the three components of \eqref{eq:f}):
 $V=\partial f/\partial\uu$ is the \emph{Jacobian matrix} of $f$ with
