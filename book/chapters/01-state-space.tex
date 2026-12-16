@@ -223,10 +223,11 @@ isosceles, so its two other angles are equal, each
 $(\pi-\Delta\theta)/2=\pi/2-\Delta\theta/2$. Two facts follow.
 \begin{itemize}
   \item \emph{Direction.} The displacement $\p''-\p'$ makes the angle
-    $\pi/2-\Delta\theta/2$ with the radius from $\p'$ back to $\p$, hence
-    the angle $\pi/2+\Delta\theta/2$ with the old heading, which points the
-    other way along that radius. It is almost at a right angle to the
-    heading, and the smaller $\Delta\theta$, the closer to a right angle.
+    $\pi/2-\Delta\theta/2$ with the radius from $\p'$ back to $\p$. The
+    tangent to the circle at $\p'$ is perpendicular to that radius, so the
+    displacement makes the angle $\Delta\theta/2$ with the tangent
+    (\cref{fig:tangent}): the smaller $\Delta\theta$, the closer the
+    displacement is to the tangent.
   \item \emph{Length.} The displacement is the base of the triangle, a chord
     of the circle. The line from $\p$ to the midpoint $\bm{m}$ of the chord
     (dashed in \cref{fig:tangent}) bisects the isosceles triangle: it halves
@@ -246,8 +247,9 @@ $(\pi-\Delta\theta)/2=\pi/2-\Delta\theta/2$. Two facts follow.
     proportional to both the distance driven and the turn error.
 \end{itemize}
 
-In the limit $\Delta\theta\to0$ the displacement is exactly perpendicular to
-the heading, that is, tangent to the circle. This is what the derivative
+In the limit $\Delta\theta\to0$ the displacement is along the tangent.
+The heading points along the radius, so the tangent, and with it the
+displacement, is perpendicular to the heading. This is what the derivative
 records:
 \[
   \frac{\partial\p'}{\partial\theta'}
@@ -279,7 +281,7 @@ the two unit vectors is $-\sin\theta'\cos\theta'+\cos\theta'\sin\theta'=0$.)
   \node[above left=0pt and 1pt,font=\small,blue!70!black]
     at (\th+\dth:\s) {$\p''$};
   % tangent at p', perpendicular to the radius
-  \draw[densely dotted,black!55] (\th:\s) -- ++(\th+90:1.25)
+  \draw[densely dotted,black!55] (\th:\s) -- ++(\th+90:1.9)
     node[right,font=\small,black!60] {tangent};
   \draw[black!60] (\th:\s) ++(\th+180:0.22) -- ++(\th+90:0.22)
     -- ++(\th:0.22);
@@ -300,15 +302,20 @@ the two unit vectors is $-\sin\theta'\cos\theta'+\cos\theta'\sin\theta'=0$.)
     {$\tfrac{\pi}{2}-\tfrac{\Delta\theta}{2}$};
   \draw[dashed,black!40] (\th:\s) -- ++(\th:1.3) node[right,
     font=\small,black!60] {heading};
+  % angle between the chord and the tangent at p'
+  \draw[black!70] (\th:\s) ++(\th+90:1.4)
+    arc[start angle=\th+90,end angle=\th+90+\dth/2,radius=1.4];
+  \node[font=\small,right=1pt] at ($(\th:\s)+({\th+90}:1.4)$)
+    {$\tfrac{\Delta\theta}{2}$};
 \end{tikzpicture}
 \caption{Turning by an extra $\Delta\theta$ and driving the same distance
 $s$ moves the end of the step along the circle of radius $s$ around the
 start, from $\p'$ to $\p''$. The triangle $\p\,\p'\,\p''$ is isosceles, so
 the displacement (orange) makes the angle $\pi/2-\Delta\theta/2$ with the
-radius. The line from $\p$ to the chord's midpoint $\bm m$ (dashed) splits
+radius, hence the angle $\Delta\theta/2$ with the tangent (dotted), which is
+perpendicular to the radius. The line from $\p$ to the chord's midpoint $\bm m$ (dashed) splits
 the triangle into two right triangles, so the chord has length
-$2s\sin(\Delta\theta/2)$, close to the arc length $s\,\Delta\theta$. As
-$\Delta\theta\to0$ it lines up with the tangent (dotted), at a right angle to
+$2s\sin(\Delta\theta/2)$, close to the arc length $s\,\Delta\theta$. As $\Delta\theta\to0$ it lines up with the tangent, at a right angle to
 the heading.}
 \label{fig:tangent}
 \end{figure}
