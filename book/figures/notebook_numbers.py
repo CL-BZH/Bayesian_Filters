@@ -154,7 +154,7 @@ for name in ("EKF", "UKF", "PF"):
     SPECS.append((f"sd{name.lower()}unclost", "06",
                   r"\n" + name + r"\s+" + NUM + r"\s+" + NUM + r"\s+" + NUM + r"\s*(?:\n|$)",
                   lambda m: f"{10 * float(m.group(3)):.0f}"))
-_PFNEES = r"PF mean NEES \(after step 20\), run by run:((?:\s+" + NUM + r")+)"
+_PFNEES = r"PF mean NEES \(from step 20 on\), run by run:((?:\s+" + NUM + r")+)"
 
 
 def _pfnees(m, which):
