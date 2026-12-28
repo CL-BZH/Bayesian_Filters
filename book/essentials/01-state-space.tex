@@ -2,8 +2,9 @@
 \esschapter{ch:statespace}{The state-space model}{A robot is described by
 its pose, moved by noisy controls and observed through noisy sensors. One
 noisy step spreads the pose along a twisted surface, with position and
-heading tied together; angles must be subtracted with $\wrap$, located
-with $\operatorname{atan2}$ and averaged as directions. Two independence
+heading tied together. The difference of two angles must be wrapped into
+$[-\pi,\pi)$, the direction of a vector is given by $\operatorname{atan2}$,
+and angles are averaged as directions. Two independence
 assumptions (Markov motion, conditionally independent measurements)
 make the joint distribution a product of local factors, which is what a
 recursive filter needs. Without measurements the error has no bound; on a
@@ -11,28 +12,38 @@ straight path it first grows like $t^{3/2}$.}
 
 \esssection{Pose, control and motion}
 
-\begin{essdef}[3]{Pose, control, motion model}{def:pose}
-The pose of a robot on the plane at step $t$ is
+\begin{essdef}[3]{Pose and control}{def:pose}
+The pose (the \emph{state}) of a robot on the plane at step $t$ is
 $\x_t=(p^x_t,p^y_t,\theta_t)\T$: its position $\p_t=(p^x_t,p^y_t)$ and
 its heading $\theta_t\in[-\pi,\pi)$, the angle from the $x$-axis to the
-direction it faces, counted anticlockwise. The control
+direction it faces, counted anticlockwise. The control, or command,
 $\uu_t=(s_t,\delta_t)\T$ means: first turn by $\delta_t$, then drive the
-distance $s_t$ along the new heading. The noise-free motion model
-(\bk{def:motion}) is
+distance $s_t$ along the new heading.
+\end{essdef}
+
+\begin{essdef}[3]{Motion model}{def:motion}
+Without noise, the control $\uu=(s,\delta)\T$ moves a robot from the pose
+$\x=(p^x,p^y,\theta)\T$ to
 \[
   f(\x,\uu)=\bigl(p^x+s\cos(\theta+\delta),\;
-  p^y+s\sin(\theta+\delta),\;\wrap(\theta+\delta)\bigr)\T .
+  p^y+s\sin(\theta+\delta),\;\wrap(\theta+\delta)\bigr)\T ,
 \]
+where $\wrap$ brings an angle back into $[-\pi,\pi)$ by adding a multiple of
+$2\pi$. For example, from $(2,1,\pi/6)$ the command ``turn by $\pi/3$, then
+drive $4$'' gives the heading $\pi/2$, and the robot ends at
+$(2,5,\pi/2)$ (\bk{ex:onestep}).
 \end{essdef}
 
 \begin{essdef}[3]{Noisy motion}{def:noise}
-The robot executes a corrupted control:
-$\x_{t+1}=f(\x_t,\uu_t+\bepsilon_t)$ with
+The robot executes a corrupted control: with $f$ the motion model
+(\bk{def:motion}), $\x_{t+1}=f(\x_t,\uu_t+\bepsilon_t)$ with
 $\bepsilon_t=(\varepsilon_{s,t},\varepsilon_{\delta,t})\T\sim
 \Normal(\vect0,M)$, $M=\diag(\sigma_s^2,\sigma_\delta^2)$,
 $\sigma_s,\sigma_\delta>0$, the $\bepsilon_t$ independent of one another
-and of $\x_0$. The noise enters through the control: there are two noise
-components for three pose components.
+and of the start pose $\x_0$. Here $\varepsilon_{s,t}$ is the error on the
+distance driven and $\varepsilon_{\delta,t}$ the error on the turn. The noise
+enters through the control: there are two noise components for three pose
+components.
 \end{essdef}
 
 \esssection{The pose error after one step}
@@ -57,21 +68,25 @@ components for three pose components.
     {$\approx s\,\varepsilon_\delta$};
   \draw[->,black!60] (1.2,0) arc[start angle=0,end angle=8,radius=1.2];
   \node[font=\small,below] at (1.2,0){$\varepsilon_\delta$};
-\end{tikzpicture}}{One step in the frame of the intended step (black,
-ending at $\p'$). The actual step (blue) is longer by $\varepsilon_s$ and
-turned by $\varepsilon_\delta$, so its end is pushed sideways by about
-$s\varepsilon_\delta$, and the heading is off by the same
+\end{tikzpicture}}{One step from $\p$. Black: the intended step, of
+length $s$, ending at $\p'$. Blue: the actual step, ending at $\q$; it is
+longer by $\varepsilon_s$ and turned by $\varepsilon_\delta$. Orange: to first
+order its end is ahead by $\varepsilon_s$ and to the side by
+$s\,\varepsilon_\delta$, and the heading is off by the same
 $\varepsilon_\delta$ (book, Figure~\bk{fig:frame}).}
 
 \begin{essthm}[3]{The pose error to first order}{prop:firstorder}
-For the noisy motion $\x_{t+1}=f(\x_t,\uu_t+\bepsilon_t)$,
-$\bepsilon_t\sim\Normal(\vect0,M)$, $M=\diag(\sigma_s^2,\sigma_\delta^2)$,
-with $\theta'=\theta_t+\delta_t$:
+For the noisy motion $\x_{t+1}=f(\x_t,\uu_t+\bepsilon_t)$ ($f$: turn by
+$\delta$, then drive $s$), with $\bepsilon_t=(\varepsilon_s,
+\varepsilon_\delta)\T\sim\Normal(\vect0,M)$,
+$M=\diag(\sigma_s^2,\sigma_\delta^2)$, and with the intended heading
+$\theta'=\theta_t+\delta_t$:
 \begin{tight}
   \item to first order, $\x_{t+1}\approx f(\x_t,\uu_t)+V\bepsilon_t$ with
         $V=\partial f/\partial\uu=\begin{psmallmatrix}\cos\theta'&
         -s\sin\theta'\\ \sin\theta'&s\cos\theta'\\0&1\end{psmallmatrix}$,
-        a Gaussian with covariance $Q_t=VMV\T$, of rank $2$;
+        a Gaussian with mean $f(\x_t,\uu_t)$ and covariance
+        $Q_t=VMV\T$, of rank $2$;
   \item in the frame of the step (origin at the intended end position
         $\p'$, first axis along the intended heading $\theta'$, second
         axis to its left), the position error has, to first order, the
@@ -79,15 +94,18 @@ with $\theta'=\theta_t+\delta_t$:
         $e_\perp=s\varepsilon_\delta$ across, and the heading error is
         exactly $e_\theta=\varepsilon_\delta$: to first order the
         sideways error and the heading error have correlation $1$ when
-        $s>0$.
+        $s>0$ ($-1$ when $s<0$).
 \end{tight}
 \esswords{the control errors are independent, but the pose errors are
 not: turning a bit too much both changes the heading and pushes the robot
 sideways. This is why a filter's covariance has large position--heading
-terms.}
+terms, and why measuring the heading also corrects the position. With the
+values of the simulations ($s=4$, $\sigma_s=0.4$, $\sigma_\delta=0.03$\,rad),
+one step has the standard deviations $0.4$ along, $4\times0.03=0.12$ sideways
+and $0.03$\,rad in heading.}
 \end{essthm}
 
-\begin{essthm}[2]{The exact transition is degenerate and not Gaussian}%
+\begin{essthm}[2]{The transition is degenerate and not Gaussian}%
 {prop:degenerate}
 A distribution on $\R^3$ is \emph{degenerate} when all its probability
 lies on a set without volume (a point, a curve, a surface); it then has
@@ -103,34 +121,37 @@ on $\R^3$, and it is not Gaussian. Given $\varphi$, the end position lies
 on the line through $\p$ in the direction $\varphi$; if $d>0$, the
 heading is the direction of the displacement,
 $\varphi=\operatorname{atan2}(q^y-p^y,q^x-p^x)$ up to $2\pi$. From a
-known pose, two steps already give a density (\bk{prop:twostep}), and a
-belief that has a density keeps one after a step.
+known pose, two steps already give a density (\bk{prop:twostep}), and a pose
+whose distribution has a density still has one after a further step.
 \end{essthm}
 
-\essfig[0.76\linewidth]{figures/ch01_helicoid.pdf}{Left: the poses
+\essfig[0.55\linewidth]{figures/ch01_helicoid.pdf}{Left: the poses
 reachable in one step from the start pose (black dot), noise exaggerated:
 the sampled end poses (orange) lie on a helicoid (blue), whose slices at a
 fixed heading are straight segments; grey: their shadow on the lawn.
 Right: the shadow from above, bent along the circle of radius $s$ (the
-``banana'') (book, Figure~\bk{fig:helicoid}).}
+``banana''); the closed curve contains $95\%$ of the positions (book,
+Figure~\bk{fig:helicoid}).}
 
-\begin{essthm}[2]{What the degeneracy means for the filters}{prop:degenerate}
-The filters of the book that carry the whole pose push poses and noises
-through $f$ and \emph{evaluate} the sensor model only: they never need the
-density of the transition. A method that must evaluate the transition (the
-smoother of Chapter~\bk{ch:choosing}) puts the question to the noise
-instead: on the helicoid exactly one noise value with
-$\varepsilon_\delta\in[-\pi,\pi)$ leads to a given end pose, and two
-candidates are compared through $\bepsilon_t\T M^{-1}\bepsilon_t$, with
-the pose computed from the noise.
+\begin{essthm}[2]{What the degeneracy means for the filters}{sec:shape}
+From a known pose, one step $\x_{t+1}=f(\x_t,\uu_t+\bepsilon_t)$ with
+$\bepsilon_t\sim\Normal(\vect0,M)$ has no density: the next pose lies on a
+surface (\bk{prop:degenerate}). The filters of the book that carry the whole
+pose push poses and noises through $f$ and \emph{evaluate} the sensor model
+only: they never need the density of the transition. A method that must
+evaluate the transition (the smoother, \S\bk{sec:smoothing}) puts the
+question to the noise instead: exactly one noise value with
+$\varepsilon_\delta\in[-\pi,\pi)$ leads to a given end pose on the surface, and
+two candidates are compared through $\bepsilon_t\T M^{-1}\bepsilon_t$, with the
+pose computed from the noise.
 \end{essthm}
 
 \begin{essmethod}[2]{first-order covariance of a noisy model}
 For $\x_{t+1}=f(\x_t,\uu_t+\bepsilon_t)$ with $\bepsilon_t\sim
 \Normal(\vect0,M)$:
 \begin{steps}
-  \item Differentiate $f$ with respect to the control at the nominal
-        values: $V=\partial f/\partial\uu(\x_t,\uu_t)$.
+  \item Differentiate $f$ with respect to the control, at the pose $\x_t$
+        and the commanded control: $V=\partial f/\partial\uu(\x_t,\uu_t)$.
   \item Push the noise through: $Q_t=VMV\T$; its rank is at most the
         number of noise components.
   \item Read it in the frame of the step to see which errors are tied
@@ -141,12 +162,21 @@ For $\x_{t+1}=f(\x_t,\uu_t+\bepsilon_t)$ with $\bepsilon_t\sim
 \esssection{Angles}
 
 \begin{essthm}[3]{Angle differences}{lem:wrap}
-$\wrap$ reduces an angle to $[-\pi,\pi)$. For angles $a$, $b$,
-$\wrap(a-b)$ is the signed rotation of smallest magnitude taking $b$ to
-$a$ ($-\pi$ for opposite directions), and $\wrap(a-b)=\wrap(\wrap(a)-\wrap(b))$.
-The plain difference of two
-wrapped angles can be off by $\pm2\pi$: every difference of headings or
-bearings (innovations, errors, the NEES) must be wrapped.
+$\wrap$ brings an angle into $[-\pi,\pi)$ by adding a multiple of $2\pi$. For
+angles $a$, $b$, $\wrap(a-b)$ is the signed rotation of smallest magnitude
+taking $b$ to $a$ ($-\pi$ for opposite directions), and
+$\wrap(a-b)=\wrap(\wrap(a)-\wrap(b))$. The plain difference of two wrapped
+angles can be off by $\pm2\pi$: from $-3.12$ to $3.10$ it is $6.22$, almost a
+full turn, and $\wrap(6.22)=-0.063$, the true small rotation. So every
+difference of headings or bearings must be wrapped.
+\end{essthm}
+
+\begin{essthm}[1]{The sine and the angle}{lem:sinx}
+For $0<x<\pi/2$ in radians, $\cos x<\sin x/x<1$, so $\sin x/x\to1$ as $x\to0$.
+Two points of a circle of radius $s$ seen from the centre under the small angle
+$\alpha$ are at the distance $2s\sin(\alpha/2)$ (the chord), slightly less than
+the arc $s\alpha$ and equal to it to first order. This is why a turn error
+$\varepsilon_\delta$ moves the end of a step by about $s\,\varepsilon_\delta$.
 \end{essthm}
 
 \begin{essdef}[2]{The function atan2}{def:atan2}
@@ -154,8 +184,9 @@ For $(x,y)\neq(0,0)$, $\operatorname{atan2}(y,x)$ is the unique angle
 $\theta\in(-\pi,\pi]$ with $x=r\cos\theta$, $y=r\sin\theta$,
 $r=\sqrt{x^2+y^2}$ (unique by \bk{lem:atan2}): the direction of the
 vector $(x,y)$. It differs from $\arctan(y/x)$ by $\pm\pi$ when $x<0$,
-since $y/x$ does not distinguish a vector from its opposite. Order of the
-arguments: $y$ first.
+since $y/x$ does not distinguish a vector from its opposite; for $x=0$ the
+quotient does not exist, and $\operatorname{atan2}$ gives $\pm\pi/2$. Order of
+the arguments: $y$ first.
 \end{essdef}
 
 \begin{essdef}[3]{Circular mean}{sec:circular}
@@ -163,13 +194,15 @@ For angles $\theta_j$ with weights $w_j$, let
 $C=\sum_jw_j\cos\theta_j$ and $S=\sum_jw_j\sin\theta_j$. When
 $(C,S)\neq(0,0)$, the circular mean is $\bar\theta=
 \operatorname{atan2}(S,C)$: the direction of the weighted sum of the unit
-vectors. It minimises $\sum_jw_j\bigl(1-\cos(\theta_j-m)\bigr)$, half
+vectors. Over all directions $m$, it minimises
+$\sum_jw_j\bigl(1-\cos(\theta_j-m)\bigr)$, half
 the weighted sum of the squared chords $2-2\cos(\theta_j-m)$ between the
-directions (\exr{ex:circmean}). With non-negative
-weights, $\varrho/\sum_jw_j$, where $\varrho=\sqrt{C^2+S^2}$, is between
-$0$ and $1$ and measures how concentrated the angles are.
+points of the unit circle in the directions $\theta_j$ and $m$
+(\exr{ex:circmean}). With non-negative
+weights, not all zero, $\varrho/\sum_jw_j$, where $\varrho=\sqrt{C^2+S^2}$, is
+between $0$ and $1$ and measures how concentrated the angles are.
 \esswords{average directions, not numbers: the plain average of $3.1$
-and $-3.1$ is $0$, the opposite direction.}
+and $-3.1$ is $0$, the opposite direction; the circular mean is $\pi$.}
 \end{essdef}
 
 \esssection{Sensors}
@@ -184,16 +217,20 @@ landmark $j$ and a position $\p\neq\bell_j$, let $\vect d=\bell_j-\p=
   \qquad(\text{range }r,\ \text{bearing }\phi),
 \]
 $\vv_{t,j}\sim\Normal(\vect0,R_1)$, $R_1=\diag(\sigma_r^2,\sigma_\phi^2)$,
-independent of everything else. The bearing is measured from the heading,
-so it carries information about $\theta$.
+for the landmarks within range; the noises $\vv_{t,j}$ are independent of each
+other, of $\x_0$ and of the motion noises, and the bearing of $\z_{t,j}$ is
+wrapped as well. The bearing is measured from the heading, so it carries
+information about $\theta$; it is positive for a landmark on the left.
 \end{essdef}
 
 \begin{essdef}[2]{GPS fix and compass}{sec:othersensors}
-A GPS-like position fix is $\z_t=\p_t+\vv_t$,
-$\vv_t\sim\Normal(\vect0,\sigma_{\mathrm{gps}}^2I)$; a compass reads
-$c_t=\wrap(\theta_t+\nu_t)$, $\nu_t\sim\Normal(0,\sigma_c^2)$. When the
-sensor says which landmark it saw, the data association is known;
-otherwise the filter must work it out.
+For a robot at the position $\p_t$ with the heading $\theta_t$, a GPS-like
+position fix is $\z_t=\p_t+\vv_t$,
+$\vv_t\sim\Normal(\vect0,\sigma_{\mathrm{gps}}^2I)$, and a compass reads
+$c_t=\wrap(\theta_t+\nu_t)$, $\nu_t\sim\Normal(0,\sigma_c^2)$, with noises
+independent of all the others. When a sensor of landmarks says which landmark
+it saw, the \emph{data association} is known; otherwise the filter must work
+it out.
 \end{essdef}
 
 \begin{essex}[1]{One reading}{ex:onereading}
@@ -201,18 +238,22 @@ A robot at $\p=(2,1)$ with heading $\theta=\pi/6$ looks at a landmark at
 $\bell=(5,5)$. The vector to the landmark is $\vect d=(3,4)$, so the range
 is $5$ and the direction is $\operatorname{atan2}(4,3)=0.927$\,rad. The
 bearing, measured from the heading, is $0.9273-0.5236=0.404$\,rad: the
-landmark is seen $23^\circ$ to the left. A reading locates a landmark to
-about $\sigma_r$ along the line of sight and $r\sigma_\phi$ across it.
+landmark is seen $23^\circ$ to the left. With the noises $\sigma_r$ on the
+range and $\sigma_\phi$ on the bearing, a reading locates a landmark at the
+distance $r$ to about $\sigma_r$ along the line of sight and $r\sigma_\phi$
+across it.
 \end{essex}
 
-\begin{essdef}[0]{The values of the simulations}{def:noise}
-In the simulations of the book a step is $s=4$ long, with
-$\sigma_s=0.4$ and $\sigma_\delta=0.03$\,rad; the range--bearing sensor
-has $\sigma_r=5$ and $\sigma_\phi=0.05$\,rad, the GPS-like fix
-$\sigma_{\mathrm{gps}}=8$ per axis and the compass $\sigma_c=0.02$\,rad.
+\begin{essdef}[0]{The values of the simulations}{app:notation}
+In the simulations of the book the lawn is a square of side $320$ with four
+landmarks. A step is $s=4$ long and turns by $\pm\pi/50$, with the noises
+$\sigma_s=0.4$ on the distance and $\sigma_\delta=0.03$\,rad on the turn; the
+range--bearing sensor has $\sigma_r=5$ and $\sigma_\phi=0.05$\,rad, the
+GPS-like fix $\sigma_{\mathrm{gps}}=8$ per axis and the compass
+$\sigma_c=0.02$\,rad. The filters have default values too, given in the same
+appendix.
 \end{essdef}
 
-\Needspace{8\baselineskip}
 \esssection{The two assumptions and the joint distribution}
 
 \begin{essdef}[2]{Notation and indexing}{sec:assumptions}
@@ -226,25 +267,39 @@ $\z_{t+1}$ is taken at $\x_{t+1}$, and there is no measurement at the
 start pose $\x_0$.
 \end{essdef}
 
-\begin{essdef}[3]{Markov motion, conditionally independent measurements}%
+\begin{essdef}[3]{Markov state and conditionally independent measurements}%
 {def:markov}
-(A1) Given $\x_t$ and $\uu_t$, the next pose is independent of all
-earlier poses, controls and measurements:
+Let $\x_t$ be the poses, $\uu_t$ the controls and $\z_t$ the measurements.
+(A1) \emph{Markov motion}: given $\x_t$ and $\uu_t$, the next pose is
+independent of all earlier poses, controls and measurements:
 $p(\x_{t+1}\mid\x_{0:t},\uu_{0:t},\z_{1:t})=p(\x_{t+1}\mid\x_t,\uu_t)$.
-(A2) Given $\x_t$, the measurement is independent of all earlier poses,
-controls and measurements:
+(A2) \emph{Conditionally independent measurements}: given $\x_t$, the
+measurement $\z_t$ is independent of all earlier poses, controls and
+measurements:
 $p(\z_t\mid\x_{0:t},\uu_{0:t-1},\z_{1:t-1})=p(\z_t\mid\x_t)$.
 \end{essdef}
 
+\begin{essex}[1]{When the two assumptions fail}{sec:assumptions}
+They fail when the state leaves out something of the past that matters for the
+future. \emph{(A1)}: a worn wheel makes the robot turn too far by the same
+unknown angle $b$ at every step; the earlier poses tell something about $b$,
+hence about the next turn. The remedy is to make $b$ a fourth component of the
+state. \emph{(A2)}: the error of a real GPS changes slowly, so two consecutive
+fixes share most of it. A filter that assumes (A2) all the same counts one
+error several times and believes itself more accurate than it is.
+\end{essex}
+
 \begin{essthm}[3]{Factorisation of the joint distribution}{prop:joint}
-Under (A1)--(A2), with controls fixed in advance,
+Assume Markov motion (A1) and conditionally independent measurements (A2),
+as in \bk{def:markov}. With controls $\uu_{0:T-1}$ fixed in advance,
 \[
   p(\x_{0:T},\z_{1:T}\mid\uu_{0:T-1})=p(\x_0)\prod_{t=0}^{T-1}
   p(\x_{t+1}\mid\x_t,\uu_t)\,p(\z_{t+1}\mid\x_{t+1}),
 \]
 and the same product holds when each control is computed from the
-measurements already received, $\uu_t=\pi_t(\z_{1:t})$, except that its
-left side is then $p(\x_{0:T},\z_{1:T})$, with nothing behind the bar.
+measurements already received by some rule $\pi_t$, $\uu_t=\pi_t(\z_{1:t})$;
+its left side is then $p(\x_{0:T},\z_{1:T})$, without ``given the controls'',
+because the measurements determine them.
 \esswords{the whole story is a chain of local pieces, ``move'' and
 ``look''; the state summarises the past, which makes a recursive filter
 possible.}
@@ -261,11 +316,9 @@ possible.}
         the pose that the filter does not use, and the recursion is no
         longer exact; in a simulation, compute the controls from the
         measurements.
-  \item Subtracting angles without $\wrap$, locating a vector with
-        $\arctan(y/x)$, and averaging headings as numbers are three
-        classic bugs.
-  \item $\wrap(a+b)\neq\wrap(a)+\wrap(b)$ in general (\exr{ex:wrapadd}):
-        wrap after each update.
+  \item $\wrap(a+b)\neq\wrap(a)+\wrap(b)$ in general: $\wrap(3+3)=6-2\pi
+        \approx-0.28$, not $6$ (\exr{ex:wrapadd}). Wrap the heading after
+        each update.
 \end{tight}
 \end{esspitfall}
 
@@ -273,45 +326,57 @@ possible.}
 
 \begin{essthm}[2]{Dead-reckoning error on a straight path}{prop:deadreckoning}
 Dead reckoning ignores the sensors and integrates the controls,
-$\hx_{t+1}=f(\hx_t,\uu_t)$. Start at the origin heading along the
-$x$-axis and receive $t$ controls $(s,0)$, each executed with independent
+$\hx_{t+1}=f(\hx_t,\uu_t)$, with $f$ the motion model without noise.
+Start at the origin heading along the $x$-axis and receive $t$
+controls $(s,0)$, each executed with independent
 errors $\varepsilon_s\sim\Normal(0,\sigma_s^2)$ on the distance and
 $\varepsilon_\delta\sim\Normal(0,\sigma_\delta^2)$ on the turn. Let
-$e_t=p^y_t$ be the lateral error and $a_t=st-p^x_t$ the forward shortfall
+$e_t=p^y_t$ be the sideways error and $a_t=st-p^x_t$ the forward shortfall
 with respect to dead reckoning. The heading after $t$ steps has variance
 $t\sigma_\delta^2$. To lowest order in the noise, that is while
-$\sigma_\delta\sqrt t\ll1$, the lateral error has variance
+$\sigma_\delta\sqrt t\ll1$, the sideways error has variance
 $s^2\sigma_\delta^2\,t(t+1)(2t+1)/6$ (about $s^2\sigma_\delta^2t^3/3$ after
 many steps), and the robot falls short of the dead-reckoning position by
 $\E[a_t]\approx s\sigma_\delta^2t(t+1)/4$ on average. Without any
 approximation, for $s>0$, $\E[a_t]>st-s/(e^{\sigma_\delta^2/2}-1)$: the
 error has no bound (\bk{prop:drunbounded}).
 \esswords{each heading error is integrated along the rest of the path,
-so the lateral error first grows like $t^{3/2}$, not $\sqrt t$; nothing pulls it
-back without a sensor.}
+so the sideways error first grows like $t^{3/2}$, not $\sqrt t$; without a
+sensor nothing pulls it back. A GPS fix alone has the opposite defect: its
+error does not grow, but does not shrink either. A filter combines the two.}
 \end{essthm}
 
 \begin{essproof}[2]{Sum the headings}{prop:deadreckoning}
-The heading after step $k$ is $\theta_k=\sum_{i\le k}\varepsilon_{\delta,i}$.
-Each leg moves the robot sideways by $s\sin\theta_k\approx s\theta_k$, so
+The path is commanded straight, with steps of length $s$ and turn errors
+$\varepsilon_{\delta,k}\sim\Normal(0,\sigma_\delta^2)$.
+The heading after the turn of step $k$ is
+$\theta_k=\sum_{i\le k}\varepsilon_{\delta,i}$.
+To lowest order, step $k$ moves the robot sideways by
+$s\sin\theta_k\approx s\theta_k$, so
 $e_t\approx s\sum_{k=1}^t\theta_k=s\sum_{i=1}^t(t-i+1)\varepsilon_{\delta,i}$,
-whose variance is $s^2\sigma_\delta^2\sum_{m=1}^tm^2$. Each leg advances
-by $s\cos\theta_k\approx s(1-\theta_k^2/2)$, which gives the mean
-shortfall.
+whose variance is
+$s^2\sigma_\delta^2\sum_{m=1}^tm^2=s^2\sigma_\delta^2\,t(t+1)(2t+1)/6$.
+Step $k$ advances by $s\cos\theta_k\approx s(1-\theta_k^2/2)$ on average
+over the distance error, and $\E[\theta_k^2]=k\sigma_\delta^2$; the mean
+shortfall is therefore $\tfrac
+s2\sigma_\delta^2\sum_{k=1}^tk=s\sigma_\delta^2t(t+1)/4$.
 \end{essproof}
 
 \begin{essexercises}
 \begin{tight}
-  \item \exr{ex:nullspace}: the null space of $Q=VMV\T$; which pose error
-        one step can never produce (first-order covariances, rank).
+  \item \exr{ex:nullspace}: the null space of $Q=VMV\T$ is spanned by
+        $(\sin\theta',-\cos\theta',s)\T$; to first order one step never
+        produces a sideways error other than $s$ times the heading error
+        (rank of a covariance).
   \item \exr{ex:ecos}: $\E[\cos\theta]=e^{-\sigma^2/2}$ for
         $\theta\sim\Normal(0,\sigma^2)$, and the exact mean progress of a
-        step (non-linear means; Appendix~D).
-  \item \exr{ex:condind}: measurements are dependent, but independent
-        given the trajectory (conditional independence).
+        step, $s\,e^{-\sigma^2/2}$ (Appendix~\bk{app:feynman}).
+  \item \exr{ex:condind}: with controls fixed in advance, the measurements
+        are in general dependent, but independent given the trajectory.
   \item \exr{ex:wrapadd}, \exr{ex:circmean}: wrap is not additive; the
         circular mean minimises the squared chords (angles).
-  \item \exr{ex:corr}: the correlation of lateral and heading errors on a
-        straight path (dead reckoning).
+  \item \exr{ex:corr}: on a straight path ($s>0$) the sideways and heading
+        errors have the correlation $\sqrt{3(t+1)/(2(2t+1))}$ after $t$
+        steps, from $1$ down to $\sqrt3/2\approx0.87$ (dead reckoning).
 \end{tight}
 \end{essexercises}
