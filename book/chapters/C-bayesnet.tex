@@ -521,8 +521,9 @@ This is a consequence of the factorisation, and it needs a proof. This appendix
 has proved its smallest cases, the three networks of \cref{sec:three}; the
 general proof extends the same computations to any graph, and is only quoted.
 Bishop states the theorem (Section~8.2.2) and points to Lauritzen,
-\emph{Graphical Models}, for a formal proof (Section~8.2);
-Koller and Friedman also prove it (all in the references).
+\emph{Graphical Models}, for a formal proof (Section~8.2); Koller and Friedman
+state it as their Theorem~3.3 and prove it in Section~4.5.1 (all in the
+references).
 
 \paragraph{No converse.} If every path is blocked, $X$ and $Y$ are
 independent given $\mathcal S$, whatever the factors are. If some path is
@@ -536,6 +537,12 @@ independent of $A$ although both arrows are drawn. This is the remark of
 \cref{sec:bn} again: a missing arrow is an assumption, an arrow that is
 present assumes nothing. So a graph can prove an independence, and never a
 dependence.
+
+Such a coincidence is an exception. For variables with finitely many values,
+Koller and Friedman, Theorem~3.5, show that for almost all choices of the
+factors, $X$ and $Y$ are dependent given $\mathcal S$ whenever they are not
+d-separated by $\mathcal S$. The other choices form a set of measure zero, like
+a line in the plane.
 
 \paragraph{A recipe.} To decide whether $X\indep Y\mid\mathcal S$:
 \begin{enumerate}[nosep]

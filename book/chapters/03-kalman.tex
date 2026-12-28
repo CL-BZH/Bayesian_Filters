@@ -1171,23 +1171,31 @@ measured RMS error is $\cnum{nbkfruns}$ (notebook~02). The size of the errors
 is the one that the filter's covariance announces; \cref{sec:nees} shows how to
 test this.
 
-\paragraph{Other models.} In general, the recursion \eqref{eq:riccati}
-converges, under two conditions and from every $P_0\succeq0$, to a unique
-positive semi-definite fixed point. The conditions are called
-\emph{detectability} and \emph{stabilisability}. Roughly: the sensor sees every
-direction of the state in which the error would not die out by itself, and the
-noise $Q$ excites every such direction. \Cref{ex:steadyfails} shows what happens
-without them.
+\paragraph{Other models.} Let the matrices $F$, $H$, $Q$ and $R\succ0$ be
+constant. Under two conditions, the recursion \eqref{eq:riccati} converges, from
+every $P_0\succeq0$, to a limit that does not depend on $P_0$, and this limit is
+the only positive semi-definite fixed point. Its distance to the limit decreases
+exponentially, as in the scalar case.
 
-The general result is not proved here. Simon, Section~7.3,
-Theorem~23, states that under these two conditions the fixed-point
-equation, the \emph{discrete algebraic Riccati equation}, has a unique
-positive semi-definite solution, and that the filter built on it is
-stable; S\"arkk\"a and Svensson, Section~6.3, state the convergence of
-$P_t$ to its steady-state value. For the proofs, Simon refers to Kailath,
-Sayed and Hassibi, \emph{Linear Estimation}; S\"arkk\"a and Svensson
-cite that book, and Anderson and Moore, \emph{Optimal Filtering} (all in the
-references).
+The two conditions say that a matrix $C$ of the right size can be found such
+that every eigenvalue of a certain matrix has a modulus less than $1$:
+\begin{itemize}[nosep]
+  \item \emph{detectability}: the matrix is $F-CH$. Roughly, the sensor sees
+    every direction of the state in which the error would not die out by itself;
+  \item \emph{stabilisability}: the matrix is $F-LC$, where $LL\T=Q$. Roughly,
+    the noise excites every such direction.
+\end{itemize}
+In the scalar case $f-ch$ can be made $0$ as soon as $h\ne0$, and $f-c\sqrt q$ as
+soon as $q>0$: the two conditions hold for \cref{prop:steady}.
+\Cref{ex:steadyfails} shows what happens without them.
+
+The general result is not proved here. Anderson and Moore, Section~4.4, prove
+the convergence from every $P_0\succeq0$ and the uniqueness of the limit;
+Kailath, Sayed and Hassibi prove both too (Theorem~14.5.3 and Theorem~E.6.1),
+and the exponential rate (Theorem~14.5.1). The fixed-point equation is called
+the \emph{discrete algebraic Riccati equation}. Simon, Section~7.3,
+and S\"arkk\"a and Svensson, Section~6.3, state the result without the proof
+(all in the references).
 
 \begin{example}{Without noise, without a sensor}{steadyfails}
 Three scalar models $x_{t+1}=ax_t+w_t$ in which one of the two conditions
@@ -1453,8 +1461,11 @@ is outside this band $\cnum{runnisout}$ times, where $5\%$ of $50$ is $2.5$. A
 single value, on the other hand, says little: one in twenty is outside its own
 $95\%$ band when all is well.
 
-Both tests are the standard consistency checks of tracking; Bar-Shalom,
-Li and Kirubarajan (in the references) treat them at length.
+Both tests are the standard consistency checks of tracking. Bar-Shalom,
+Li and Kirubarajan, Section~5.4 (in the references), define a consistent filter
+as in \cref{def:nees}, test the NEES over independent runs and the NIS over a
+single run, as here, and add a third test: that the innovations of different
+steps are uncorrelated.
 
 \begin{practice}[\nb{02\_kalman\_filter.ipynb}, \code{kf.py}, \code{metrics.py}]
 \code{KalmanFilter} is the generic filter of \cref{thm:kf}, with the
