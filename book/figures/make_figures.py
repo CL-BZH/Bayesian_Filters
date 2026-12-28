@@ -864,6 +864,39 @@ def fig_kf_nees():
     save(fig, "ch03_kf_nees")
 
 
+def fig_nees_nis():
+    """NEES and NIS along single runs of the compass-GPS filter (the first case of fig_kf_nees)."""
+    world = World.default()
+    P0 = np.diag([10.0, 10.0, 0.05])
+    N, T, shown = 50, 200, 4
+    lo, hi = nees_bounds(2, T)                # band for an average of T independent values
+    corr = lambda a: np.corrcoef(a[:-1], a[1:])[0, 1]
+    ne, ni = np.zeros((N, T)), np.zeros((N, T))
+    for i in range(N):
+        r = simulate(world, n_steps=T, seed=100 + i)
+        x0 = r.truth[0] + np.r_[np.random.default_rng(i).multivariate_normal([0, 0], P0[:2, :2]), 0.0]
+        f = CompassGpsKF(x0, P0, world.sigma_step, world.sigma_compass, world.sigma_gps)
+        for t in range(T):
+            f.predict_from_run(r, t); f.update_from_run(r, t)
+            e = r.truth[t + 1, :2] - f.mean
+            ne[i, t] = e @ np.linalg.solve(f.cov, e)
+            ni[i, t] = f.kf.y @ np.linalg.solve(f.kf.S, f.kf.y)
+    put("runbandlo", lo); put("runbandhi", hi); put("runseed", 100 + shown, "{:d}")
+    fig, axes = plt.subplots(1, 2, figsize=(W, W * 0.33), sharey=True)
+    for ax, a, name in ((axes[0], ne, "nees"), (axes[1], ni, "nis")):
+        mean = a.mean(axis=1)
+        put(f"run{name}mean", mean[shown])
+        put(f"run{name}corr", np.mean([corr(x) for x in a]))
+        put(f"run{name}out", int(np.sum((mean < lo) | (mean > hi))), "{:d}")
+        ax.plot(np.arange(1, T + 1), a[shown], color=viz.COLORS["KF"], lw=1.1)
+        ax.axhline(2, color=viz.INK, lw=0.9, ls="--")
+        ax.set_title(name.upper() + " of one run", fontsize=8.5); ax.set_xlabel("step")
+    print("NEES and NIS along a run:", mean.min(), mean.max(), corr(ne[shown]), corr(ni[shown]))
+    axes[0].set_ylim(bottom=0)
+    plt.tight_layout()
+    save(fig, "ch03_nees_nis")
+
+
 def fig_kf_track():
     """The compass-GPS Kalman filter on the standard run: path and error."""
     world = World.default()
@@ -1061,6 +1094,13 @@ def transient_experiment():
             rr = run_filter(cls.from_world(world_lr, x0, P0), r)
             out[cls.name][0].append(nees(rr.means, rr.covs, r.truth))
             out[cls.name][1].append(position_error(rr.means, r.truth))
+    first = np.array(out["EKF"][0])[:, 1]     # NEES of the EKF after the first update, one per run
+    put("ekfneesonemed", np.median(first), "{:.0f}")
+    top = np.sort(first)[::-1]
+    print("EKF, NEES after the first update:", np.round(top, 1), "median", np.median(first))
+    put("ekfneesonemax", top[0], "{:.0f}")
+    put("ekfneesoneshare", top[0] / N, "{:.0f}")   # what this run alone adds to the average
+    put("ekfneesonebelow", int(np.sum(first < 3)), "{:d}")
     return out, nees_bounds(3, N), T
 
 
@@ -1812,6 +1852,7 @@ if __name__ == "__main__":
     fig_kf_track()
     fig_riccati()
     fig_kf_nees()
+    fig_nees_nis()
     fig_ekf_track()
     fig_ekf_banana()
     fig_arc(False, "ch04_arc")
