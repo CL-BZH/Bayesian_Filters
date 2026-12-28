@@ -26,9 +26,10 @@ than from $\x'$.
 \end{essdef}
 
 \begin{essdef}[3]{Belief and predicted belief}{def:belief}
-The belief is $\bel(\x_t)=p(\x_t\mid\z_{1:t},\uu_{0:t-1})$, the
-distribution of the current state given all the measurements and
-controls so far. The predicted belief is
+Let $\z_{1:t}$ be the measurements received up to step $t$ and $\uu_{0:t-1}$
+the controls executed so far. The belief is
+$\bel(\x_t)=p(\x_t\mid\z_{1:t},\uu_{0:t-1})$, the
+distribution of the current state given all of them. The predicted belief is
 $\belbar(\x_{t+1})=p(\x_{t+1}\mid\z_{1:t},\uu_{0:t})$: after the next
 control, before the next measurement.
 \end{essdef}
@@ -46,17 +47,21 @@ in advance or computed from the measurements already received. Then
   \belbar(\x_{t+1}),\qquad
   \eta_{t+1}^{-1}=\int p(\z_{t+1}\mid\x)\,\belbar(\x)\,\mathrm d\x .
 \end{align*}
-The update needs $0<\eta_{t+1}^{-1}<\infty$, which has probability one.
+The update needs $0<\eta_{t+1}^{-1}<\infty$, which has probability one. When
+the transition has no density (one step of the robot from a known pose), the
+integral is read as an average: $\belbar$ is the distribution of
+$f(\x,\uu_t+\bepsilon)$, with $\x$ drawn from $\bel$ and the control noise
+$\bepsilon$ drawn independently.
 \esswords{predict: every possible pose spreads into the poses it could
 move to, and as a rule the belief blurs. Update: reweight every pose by how
 well it explains what was seen, renormalise, and on average the belief
 sharpens.}
 \end{essthm}
 
-\essfig[0.95\linewidth]{figures/ch02_bayes_cycle.pdf}{One cycle on a 1-D
-grid: the two-bump belief is shifted and blurred (predict), then
-multiplied by the likelihood (dashed) and renormalised (update); the bump
-that agrees with the measurement wins (book,
+\essfig[0.8\linewidth]{figures/ch02_bayes_cycle.pdf}{One cycle on a
+one-dimensional grid: the two-bump belief is shifted and blurred (predict),
+then multiplied by the likelihood (dashed) and renormalised (update). The bump
+that agrees with the measurement survives, the other almost disappears (book,
 Figure~\bk{fig:bayescycle}).}
 
 \begin{essproof}[3]{Bayes' rule and the law of total probability}{thm:bayes}
@@ -65,7 +70,8 @@ $p(\x_{t+1}\mid\z_{1:t},\uu_{0:t})=\int p(\x_{t+1}\mid\x_t,\z_{1:t},
 \uu_{0:t})\,p(\x_t\mid\z_{1:t},\uu_{0:t})\,\mathrm d\x_t$. The first factor
 is $p(\x_{t+1}\mid\x_t,\uu_t)$ by Markov motion; in the second, $\uu_t$
 can be removed (it carries no information about $\x_t$ given the past,
-a d-separation fact of Appendix~C), which leaves $\bel(\x_t)$.
+read off the graph of the model in Appendix~\bk{app:bayesnet}),
+which leaves $\bel(\x_t)$.
 
 \emph{Update.} Bayes' rule in $\z_{t+1}$, with everything else behind
 the bar: the likelihood $p(\z_{t+1}\mid\x_{t+1},\z_{1:t},\uu_{0:t})$ is
@@ -86,24 +92,33 @@ normalising gives $\bel=(0.516,0.484)$.
 
 \begin{essthm}[1]{An update reduces the covariance on average}{prop:varred}
 For a random vector $\x$ with $\E\norm{\x}^2<\infty$ and a measurement $\z$,
-$\E[\Cov(\x\mid\z)]=\Cov(\x)-\Cov(\E[\x\mid\z])\preceq\Cov(\x)$. A single
-surprising reading can still widen the belief: in Example~\bk{ex:grassgravel}
-the reading ``rough'' turns $(0.74,0.26)$ into $(0.516,0.484)$.
+$\E[\Cov(\x\mid\z)]=\Cov(\x)-\Cov(\E[\x\mid\z])\preceq\Cov(\x)$, where
+$A\preceq B$ means that $B-A$ is positive semi-definite: the variance of $A$ is
+at most that of $B$ along every direction. A single surprising reading can
+still widen the belief. In the two-state filter (\bk{ex:grassgravel}), let
+$x=1$ on gravel and $0$ on grass. The predicted variance is
+$0.26\times0.74=0.192$; it becomes $0.250$ after ``rough'' (probability $0.43$)
+but $0.083$ after ``smooth'' (probability $0.57$), and
+$0.43\times0.250+0.57\times0.083=0.155$ on average.
 \end{essthm}
 
 \begin{essthm}[2]{The normaliser is the predictive likelihood}{prop:evidence}
 In the Bayes filter, $\eta_{t+1}^{-1}=p(\z_{t+1}\mid\z_{1:t},\uu_{0:t})$:
 the density that the filter gave to the measurement before seeing it.
-For controls fixed in advance, $\log p(\z_{1:T}\mid\uu_{0:T-1})=
+For controls fixed in advance,
+$\log p(\z_{1:T}\mid\uu_{0:T-1})=
 -\sum_{t=1}^T\log\eta_t$ (and $\log p(\z_{1:T})$ when the controls are
 computed from the measurements).
-\esswords{the filter's own surprise, computed anyway as the normaliser;
-its collapse reveals a kidnapping (Chapter~6), and the sum of the logs
-scores a model.}
+\esswords{the filter's own surprise, computed anyway as the normaliser. A run
+of values much smaller than usual says that the model no longer explains the
+data: for example, the robot has been picked up and moved, a kidnapping
+(Chapter~\bk{ch:particle}).}
 \end{essthm}
 
 \begin{essmethod}[3]{one cycle of the Bayes filter}
-Given $\bel(\x_t)$, the control $\uu_t$ and the measurement $\z_{t+1}$:
+Given $\bel(\x_t)$, the control $\uu_t$, the measurement $\z_{t+1}$, and the
+model: the motion $f$, the covariance $M$ of the control noise and the
+likelihood $p(\z\mid\x)$:
 \begin{steps}
   \item Predict: push each possible pose through the noisy motion model
         (integral, or sampling: draw $\x\sim\bel$, $\bepsilon\sim
@@ -116,7 +131,6 @@ Given $\bel(\x_t)$, the control $\uu_t$ and the measurement $\z_{t+1}$:
 \end{steps}
 \end{essmethod}
 
-\needspace{10\baselineskip}
 \esssection{The grid filter}
 
 \begin{essdef}[2]{Grid belief}{def:grid}
@@ -135,23 +149,49 @@ $\p_{t+1}=\p_t+\vect d_t+\w_t$, with $\vect d_t=s_t(\cos\psi_t,
 independent of $\p_t$ and of the data so far, then
 $\belbar=\bel(\,\cdot-\vect d_t)\ast\Normal(\vect0,
 \Sigma_t)$: the belief shifted by $\vect d_t$ and blurred by the noise
-density. The convolution is $(a\ast g)(\p)=\int a(\p-\vect q)\,
-g(\vect q)\,\mathrm d\vect q$, the density of the sum of two independent
-vectors with densities $a$ and $g$. A convolution keeps the total mass,
-adds the covariances of the two terms (for this, $\Cov(X,W)=0$ is enough),
-and so widens the belief
-in every direction; two Gaussian blurs make one, with the covariances
-added (\exr{ex:blur}).
+density. The convolution $(a\ast g)(\p)=\int a(\p-\vect q)\,g(\vect q)\,\mathrm
+d\vect q$ is the density of $X+W$ when $X$ and $W$ are independent with
+densities $a$ and $g$. It keeps the total mass, and the covariances add:
+$\Cov(X+W)=\Cov X+\Cov W$, so the blur widens the belief in every direction.
+Two Gaussian blurs make one, with the covariances added (\exr{ex:blur}).
 \end{essthm}
 
+\begin{essex}[2]{One cycle on a row of cells}{ex:gridrow}
+Cells $4$ units wide on a line, a landmark at $0$, so that the range of a
+position is the position itself. The robot is told to advance by $4$: shift by
+one cell. The blur has the weights $\frac14,\frac12,\frac14$. The sensor reads
+the range $18$ with the standard deviation $4$: the likelihood of the centre
+$c$ is proportional to $e^{-(18-c)^2/32}$. Multiply cell by cell and divide by
+the sum $0.5573$.
+\begin{center}
+\small
+\begin{tabular}{@{}lcccccc@{}}
+  \toprule
+  centre of the cell & $2$ & $6$ & $10$ & $14$ & $18$ & $22$\\
+  \midrule
+  belief & $0$ & $0.2$ & $0.6$ & $0.2$ & $0$ & $0$\\
+  shifted, then blurred & $0$ & $0.05$ & $0.25$ & $0.40$ & $0.25$ & $0.05$\\
+  likelihood (scaled) & $0.0003$ & $0.0111$ & $0.1353$ & $0.6065$ & $1$
+    & $0.6065$\\
+  new belief & $0$ & $0.001$ & $0.061$ & $0.435$ & $0.449$ & $0.054$\\
+  \bottomrule
+\end{tabular}
+\end{center}
+The prediction alone puts the robot at $14$, the reading alone at $18$; the new
+belief has the mean $16.0$.
+\end{essex}
+
 \begin{essmethod}[2]{the grid filter}
+Given the probabilities $b_i$ of the cells, the displacement $\vect d_t$ (from
+the control and the compass) and a measurement $\z$ with the likelihood
+$p(\z\mid\p)$:
 \begin{steps}
   \item Shift the grid belief by $\vect d_t$: each cell's mass goes to
         the cells that its moved copy overlaps, in proportion to the
-        overlapping areas (Appendix~F).
-  \item Blur with a sampled Gaussian kernel (a round one in the package); set
-        the cells off the lawn
-        to $0$.
+        overlapping areas (Appendix~\bk{app:gridshift}).
+  \item Blur: replace each value by an average of its neighbours with
+        Gaussian weights (a round kernel in the package); set the cells off
+        the lawn to $0$. This gives $\bar b_i$.
   \item Multiply by the likelihood of the measurement at the cell
         centres, $b_i\leftarrow\eta\,p(\z\mid\vect c_i)\,\bar b_i$, and
         normalise. The mask is itself a Bayes update, with likelihood
@@ -169,52 +209,64 @@ invariant under $\mathcal M$ stays invariant after an update with ranges to
 these two landmarks only.
 Motion breaks the tie when the displacement $\vect d$ is not parallel
 to that line. The filter moves both bumps by the same $\vect d$, whereas
-the mirror image of the robot moves by the reflected displacement
+the mirror image of the robot moves by the reflected displacement, written
 $\mathcal M(\vect d)$. The wrong bump, at $\mathcal M(\p)+\vect d$, is then
 no longer the mirror image of the robot, its ranges stop agreeing with the
-measurements, and the following updates remove it. This takes a few steps:
-with range errors $e_1,e_2$ and $D=(e_1^2+e_2^2)/\sigma_r^2$, an update still
-favours the wrong bump with the probability $\Phi(-\frac12\sqrt D)$ ($\Phi$
-the standard Gaussian distribution function): $0.24$ when both errors are
-$\sigma_r$, $0.02$ when both are $3\sigma_r$.
+measurements, and the following updates remove it. This takes a few steps. Treat
+each bump as one point; let $e_j$ be the
+difference between their distances to $\bell_j$, $\sigma_r$ the range noise and
+$D=(e_1^2+e_2^2)/\sigma_r^2$. An update still favours the wrong bump with the
+probability $\Phi(-\frac12\sqrt D)$ ($\Phi$: standard
+Gaussian distribution function): $0.24$ when both $\abs{e_j}$ are $\sigma_r$,
+$0.02$ when both are $3\sigma_r$.
 \esswords{the true posterior can have several bumps, and the right one
 need not be the biggest for a while; the mean of the belief lies between
 them, where the robot almost certainly is not.}
 \end{essthm}
 
-\essfig[0.95\linewidth]{figures/ch02_grid_bimodal.pdf}{Range-only grid
-belief with two landmarks (stars) at measurements 1, 4, 5, 8 and 10: two
-mirror bumps, and the motion slowly picks the right one (red circle;
-book, Figure~\bk{fig:gridbimodal}).}
+\essfig[0.85\linewidth]{figures/ch02_grid_bimodal.pdf}{Range-only grid
+belief with two landmarks (stars) at measurements 1, 4, 5, 8 and 10; the red
+circle surrounds the true position. Two mirror bumps; at measurement 5 the wrong
+one carries $\cnum{tb5c8}$ of the mass, at measurement 8 only
+$\cnum{tb8c8}$ (book, Figure~\bk{fig:gridbimodal}).}
 
 \begin{essthm}[1]{The cost of a grid}{sec:gridcost}
-A grid with $n$ intervals per coordinate has $n^d$ cells for a
-$d$-dimensional state, and every step touches every cell: $6\,400$ cells
-for a position with $n=80$, about half a million for a pose, $2.6\times
-10^{11}$ for a pose with velocities. The two ways out: assume a shape (a
+A grid with $m$ intervals per coordinate has $n=m^d$ cells for a
+$d$-dimensional state, and every step touches every cell. With $m=80$: $6400$
+cells for a position, about half a million for a pose, $2.6\times10^{11}$ for a
+pose with its three velocities ($d=6$). The two ways out: assume a shape (a
 Gaussian: the Kalman filters) or sample (the particle filter).
 \end{essthm}
 
 \begin{esspitfall}
 \begin{tight}
-  \item On a grid, the normalisation or the mask is forgotten.
-  \item Committing early to the most probable bump: with symmetric
-        landmarks or range-only sensing, carry several hypotheses.
-  \item Reading the update as ``the measurement causes the pose'': it is
-        information flowing back, not influence.
+  \item Believing that an update always sharpens the belief: it does so on
+        average only (\bk{prop:varred}).
+  \item Committing early to the most probable bump. In the figure above it is
+        the wrong one at measurement 5: with symmetric landmarks or
+        range-only sensing, carry several hypotheses.
+  \item Large cells. A shift by a fraction of a cell shares the mass between
+        cells, a blur of up to half a cell; when it exceeds the motion noise,
+        the belief spreads faster than the noise warrants (\S\bk{sec:grid}).
+  \item Convolving the densities of dependent terms. If $X$ is a standard
+        Gaussian and $W=\pm X$ with the sign of a fair coin, the covariance of
+        $X$ and $W$ is $0$ and the variances add, but $X+W=0$ with probability
+        $\frac12$: it has no density.
 \end{tight}
 \end{esspitfall}
 
 \begin{essexercises}
 \begin{tight}
-  \item \exr{ex:twostate}: two updates of the two-state filter by hand
-        (the recursion).
-  \item \exr{ex:blur}: blurs compose by adding covariances; width after
-        $t$ predictions without updates (convolution).
-  \item \exr{ex:nomotion}: without motion the mirror ambiguity never
-        resolves (symmetry).
-  \item \exr{ex:gridcost}: memory and operations of a pose grid
-        (curse of dimension).
-  \item \exr{ex:potato}: a lawn with a curved edge and a tree (masking).
+  \item \exr{ex:twostate}: in the two-state filter, two readings ``rough'' lead
+        from $(0.5,0.5)$ to $(0.149,0.851)$.
+  \item \exr{ex:blur}: two Gaussian blurs make one, with the covariances
+        added; with a known heading, the width of the belief grows like
+        $\sqrt t$ without updates (convolution).
+  \item \exr{ex:nomotion}: for a parked robot, each mirror bump keeps half of
+        the mass for ever (symmetry).
+  \item \exr{ex:gridcost}: a pose grid of $5$\,cm and $1^\circ$ on
+        $30\times30$\,m has $1.3\times10^8$ cells, $520$\,MB (cost of a grid).
+  \item \exr{ex:potato}: the mask is Bayes' rule with the likelihood $1$ on the
+        lawn and $0$ off it.
 \end{tight}
 \end{essexercises}
