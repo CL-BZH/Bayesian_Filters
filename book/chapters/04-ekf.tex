@@ -141,8 +141,8 @@ Hand-derived Jacobians are a classic source of bugs. Notebook~03 and the
 tests compare them with central finite differences, the derivative
 $\partial g/\partial x_j$ being approximated by
 $\bigl(g(\x+\varepsilon\vect e_j)-g(\x-\varepsilon\vect e_j)\bigr)/(2
-\varepsilon)$ for a small $\varepsilon$; the largest discrepancy is about
-$\cnum{nbjac}$.
+\varepsilon)$ for a small $\varepsilon$; the largest discrepancy in the
+notebook is about $\cnum{nbjac}$.
 
 \section{The filter}
 
@@ -735,16 +735,18 @@ the blue circle, which is closer to landmark 2. It concludes that it has
 seen landmark 2.}
 \label{fig:nnfail}
 \end{figure}
-In this situation the update pulls the estimate \emph{further} in the wrong
-direction: the position from which landmark 2 would give the reading is the
-true position shifted by $\bell_2-\bell_1$, which is farther from the truth
-than the estimate is. The update also shrinks the covariance, so the next
-readings have less power to correct the error, and the wrong association tends
-to be repeated. In the showdown of Chapter~\ref{ch:choosing}, an
-EKF with
-nearest-neighbour association loses the robot in $\cnum{sdassocuncekf}$
-uncertain starts out of eight and in $\cnum{sdassockidekf}$ kidnappings out
-of eight (notebook~06).
+In the situation of the figure, when the heading is well known, the update
+pulls the estimate \emph{further} in the wrong direction. With this heading,
+the position from which landmark 2 would give the reading is the true position
+shifted by $\bell_2-\bell_1$, at the distance $\norm{\bell_2-\bell_1}$ from the
+truth: $4.18$ in the units of the drawing, whereas the estimate is at $3.1$.
+(When the estimate is farther from the truth than $\norm{\bell_2-\bell_1}$,
+this wrong position is the closer of the two.) The update also shrinks the
+covariance, so the next readings have less power to correct the error, and the
+wrong association tends to be repeated. In the showdown of
+Chapter~\ref{ch:choosing}, an EKF with nearest-neighbour association loses
+the robot in $\cnum{sdassocuncekf}$ uncertain starts out of eight and in
+$\cnum{sdassockidekf}$ kidnappings out of eight (notebook~06).
 
 \begin{practice}[\nb{03\_extended\_kalman\_filter.ipynb}, \code{ekf.py}]
 \code{motion\_jacobians} and \code{range\_bearing\_jacobian} implement
