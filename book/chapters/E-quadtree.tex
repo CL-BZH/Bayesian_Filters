@@ -191,7 +191,10 @@ in leaf that contains $C$. The same argument, with ``in'' and ``out''
 exchanged, puts an out cell $C$ inside an out leaf. This proves (b).
 
 \emph{Step 5: the two masks.} Take a point, and the cell $C$ of $G_m$
-that contains it. If $C$ is mixed, it is itself a leaf by (a), marked in
+that contains it. (A point on a common side of several cells is given to the
+cell on its right or above it, and to the last cell at the border of $Q_0$, in
+$G_m$ and in the quadtree alike; the leaf that gets the point is then the one
+that contains $C$.) If $C$ is mixed, it is itself a leaf by (a), marked in
 the same way by both masks. If $C$ is in, both masks say ``lawn'': the
 uniform grid through $C$, the quadtree through the in leaf that contains
 $C$, by (b). If $C$ is out, both say ``not lawn''.
@@ -229,7 +232,8 @@ and the upper bound of \cref{prop:qtcount}.}
 \emph{Classifying a cell.} The construction must decide, for every cell
 it meets, whether the cell is in, out or mixed. A cell has infinitely
 many points, so they cannot all be tested; the edge gives the answer
-instead. For a mower the edge is a polygon, recorded with the RTK GPS
+instead. For a mower the edge is a polygon that does not cross itself,
+recorded with the RTK GPS
 (the box ``Boundary wire or geofence'' in \cref{ch:bayes}), and the
 program uses this rule:
 \begin{itemize}[nosep]
@@ -265,7 +269,8 @@ consequences:
 \emph{Where the rule errs, and why it does not matter.} A cell of the
 lawn that the edge meets without crossing it, for example along one of
 its sides, is in, but the rule calls it mixed (\cref{fig:qtclassify}c).
-(A cell that meets the lawn only along its edge, from outside, is mixed
+(A cell that meets the lawn only along its edge or at a corner, from
+outside, is mixed
 by \cref{def:quadtree}, although none of its area is on the lawn: the
 rule is right there, and the cell is split for little.) If its
 side is larger than $h$, it is split for nothing: its quadrants are
@@ -304,9 +309,9 @@ at most $4n$ cells.}
 
 \begin{proposition}{Number of leaves}{qtcount}
 Suppose that the edge is made of $r$ closed curves (curves that end
-where they start, such as a circle or the outline of a polygon) of total
-length $P$,
-and build the quadtree by splitting every cell of side larger than $h$
+where they start, such as a circle or the outline of a polygon) of finite
+total length $P$, and
+build the quadtree by splitting every cell of side larger than $h$
 that meets the edge (this splits at least the mixed cells). Then the
 number of leaves is at most
 \[
@@ -450,8 +455,10 @@ is moved at random over a fixed grid, which gives the same average):
 averaged over
 the position and the orientation of a grid of side $s$, a curve of length
 $\ell$ crosses $2\ell/(\pi s)$ of its vertical lines and as many of its
-horizontal lines. Each crossing takes the curve into a new cell, so it
-meets about $4\ell/(\pi s)\approx1.27\,\ell/s$ cells. For the edge and
+horizontal lines. Each crossing takes the curve into another cell. When $s$
+is small compared with the size of the curve and of its bends, few cells are
+entered twice, so a closed curve meets about
+$4\ell/(\pi s)\approx1.27\,\ell/s$ cells on average. For the edge and
 the side $h$, that is $1.27\,P/h$ mixed leaves, and the script finds
 between $\cnum{qtmixedmin}\,P/h$ and $\cnum{qtmixedmax}\,P/h$ at the values
 of $h$ of the table.
@@ -480,7 +487,7 @@ compared with the lawn.
 \section{Finding the leaf of a point}
 \label{sec:qt-find}
 
-A filter must often find the leaf that contains a point $\p=(x,y)$: for
+A filter must often find the leaf that contains a point $\p=(x,y)$ of $Q_0$: for
 the update, or to test a particle. This section shows that it takes at
 most $m=\log_2(s_0/h)$ steps.
 
@@ -504,7 +511,7 @@ search in $\log_2(s_0/h)$ steps.
 
 \emph{What a filter does with it.} The particle filter of
 \cref{ch:particle} gives the likelihood $0$ to a particle that is off the
-lawn (more than 5 units outside it, in that chapter). At every update it
+lawn (enlarged by a margin of 5 units, in that chapter). At every update it
 must therefore decide, for each of its particles, whether the particle is
 on the lawn. With the quadtree, it finds the leaf of the particle, in at
 most $m$ steps, and then:
@@ -522,7 +529,8 @@ centre (computed once, when the tree is built). Then follow the segment
 from the centre to the particle. It stays inside the leaf, since a
 square contains the segment between any two of its points, so only those
 pieces of the edge can cross it, and each crossing changes the status
-(when the segment passes through no vertex of the edge),
+(when the centre is not on the edge, and the segment passes through no vertex
+and along no side of the edge),
 as in the point-in-polygon test of \cref{sec:qt-def}. An even number of
 crossings: the particle has the status of the centre; an odd number: the
 other one.
@@ -655,7 +663,9 @@ time. Two things then go wrong in a large leaf.
         Step after step it stays there, while a robot that starts at the
         centre reaches the side of the leaf in five steps: the belief is left
         behind (the rounding of
-\cref{sec:gs-problem}, at its worst).
+        \cref{sec:gs-problem}, at its worst). Sharing the mass
+        (\cref{sec:gs-1d}) would move the mean, but this step of $0.1$ leaf
+        would blur by $40\sqrt{0.1\times0.9}=12$ units.
   \item \emph{The belief cannot be sharp.} The filter stores one number
         per leaf, the probability that the robot is in it, and reads it
         as spread evenly over the leaf. Suppose that, after a few good

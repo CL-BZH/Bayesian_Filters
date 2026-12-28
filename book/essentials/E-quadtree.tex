@@ -28,8 +28,9 @@ $P$, and every cell of side larger than $h$ that meets the edge is split,
 the number of
 leaves is at most $1+12P/h+12rm$. Halving $h$ doubles the main term,
 where it quadruples the number of cells of a uniform grid. On average a
-curve of length $\ell$ meets about $4\ell/(\pi s)$ cells of side $s$
-(Cauchy--Crofton; Santal\'o, Part~I, Chapter~8, Section~3), which makes
+closed curve of length $\ell$ meets about $4\ell/(\pi s)$ cells of side $s$,
+for $s$ small compared with the curve (Cauchy--Crofton;
+Santal\'o, Part~I, Chapter~8, Section~3), which makes
 the real count about three times smaller than the bound. The quadtree
 pays off when $h\ll A/P$, $A$ the area of the lawn; the leaf of a point
 is found from the root in at most $m=\log_2(s_0/h)$ steps.
@@ -53,6 +54,7 @@ follow the edge (book, Figure~\bk{fig:quadtree}).}
 \begin{essthm}[1]{A grid filter on a quadtree}{sec:qt-filter}
 The leaves can serve as the cells of the grid filter (update at the leaf
 centres, prediction by the transition probabilities between leaves), but
-in a leaf much larger than one step the belief does not move: the leaves
+with the mass of a leaf placed at its centre, the belief does not move in a
+leaf much larger than one step: the leaves
 of the map are not the right cells for the belief.
 \end{essthm}
