@@ -156,12 +156,14 @@ the quadtree splits down to the side $h$, like $G_m$.
         of $C$ is a point of $B$.
 \end{itemize}
 
-\emph{Step 2: the cells that can contain $C$.} For each depth $k$ from
-$0$ to $m$, let $A_k$ be the cell of $G_k$ that contains $C$ (it exists
-and is unique: the cell $(i,j)$ of $G_{k+1}$ is a quadrant of the cell
-$(\lfloor i/2\rfloor,\lfloor j/2\rfloor)$ of $G_k$, by the computation of
-(c) read backwards, and of no other, since two cells of $G_k$ share at
-most a side; going up from $C$ gives the $A_k$). Then
+\emph{Step 2: the cells that can contain $C$.} The computation of
+\cref{prop:qtbasic}(c), read backwards, says that the cell $(i,j)$ of
+$G_{k+1}$ is a quadrant of the cell
+$(\lfloor i/2\rfloor,\lfloor j/2\rfloor)$ of $G_k$. No other cell of $G_k$
+contains the cell $(i,j)$, since two cells of $G_k$ share at most a side. So
+start from $C$, a cell of $G_m$, and go up: there is exactly one cell of
+$G_{m-1}$ that contains $C$, then exactly one cell of $G_{m-2}$, and so on.
+Call $A_k$ the cell of $G_k$ that contains $C$. Then
 $A_0=Q_0$, $A_m=C$, and each $A_{k+1}$ is the quadrant of $A_k$ that
 contains $C$:
 \[
@@ -190,12 +192,13 @@ not out either, since it contains the lawn points of $C$. So $A_j$ is an
 in leaf that contains $C$. The same argument, with ``in'' and ``out''
 exchanged, puts an out cell $C$ inside an out leaf. This proves (b).
 
-\emph{Step 5: the two masks.} Take a point, and the cell $C$ of $G_m$
-that contains it. (A point on a common side of several cells is given to the
-cell on its right or above it, and to the last cell at the border of $Q_0$, in
-$G_m$ and in the quadtree alike; the leaf that gets the point is then the one
-that contains $C$.) If $C$ is mixed, it is itself a leaf by (a), marked in
-the same way by both masks. If $C$ is in, both masks say ``lawn'': the
+\emph{Step 5: the two masks.} First a convention, for a point that lies on a
+common side of several cells: it is given to the cell on its right or above it
+(on the right or upper border of $Q_0$, to the last cell). The same convention
+is used in $G_m$ and in the quadtree. Now take a point, and let $C$ be the cell
+of $G_m$ that gets it. Because of the common convention, the leaf that gets the
+point is the one that contains $C$. If $C$ is mixed, it is itself a leaf by (a),
+marked in the same way by both masks. If $C$ is in, both masks say ``lawn'': the
 uniform grid through $C$, the quadtree through the in leaf that contains
 $C$, by (b). If $C$ is out, both say ``not lawn''.
 \end{proof}
@@ -268,17 +271,17 @@ consequences:
 
 \emph{Where the rule errs, and why it does not matter.} A cell of the
 lawn that the edge meets without crossing it, for example along one of
-its sides, is in, but the rule calls it mixed (\cref{fig:qtclassify}c).
-(A cell that meets the lawn only along its edge or at a corner, from
-outside, is mixed
-by \cref{def:quadtree}, although none of its area is on the lawn: the
-rule is right there, and the cell is split for little.) If its
+its sides, is in, but the rule calls it mixed (\cref{fig:qtclassify}c). If its
 side is larger than $h$, it is split for nothing: its quadrants are
 classified in turn, which costs a few leaves. If its side is $h$, it
 stays a leaf called mixed, and the mask of \cref{ch:bayes}, by its centre
 or by its fraction of lawn, still marks it correctly. So the quadtree
 built with the rule may have a few more leaves, but its mask gives the
-same answers. The rule is also the one of \cref{prop:qtcount}: split
+same answers. From outside there is no error: a cell that meets the lawn
+only along its edge or at a corner is mixed by \cref{def:quadtree}, although
+none of its area is on the lawn.
+
+The rule is also the one of \cref{prop:qtcount}: split
 every cell of side larger than $h$ that meets the edge. (For
 \cref{fig:quadtree}, whose edges are given by formulas instead of a
 polygon, the script uses tests suited to the formulas; its comments
@@ -325,6 +328,9 @@ removes one leaf and adds four, so it adds three. Hence
 \[
   \text{number of leaves}=1+3\times\text{number of splits}.
 \]
+In \cref{fig:qtchain}, for example, the split cells are $Q_0$, its $4$
+quadrants, and $12$ of the $16$ cells of side $2h$: $17$ splits, and
+$1+3\times17=52$ leaves, against $64$ cells for the grid of side $h$.
 
 \emph{Step 2: an arc shorter than $s$ meets at most four cells of the
 grid of side $s$} (\cref{fig:qtarcs}a). Fix a side $s$ and the uniform
@@ -447,15 +453,14 @@ $\cnum{qtlawn7}/\cnum{qtleaves7}=\cnum{qtratio7}$ at $h=2.5$.
 
 \emph{Why the bound is about three times too large.} Step~2 allows four
 cells for each arc of length $s$, the worst case; a typical arc meets
-fewer. How many, on average, is a classical result of integral geometry,
-quoted here without proof (it is Buffon's needle problem, extended to
-curves by the Cauchy--Crofton formula; Santal\'o, Part~I, Chapter~8,
-Section~3, equations (8.11) and (8.12), in the references, where the curve
-is moved at random over a fixed grid, which gives the same average):
-averaged over
-the position and the orientation of a grid of side $s$, a curve of length
-$\ell$ crosses $2\ell/(\pi s)$ of its vertical lines and as many of its
-horizontal lines. Each crossing takes the curve into another cell. When $s$
+fewer. How many, on average? A classical result of integral geometry answers:
+averaged over the position and the orientation of a grid of side $s$, a curve
+of length $\ell$ crosses $2\ell/(\pi s)$ of its vertical lines and as many of
+its horizontal lines. (The result is quoted without proof. It is Buffon's needle
+problem, extended to curves by the Cauchy--Crofton formula: Santal\'o, Part~I,
+Chapter~8, Section~3, equations (8.11) and (8.12), in the references. There the
+curve is moved at random over a fixed grid, which gives the same average.)
+Each crossing takes the curve into another cell. When $s$
 is small compared with the size of the curve and of its bends, few cells are
 entered twice, so a closed curve meets about
 $4\ell/(\pi s)\approx1.27\,\ell/s$ cells on average. For the edge and
@@ -509,6 +514,21 @@ coordinates measured from the corner of $Q_0$, but it stores about
 $A/h^2$ cells. This is the trade: memory proportional to $P/h$, for a
 search in $\log_2(s_0/h)$ steps.
 
+For example, take $Q_0=[-160,160]^2$, $h=40$, so $m=3$, and $\p=(50,-70)$, and
+suppose that the cells met on the way are all split, down to the side $h$.
+\begin{itemize}[nosep]
+  \item The centre of $Q_0$ is $(0,0)$. Since $50\ge0$ and $-70<0$, move to the
+        quadrant on the right, at the bottom: $[0,160]\times[-160,0]$.
+  \item Its centre is $(80,-80)$. Since $50<80$ and $-70\ge-80$, move to the
+        left, at the top: $[0,80]\times[-80,0]$.
+  \item Its centre is $(40,-40)$. Since $50\ge40$ and $-70<-40$, move to the
+        right, at the bottom: $[40,80]\times[-80,-40]$, a leaf.
+\end{itemize}
+The formula of the uniform grid gives the same cell: measured from the corner
+$(-160,-160)$, the point is at $(210,90)$, and
+$(\lfloor210/40\rfloor,\lfloor90/40\rfloor)=(5,2)$ is the cell
+$[200,240]\times[80,120]$, that is $[40,80]\times[-80,-40]$ on the lawn.
+
 \emph{What a filter does with it.} The particle filter of
 \cref{ch:particle} gives the likelihood $0$ to a particle that is off the
 lawn (enlarged by a margin of 5 units, in that chapter). At every update it
@@ -528,12 +548,11 @@ leaf. Store, for each mixed leaf, those pieces and the status of its
 centre (computed once, when the tree is built). Then follow the segment
 from the centre to the particle. It stays inside the leaf, since a
 square contains the segment between any two of its points, so only those
-pieces of the edge can cross it, and each crossing changes the status
-(when the centre is not on the edge, and the segment passes through no vertex
-and along no side of the edge),
+pieces of the edge can cross it, and each crossing changes the status,
 as in the point-in-polygon test of \cref{sec:qt-def}. An even number of
 crossings: the particle has the status of the centre; an odd number: the
-other one.
+other one. (As in that test, this supposes that the segment passes through no
+vertex and along no side of the edge; and the centre must not be on the edge.)
 
 In three dimensions, the same construction with eight children per cell
 is the \emph{octree}, on which the OctoMap library builds its 3-D
@@ -662,26 +681,25 @@ time. Two things then go wrong in a large leaf.
         $T_{\ell\ell}\approx1$, and the mass of the leaf stays in it.
         Step after step it stays there, while a robot that starts at the
         centre reaches the side of the leaf in five steps: the belief is left
-        behind (the rounding of
-        \cref{sec:gs-problem}, at its worst). Sharing the mass
-        (\cref{sec:gs-1d}) would move the mean, but this step of $0.1$ leaf
-        would blur by $40\sqrt{0.1\times0.9}=12$ units.
+        behind (the rounding of \cref{sec:gs-problem}, at its worst). Sharing
+        the mass with the next leaf, as in \cref{sec:gs-1d}, would move the mean
+        by the right amount. But a step of the fraction $f=4/40=0.1$ of a leaf
+        would add the variance $f(1-f)=0.1\times0.9=0.09$ leaf$^2$, a standard
+        deviation of $0.3$ leaf: $12$ units of blur for a step of $4$.
   \item \emph{The belief cannot be sharp.} The filter stores one number
         per leaf, the probability that the robot is in it, and reads it
         as spread evenly over the leaf. Suppose that, after a few good
-        measurements, the belief is a narrow
-bump: a Gaussian around some point, with a standard deviation of $2$
-units along each axis, so that the robot is within $4$ units of that
-point with probability $1-e^{-2}\approx0.86$. On the uniform grid of side $4$,
-this bump covers a
-few cells around the point. In a leaf of side $40$ all
+        measurements, the belief is a narrow bump: a Gaussian around some
+        point, with a standard deviation of $2$ units along each axis, so that
+        the robot is within $4$ units of that point with probability
+        $1-e^{-2}\approx0.86$. On the uniform grid of side $4$, this bump
+        covers a few cells around the point. In a leaf of side $40$ all
         of it is one number, spread over the whole leaf: the position
         along $x$ is then uniform on an interval of length $40$, with the
         standard deviation $40/\sqrt{12}\approx11.5$ units instead of
-the $2$ of the bump (a uniform distribution on an interval of length $L$ has
-the variance
-$L^2/12$). Inside a large leaf, the filter cannot know the robot
-        better than ``somewhere in this leaf''.
+        the $2$ of the bump (a uniform distribution on an interval of length
+        $L$ has the variance $L^2/12$). Inside a large leaf, the filter
+        cannot know the robot better than ``somewhere in this leaf''.
 \end{itemize}
 
 \emph{Small cells where the robot is.} The map and the belief need small
