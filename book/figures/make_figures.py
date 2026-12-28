@@ -576,7 +576,7 @@ def fig_feyn_escape():
     ax2.plot([0], [0], "o", color=viz.COLORS["UKF"], ms=4, zorder=5)
     ax2.plot([0], [0.5], "o", mfc="white", mec=viz.COLORS["EKF"], ms=4, zorder=5)
     ax2.axhline(0.5, color=viz.INK_2, lw=0.6, ls=":")
-    ax2.text(0.05, 0.08, "$a=0$: the integral is $0$", fontsize=7.5, color=viz.COLORS["UKF"])
+    ax2.text(0, 0.06, "$a=0$: the integral is $0$", fontsize=7.5, color=viz.COLORS["UKF"], ha="center")
     ax2.text(-0.95, 0.56, "$F'(a)=1/2$", fontsize=7.5)
     ax2.set_xlabel("$a$"); ax2.set_ylabel("$\\int_0^\\infty\\partial_a f(a,x)\\,\\mathrm{d}x$")
     ax2.set_ylim(-0.1, 0.7)
