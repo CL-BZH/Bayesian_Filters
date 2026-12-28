@@ -223,7 +223,8 @@ belief by its modes, not its mean.}
 \essfig[0.8\linewidth]{figures/ch06_modes.pdf}{Four symmetric modes whose
 true masses stay $0.25$ forever, with $N=20\,000$ particles, after steps
 1, 10, 30 and 300 (masses above each panel): the particle masses drift,
-down to $0.02$ for one mode after 300 steps. With $N=2000$ only one mode
+down to
+$\cnum{nbmodethirtyD}$ for one mode after 30 steps. With $N=2000$ only one mode
 is left by step 30 (book, Figure~\bk{fig:modes}).}
 
 \esssection{The kidnapped robot}
@@ -283,8 +284,8 @@ back (book, Figure~\bk{fig:amcl}).}
 \begin{tight}
   \item \exr{ex:ess}: $1\le\ESS\le N$ and $\ESS=N/(1+N^2s^2)$ (weights).
   \item \exr{ex:isbias}: the self-normalised estimate is biased.
-  \item \exr{ex:stratified}: stratified resampling, unbiased and with
-        lower variance than multinomial.
+  \item \exr{ex:stratified}: stratified resampling, unbiased and never with
+        a larger variance than multinomial.
   \item \exr{ex:fixation}: how fast drift halves the spread of a split
         (martingales).
 \end{tight}

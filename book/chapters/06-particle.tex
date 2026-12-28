@@ -319,7 +319,8 @@ average under the predicted belief.
 \cref{def:pf} with a resampling by $N$ independent draws at every step. Let the
 controls and the measurements $\z_{1:t}$ be fixed, and suppose that the
 likelihoods $g_s(\x)=p(\z_s\mid\x)$ are bounded and the normalisers
-$\eta_s^{-1}=\belbar_s(g_s)$ positive. Then for every $t$ there is a constant
+$\eta_s^{-1}=\belbar_s(g_s)$ positive. If the likelihoods of all the particles
+are $0$, let the weights stay equal. Then for every $t$ there is a constant
 $c_t$, which depends neither on $N$ nor on $\varphi$, such that for every
 bounded function $\varphi$ of the pose
 \[
@@ -365,7 +366,7 @@ $\belbar_{t+1}(\eta g)=1$ (\cref{thm:bayes}). Let
 $A=\frac1N\sum_i\eta g(\bx^{(i)})\varphi(\bx^{(i)})$,
 $B=\frac1N\sum_i\eta g(\bx^{(i)})$, and let $\hat\varphi$ be the weighted
 average of the $\varphi(\bx^{(i)})$. As in the proof of \cref{prop:iserror},
-$\hat\varphi B=A$ and
+$\hat\varphi B=A$ (when all the likelihoods are $0$, both sides are $0$) and
 \[
   \hat\varphi-\bel_{t+1}(\varphi)
   =\bigl(A-\belbar_{t+1}(\eta g\varphi)\bigr)
@@ -405,6 +406,9 @@ restarts from particles drawn uniformly over the lawn and every heading,
 with equal weights. With the inflation the filter no longer samples the
 exact transition: however large $N$ is, its cloud represents the belief of a
 model with a larger motion noise, usually somewhat wider than the true belief.
+The estimate of a step is computed at the end of the cycle, after the resampling
+when there is one: it then contains a little resampling noise, which the
+weighted mean taken just before would not.
 All the particle-filter results of this book use these settings.
 
 \begin{inwords}
@@ -966,9 +970,10 @@ Section~8.3.5, Table~8.3, with the injection probability of their
 equation~(8.5)), stated in their notation, whose averages are written
 $w_{\mathrm{slow}}$ and
 $w_{\mathrm{fast}}$ although they are not particle weights. It is a heuristic,
-as these authors say, and not a consequence of the Bayes filter: the injected
-particles come from no motion model, so \cref{thm:pfconv} does not cover the
-steps with an injection.
+as these authors say, and not a consequence of the Bayes filter. A motion model
+in which a kidnapping has a small fixed probability would justify the injection
+of a fixed fraction of random particles; here the fraction depends on the
+measurements, so \cref{thm:pfconv} does not cover the steps with an injection.
 
 When the measurements suddenly become hard to explain, the fast average
 drops below the slow one, and a fraction of the particles is scattered
@@ -1097,7 +1102,7 @@ slope.
 \item\label{ex:fixation} In \cref{prop:wrightfisher}, show that
   $\E[m_{t}(1-m_{t})]=m_0(1-m_0)(1-1/N)^t$. After how many resamplings
   has the quantity $m_t(1-m_t)$ (the ``heterozygosity'' of population
-  genetics) of a $50/50$ split dropped by half, for
+  genetics) of a $50/50$ split dropped by half on average, for
   $N=2000$?
 \end{enumerate}
 

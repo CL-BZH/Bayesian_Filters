@@ -1158,7 +1158,8 @@ def fig_ess():
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(W, W * 0.34))
     a1.plot(np.arange(1, 401), sis.ess_history, color=viz.MUTED, lw=1.4, label="no resampling (SIS)")
     a1.plot(np.arange(1, 401), pf.ess_history, color=viz.COLORS["PF"], lw=1.0, label=r"resample if ESS $<N/2$")
-    a1.set_yscale("log"); a1.set_xlabel("step"); a1.set_ylabel("ESS"); a1.legend(fontsize=7.5)
+    a1.set_yscale("log"); a1.set_xlabel("step"); a1.set_ylabel("ESS")
+    a1.legend(fontsize=7.5, loc="lower right", bbox_to_anchor=(1.0, 0.07))   # between the two curves
     a2.plot(position_error(r_sis.means, run.truth), color=viz.MUTED, lw=1.4, label="SIS")
     a2.plot(position_error(r_pf.means, run.truth), color=viz.COLORS["PF"], lw=1.0, label="particle filter")
     a2.set_ylim(0, 30); a2.set_xlabel("step"); a2.set_ylabel("position error"); a2.legend(fontsize=7.5)
@@ -1178,7 +1179,7 @@ def fig_resampling():
     order = np.argsort(w)
     fig, ax = plt.subplots(figsize=(W * 0.6, W * 0.32))
     nw = N * w[order]
-    xs = np.linspace(0, nw.max(), 200)
+    xs = np.union1d(np.linspace(0, nw.max(), 1000), np.arange(int(nw.max()) + 1))   # with the zeros
     ax.plot(xs, np.sqrt(xs * (1 - xs / N)), color=viz.MUTED, lw=0.8, ls="--")
     f = xs - np.floor(xs)
     ax.plot(xs, np.sqrt(f * (1 - f)), color=viz.COLORS["PF"], lw=0.8, ls="--")
@@ -1595,7 +1596,7 @@ def fig_importance():
     ax.vlines(xs, 0, w * 2.2, color=viz.COLORS["PF"], lw=1.6, label=r"samples from $q$, height $\propto$ weight")
     ax.plot(xs, np.full_like(xs, -0.012), "|", color=viz.INK_2, ms=6)
     ax.set_yticks([]); ax.set_xlabel("$x$"); ax.legend(fontsize=7.5, loc="upper right")
-    ax.set_ylim(-0.03, None)
+    ax.set_ylim(-0.03, 0.42)      # room for the legend above the second bump
     save(fig, "ch06_importance")
 
 
