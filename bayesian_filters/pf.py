@@ -163,7 +163,8 @@ class ParticleFilter(Filter):
         ess = effective_sample_size(w)
         self.ess_history.append(ess)
         p_inject = 0.0
-        if self.recovery is not None and self.w_slow:
+        # without a measurement nothing says that the robot was moved: no injection
+        if self.recovery is not None and self.w_slow and np.any(visible):
             p_inject = max(0.0, 1.0 - self.w_fast / self.w_slow)
         do_resample = ess < self.resample_threshold * self.N or p_inject > 0.0
         n_inj = 0

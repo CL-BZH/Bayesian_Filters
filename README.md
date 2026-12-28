@@ -72,7 +72,7 @@ the state has few dimensions.
 ```bash
 pip install -r requirements.txt
 jupyter lab notebooks/          # the notebooks add the repo root to sys.path themselves
-python -m pytest                # 22 tests: Jacobians, unscented transform, grid, resampling, accuracy and NEES of the filters
+python -m pytest                # 23 tests: Jacobians, unscented transform, grid, resampling, accuracy and NEES of the filters
 make book                       # compiles book/main.pdf (needs a TeX Live install with latexmk)
 make essentials                 # compiles book/essentials.pdf, the summary volume
 ```

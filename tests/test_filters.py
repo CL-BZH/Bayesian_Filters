@@ -145,6 +145,20 @@ def test_pf_unknown_association_and_kidnap(world):
     assert np.median(err) < 3.0
 
 
+def test_pf_injects_only_when_a_landmark_is_visible(world):
+    pf = ParticleFilter(world, 500, init=(np.zeros(3), np.diag([1.0, 1.0, 0.01])), recovery=(0.001, 0.1), seed=0)
+    z = np.stack([range_bearing(np.zeros(3), world.landmarks)[j] for j in range(len(world.landmarks))])
+    pf.w_slow, pf.w_fast = 1.0, 0.5  # the state just after a surprise: half of the particles would be replaced
+    before = pf.particles.copy()
+    pf.update(z, visible=np.zeros(len(z), dtype=bool))  # nothing in view: no measurement, no injection
+    assert pf.injected_history[-1] == 0
+    np.testing.assert_array_equal(pf.particles, before)
+    assert (pf.w_slow, pf.w_fast) == (1.0, 0.5)
+    pf.w_slow, pf.w_fast = 1.0, 0.0  # with the landmarks in view, the injection works
+    pf.update(z)
+    assert pf.injected_history[-1] > 0
+
+
 def test_systematic_resampling_counts():
     rng = np.random.default_rng(0)
     w = np.array([0.1, 0.2, 0.3, 0.4])
