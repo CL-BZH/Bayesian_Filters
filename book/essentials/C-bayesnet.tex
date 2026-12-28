@@ -9,7 +9,8 @@ given; colliders block it until they, or a descendant, are given.}
 \begin{essdef}[3]{Independence, conditional independence}{def:condind}
 $A\indep B$ if $p(a,b)=p(a)p(b)$ for all $a,b$; $A\indep B\mid C$ if
 $p(a,b\mid c)=p(a\mid c)p(b\mid c)$ for all $a,b$ and all $c$ with
-$p(c)>0$. Equivalently, where $p(b,c)>0$, $p(a\mid b,c)=p(a\mid c)$: once
+$p(c)>0$ (for densities: except on a set of probability zero). Equivalently,
+where $p(b,c)>0$, $p(a\mid b,c)=p(a\mid c)$: once
 $C$ is known, $B$ can be removed from behind the bar. It is a statement
 about information, not about which variable acts on which. Neither kind
 of independence implies the other.
@@ -59,8 +60,8 @@ $0.2$).}
 Given a set $\mathcal S$ of variables, a path (arrows ignored in
 direction) is blocked if one of its intermediate nodes is a chain or fork
 node in $\mathcal S$, or a collider such that neither it nor any of its
-descendants is in $\mathcal S$. $X$ and $Y$ are d-separated by $\mathcal
-S$ if every path between them is blocked.
+descendants is in $\mathcal S$. $X$ and $Y$, not in $\mathcal S$, are
+d-separated by $\mathcal S$ if every path between them is blocked.
 \end{essdef}
 
 \begin{essthm}[2]{d-separation implies conditional independence}{thm:dsep}
@@ -68,7 +69,7 @@ If $X$ and $Y$ (or two sets of variables) are d-separated by $\mathcal S$
 in a Bayesian network, then $X\indep Y\mid\mathcal S$ for every
 distribution that factorises along the network. There is no converse: an
 open path does not prove a dependence (Bishop, Section~8.2.2; proof in
-Lauritzen, 1996).
+Lauritzen, 1996). No density is needed (Verma and Pearl, 1988).
 \end{essthm}
 
 \begin{essmethod}[3]{deciding $X\indep Y\mid\mathcal S$ on a graph}
@@ -91,12 +92,13 @@ Figure~\bk{fig:bayesnet}).}
 \begin{essthm}[2]{The robot's network}{sec:bayesnet-mower}
 In the network of the robot (poses in a chain, each measurement hanging
 from its pose, controls into the next pose): (a) and (b) give back the
-assumptions A2 and A1; (c) the next control says nothing about the
-current pose given the past, because its only path goes through the
-collider $\x_{t+1}$, whose descendants are not given; (d) a later
-measurement does say something about an earlier pose (the path through
-$\x_{t+1}$ is a chain), which is what a smoother uses. Controls computed
-from the measurements leave the filter exact; controls computed from the
+assumptions A2 and A1; (c) the next control, fixed in advance, says nothing
+about the current pose given the past, because its only path goes through the
+collider $\x_{t+1}$, which is not given, nor are its descendants; (d) a later
+measurement does in general say something about an earlier pose (the path
+through $\x_{t+1}$ is a chain, and open), which is what a smoother uses.
+Controls computed from the measurements that the filter is given leave the
+recursion of the Bayes filter exact; controls computed from the
 true pose do not.
 \end{essthm}
 
