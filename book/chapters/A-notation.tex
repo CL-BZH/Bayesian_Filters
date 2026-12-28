@@ -3,8 +3,15 @@
 
 \section*{Symbols}
 
+A bar marks a predicted quantity ($\bx$, $\bar P$, $\bar b_i$) and a hat an
+estimate ($\hx$, $\hat x$); the two exceptions are means of several numbers, the
+circular mean $\bar\theta$ and the mean reading $\bar r$. Bold small letters are
+vectors; capitals are matrices or random vectors, and a few of them numbers
+($N$, $T$, $D$). A star marks the best value
+($K^\star$, $\x^\star$, $j^\star$).
+
 {\small
-\begin{longtable}{@{}p{3.5cm}p{6.3cm}p{4.6cm}@{}}
+\begin{longtable}{@{}p{3.6cm}p{6.7cm}p{4.6cm}@{}}
 \toprule
 Symbol & Meaning & In the code\\
 \midrule
@@ -15,101 +22,258 @@ Symbol & Meaning & In the code\\
 \endhead
 \bottomrule
 \endlastfoot
-$\x_t=(p^x_t,p^y_t,\theta_t)$ & pose at step $t$, $\theta\in[-\pi,\pi)$ &
-  \code{run.truth[t]}\\
-$\uu_t=(s_t,\delta_t)$ & control: turn by $\delta$, then drive $s$ &
-  \code{run.controls[t]}\\
+\multicolumn{3}{@{}l}{\emph{General}}\\*
+$\R$, $\R^n$ & real numbers; column vectors of $n$ real numbers & \\
+$A\T$, $A^{-1}$, $\tr A$ & transpose, inverse and trace of a matrix & \\
+$\diag(a,b,\dots)$, $I$ & diagonal matrix; identity matrix & \\
+$A\succ0$, $A\succeq0$, $A\preceq B$ & $A$ positive definite; $A$ positive
+  semi-definite; $B-A$ positive semi-definite (symmetric matrices,
+  \cref{prop:varred}) & \\
+$L$, $L_i$ & Cholesky factor of a covariance, $LL\T=\Sigma$; its columns &
+  \code{np.linalg.cholesky}\\
+$\norm{\vect a}$, $\norm A$ & length of a vector; operator norm of a matrix,
+  the largest eigenvalue of a covariance & \\
+$\norm{\vect e}_A^2=\vect e\T A^{-1}\vect e$ & squared Mahalanobis norm
+  (\cref{prop:gaussnewton}) & \\
+$\norm\varphi_\infty$ & largest value (supremum) of $\abs\varphi$ & \\
+$\vect\omega$, $\vect\omega_j$ & a unit vector; the $j$-th basis vector & \\
+$\log$ & natural logarithm & \\
+$\E$, $\Var$, $\Pr$, $\mathbf 1_E$ & expectation, variance, probability,
+  indicator of a set or an event $E$ & \\
+$\Cov(X,Y)$, $\Cov(X)$ & cross-covariance and covariance matrices
+  (\cref{ch:kalman}) & \\
+$p(a)$, $p(a\mid b)$ & distribution of $a$ (given $b$), written as a density
+  (\cref{sec:assumptions}) & \\
+$A\indep B\mid C$ & $A$ and $B$ conditionally independent given $C$
+  (\cref{def:condind}) & \\
+$\Normal(\bmu,\Sigma)$, $\Normal(\x;\bmu,\Sigma)$ & Gaussian with mean $\bmu$
+  and covariance $\Sigma$ (\cref{def:gaussian}); its density at $\x$ & \\
+$\Phi$ & distribution function of the standard Gaussian $\Normal(0,1)$ & \\
+$\gamma$ & density of a Gaussian noise or of a Gaussian angle & \\
+$\chi^2_n$, $\chi^2_n(p)$ & chi-squared distribution with $n$ degrees of
+  freedom; its $p$-quantile (\cref{sec:nees}) & \code{nees\_bounds}\\
+$\ii$ & imaginary unit, $\ii^2=-1$ & \code{1j}\\
+\addlinespace\multicolumn{3}{@{}l}{\emph{The robot and its sensors
+  (\cref{ch:statespace})}}\\*
+$\x_t=(p^x_t,p^y_t,\theta_t)$ & pose at step $t$, $\theta\in[-\pi,\pi)$;
+  $\p_t=(p^x_t,p^y_t)$ is the position & \code{run.truth[t]}\\
+$\uu_t=(s_t,\delta_t)$ & control, or command: turn by $\delta$, then drive $s$
+  & \code{run.controls[t]}\\
 $n$, $T$ & dimension of the state; last step of a run & \\
-$\x_{0:t}$, $\z_{1:t}$ & the sequences $(\x_0,\dots,\x_t)$ (the
-  trajectory), $(\z_1,\dots,\z_t)$ & \\
-$\theta'=\theta+\delta$, $\p'$ & intended heading and position after one
+$\x_{0:t}$, $\z_{1:t}$, $\uu_{0:t}$ & the sequences $(\x_0,\dots,\x_t)$ (the
+  trajectory), $(\z_1,\dots,\z_t)$, $(\uu_0,\dots,\uu_t)$ & \\
+$f$, $F$, $V$ & motion model and its Jacobians
+  (\cref{def:motion,prop:jacobians}) & \code{motion\_model},
+  \code{motion\_jacobians}\\
+$\theta'=\theta+\delta$, $\p'$ & intended heading and position after one step
+  & \\
+$\varphi$, $d$, $\q$ & actual heading, distance driven and position after one
   step & \\
-$\varphi$, $d$, $\q$ & actual heading, distance driven and position after
-  one step (in \cref{ch:particle}, $\varphi$ is a test function) & \\
-$e_\parallel$, $e_\perp$, $e_\theta$ & errors along the heading, sideways,
-  and in heading & \\
-$\bepsilon_t=(\varepsilon_s,\varepsilon_\delta)$ & control noise (on the
-  step and on the turn), $\bepsilon_t\sim\Normal(\vect0,M)$ & \\
+$e_\parallel$, $e_\perp$, $e_\theta$ & errors along the heading, sideways, and
+  in heading & \\
+$\bepsilon_t=(\varepsilon_{s,t},\varepsilon_{\delta,t})$ & control noise (on
+  the step and on the turn), $\bepsilon_t\sim\Normal(\vect0,M)$ & \\
 $M=\diag(\sigma_s^2,\sigma_\delta^2)$ & its covariance &
   \code{world.motion\_cov}\\
-$f$, $F$, $V$ & motion model and its Jacobians & \code{motion\_model},
-  \code{motion\_jacobians}\\
-$Q_t=VMV\T$ & first-order covariance of one step's pose error (rank $2$)
-  & \\
-$F_t$, $B_t$, $H_t$ & matrices of the linear-Gaussian model
-  $\x_{t+1}=F_t\x_t+B_t\uu_t+\w_t$, $\z_t=H_t\x_t+\vv_t$ & \\
-$\w_t$, $\vv_t$ & motion and measurement noise of that model,
-  $\Normal(\vect0,Q_t)$ and $\Normal(\vect0,R_t)$ & \\
-$\psi_t$ & heading during the drive of step $t$ (in the grid filter, the
-  compass reading) & \code{run.z\_compass[t]}\\
-$\pi_t$ & rule computing the control from the measurements,
-  $\uu_t=\pi_t(\z_{1:t})$ (in \cref{ch:particle}, $\pi$ alone is a target
-  distribution) & \\
-$\mathcal C_t$ & controller of the closed loop, $\uu_t=\mathcal C_t(\hx_{0:t})$
-  (\cref{sec:closedloop}) & \\
-$\z_t=\p_t+\vv_t$, $c_t=\wrap(\theta_t+\nu_t)$ & GPS fix and compass
-  reading (\cref{sec:sensors}), with $\sigma_{\mathrm{gps}}$ and
-  $\sigma_c$ & \code{run.z\_gps}, \code{run.z\_compass}\\
+$Q_t=VMV\T$ & first-order covariance of one step's pose error, of rank $2$
+  (\cref{prop:firstorder}) & \\
+$\wrap$ & reduction of an angle to $[-\pi,\pi)$ & \code{wrap\_angle}\\
+$\operatorname{atan2}(y,x)$ & angle of the vector $(x,y)$ from the $x$-axis,
+  in $(-\pi,\pi]$ & \code{np.arctan2}\\
+$(C,S)$, $\varrho$, $\bar\theta$ & weighted sum of unit vectors, its length
+  and its direction, the circular mean (\cref{sec:circular}) &
+  \code{circular\_mean}\\
 $n_\ell$, $\bell_j$ & number of landmarks; position of landmark $j$ &
   \code{world.n\_landmarks}, \code{world.landmarks[j]}\\
-$h_j$, $H$ & range--bearing model and its Jacobian &
-  \code{range\_bearing}, \code{range\_bearing\_jacobian}\\
-$R_1=\diag(\sigma_r^2,\sigma_\phi^2)$ & noise of one range--bearing pair &
-  \code{world.range\_bearing\_cov}\\
-$\z_t$ & measurement taken at $\x_t$ & \code{run.z\_rb[t-1]}\\
+$\z_t$, $\z_{t,j}$ & measurement taken at $\x_t$; its part from landmark $j$ &
+  \code{run.z\_rb[t-1]}\\
+$r$, $\phi$ & range and bearing of a landmark (\cref{def:rb}) & \\
+$\vect d=(d_x,d_y)$, $q$ & vector $\bell_j-\p$ from the robot to a landmark;
+  its squared length (\cref{prop:jacobians}) & \\
+$h_j$, $h$, $H$ & range--bearing model of one landmark and of all, and its
+  Jacobian & \code{range\_bearing}, \code{range\_bearing\_jacobian}\\
+$R_1=\diag(\sigma_r^2,\sigma_\phi^2)$ & noise covariance of one range--bearing
+  pair & \code{world.range\_bearing\_cov}\\
 $\vv_t$ & measurement noise, of whichever sensor is used & \\
+$\z_t=\p_t+\vv_t$,\newline $c_t=\wrap(\theta_t+\nu_t)$ & GPS fix and compass
+  reading (\cref{sec:othersensors}), with $\sigma_{\mathrm{gps}}$ and $\sigma_c$
+  & \code{run.z\_gps}, \code{run.z\_compass}\\
+$\pi_t$ & rule computing the control from the measurements,
+  $\uu_t=\pi_t(\z_{1:t})$ (\cref{prop:joint}) & \\
+$e_t$, $a_t$, $\rho_t$ & lateral error, forward shortfall
+  (\cref{prop:deadreckoning}), correlation of $e_t$ and $\theta_t$
+  (Exercise~\ref{ex:corr}) & \\
+\addlinespace\multicolumn{3}{@{}l}{\emph{Beliefs and the grid
+  (\cref{ch:bayes})}}\\*
+$\bel$, $\belbar$ & belief and predicted belief (\cref{def:belief}) & \\
+$\eta_t$ & normaliser of the Bayes update; $\eta_t^{-1}$ is the predictive
+  likelihood (\cref{thm:bayes,prop:evidence}) & \\
+$C_i$, $\vect c_i$, $b_i$, $\bar b_i$ & a cell of the grid, its centre, its
+  probability in the belief and in the predicted belief (\cref{def:grid}) &
+  \code{GridFilter.belief}\\
+$a\ast g$ & convolution (\cref{sec:grid}) & \code{gaussian\_filter}\\
+$\psi_t$, $\vect d_t$, $\Sigma_t$ & heading during the drive of step $t$ (the
+  compass reading $c_{t+1}$), displacement and noise covariance of the
+  position (\cref{prop:conv}) & \code{run.z\_compass[t]}\\
 $\mathcal M$ & reflection across the line through two landmarks
   (\cref{prop:mirror}) & \\
-$\eta_t$ & normaliser of the Bayes update (\cref{thm:bayes}) & \\
-$\Normal(\x;\bmu,\Sigma)$ & Gaussian density with mean $\bmu$ and
-  covariance $\Sigma$ at $\x$ & \\
-$\E$, $\Var$, $\Pr$, $\tr$, $\mathbf 1_E$ & expectation, variance,
-  probability, trace, indicator of a set $E$ & \\
-$p(a)$, $p(a\mid b)$ & distribution of $a$ (given $b$), written as a
-  density (\cref{sec:assumptions}) & \\
-$\Cov(X,Y)$, $\Cov(X)$ & cross-covariance and covariance matrices & \\
-$A\indep B\mid C$ & $A$ and $B$ conditionally independent given $C$
-  (\cref{app:bayesnet}) & \\
-$\norm{\vect e}_A^2=\vect e\T A^{-1}\vect e$ & squared Mahalanobis norm & \\
-$A\succ0$, $A\succeq0$ & positive definite, positive semi-definite & \\
-$\bel$, $\belbar$ & belief and predicted belief & \\
-$\hx$, $P$ / $\bx$, $\bar P$ & posterior / predicted mean and covariance &
-  \code{flt.mean}, \code{flt.cov}\\
+$D$ & sum of the squared range errors, in units of $\sigma_r^2$
+  (\cref{sec:twobumps}) & \\
+$T_{ij}$, $T_{\ell\ell'}$ & probability of going from the cell $i$ to the cell
+  $j$, from the leaf $\ell$ to the leaf $\ell'$ (Exercise~\ref{ex:gridcost},
+  \cref{sec:qt-filter}) & \\
+\addlinespace\multicolumn{3}{@{}l}{\emph{Gaussian filters
+  (\cref{ch:kalman,ch:ekf,ch:ukf})}}\\*
+$F_t$, $B_t$, $H_t$ & matrices of the linear-Gaussian model
+  $\x_{t+1}=F_t\x_t+B_t\uu_t+\w_t$, $\z_t=H_t\x_t+\vv_t$ (\cref{def:lgmodel})
+  & arguments of \code{KalmanFilter}\\
+$\w_t$, $\vv_t$, $Q_t$, $R_t$ & motion and measurement noise of that model,
+  $\Normal(\vect0,Q_t)$ and $\Normal(\vect0,R_t)$; $q$ and $r$ for a scalar
+  state & \\
+$\bx$, $\bar P$; $\hx$, $P$ & predicted mean and covariance; updated mean and
+  covariance & \code{flt.mean}, \code{flt.cov}\\
 $\hx_0$, $P_0$ & initial estimate and its covariance;
-  $P_0=\diag(\sigma_{xy}^2,\sigma_{xy}^2,\sigma_\theta^2)$ in the
-  uncertain-start runs & \\
-$\y$, $S$, $K$ & innovation, its covariance, gain & \\
-$P_\infty$, $\bar P_\infty$ & steady-state updated and predicted
-  covariances (\cref{prop:steady}) & \\
-$\x^{(i)}$, $K^{(i)}$, $H^{(i)}$ & in \cref{prop:gaussnewton}: the $i$-th
-  Gauss--Newton iterate and its gain and Jacobian & \\
-$\chi_j$, $W^{(m)}_j$, $W^{(c)}_j$ & sigma points and weights &
-  \code{sigma\_points}, \code{merwe\_weights}\\
+  $P_0=\diag(\sigma_{xy}^2,\sigma_{xy}^2,\sigma_\theta^2)$ in the runs with an
+  uncertain start & \\
+$\y$, $S$, $K$ & innovation, its covariance, gain (\cref{thm:kf}) & \\
+$K^\star$, $P_K$ & Kalman gain, and error covariance with another gain $K$
+  (\cref{prop:joseph}) & \\
+$\bar P_\infty$, $P_\infty$, $K_\infty$ & steady-state predicted and updated
+  covariances, and gain (\cref{prop:steady}) & \\
+$G_t$ & matrix that maps the noises of the distance and of the compass to the
+  position (\cref{sec:linmower}) & \\
+$\NEES_t$ & $(\x_t-\hx_t)\T P_t^{-1}(\x_t-\hx_t)$, heading difference wrapped
+  (\cref{def:nees}) & \code{nees}\\
+$\vect b$, $\Sigma_e$ & mean (bias) and covariance of the error of a filter
+  (\cref{prop:meannees}) & \\
+NIS, $m$ & $\y_t\T S_t^{-1}\y_t$, the same test on the innovation; dimension
+  of the measurement (\cref{prop:nis}) & \\
+$J$ & least-squares cost: of one update (\cref{prop:gaussnewton}), of a
+  trajectory (\cref{prop:batch}) & \\
+$\x^{(i)}$, $H^{(i)}$, $K^{(i)}$ & the $i$-th Gauss--Newton iterate, the
+  Jacobian there and its gain (\cref{prop:gaussnewton}) & \\
+$\y_{kj}$, $S_j$ & innovation of the measurement $k$ attributed to landmark
+  $j$, and its covariance (\cref{sec:ekf-association}) & \code{EKF.associate}\\
+$\chi_j$, $W^{(m)}_j$, $W^{(c)}_j$ & sigma points and their weights in the
+  mean and in the covariance (\cref{def:sigma}) & \code{sigma\_points},
+  \code{merwe\_weights}\\
 $\alpha$, $\beta$, $\kappa$, $\lambda$ & parameters of the sigma points,
-  $\lambda=\alpha^2(n+\kappa)-n$ (\cref{def:sigma}) & \\
-$\hat\bmu_Y$, $\hat\Sigma_Y$ & unscented mean and covariance of $Y=g(X)$
-  & \code{unscented\_transform}\\
-$\tilde H$, $\Omega$ & statistically linearised measurement matrix and the
-  added noise (\cref{thm:slr}) & \\
+  $\lambda=\alpha^2(n+\kappa)-n$ & \\
+$\hat\bmu_Y$, $\hat\Sigma_Y$ & unscented mean and covariance of $Y=g(X)$ &
+  \code{unscented\_transform}\\
+$\vect d_j$, $\vect D$ & values of $g$ at the outer sigma points minus the
+  value at the centre, and their weighted sum (\cref{prop:utpsd}) & \\
+$\x^a$, $\chi^a_j=(\chi^x_j,\chi^\varepsilon_j)$, $n_a$ & state augmented with
+  the control noise, its sigma points, its dimension $5$ & \\
+$Z_j$, $\hat\z$, $P_{xz}$ & sigma points sent through $h$, predicted
+  measurement, cross-covariance of state and measurement (\cref{def:ukf}) & \\
+$\tilde H$, $\vect\zeta_j$, $\Omega$ & statistically linearised measurement
+  matrix, residuals of the regression, and the noise that they add
+  (\cref{thm:slr}) & \\
+\addlinespace\multicolumn{3}{@{}l}{\emph{Particle filter
+  (\cref{ch:particle})}}\\*
 $N$, $\x^{(i)}$, $w^{(i)}$ & number of particles; particle $i$ and its
   normalised weight & \code{pf.particles}, \code{pf.weights}\\
-$\ESS$ & effective sample size & \code{effective\_sample\_size}\\
-$q$, $\varpi_t$ & proposal; posterior of the path (\cref{ch:particle}) & \\
-$N_i$ & number of copies of particle $i$ after resampling & \\
-$\hat\ell_t$, $w_{\mathrm{slow}}$, $w_{\mathrm{fast}}$ & estimated
-  predictive likelihood and its two averages (\cref{def:amcl}) &
+$\delta_{\x}$ & point mass at $\x$ & \\
+$\varphi$, $\bel_t(\varphi)$ & a test function; its average under the belief
+  at time $t$ (\cref{thm:pfconv}) & \\
+$\pi$, $q$ & target distribution; proposal (\cref{def:is}) & \\
+$\tilde w$, $\hat\varphi_N$ & unnormalised weight $\mathrm d\pi/\mathrm dq$;
+  self-normalised estimate & \\
+$\rho$, $\rho_t$, $\rho_1$ & second moment of the weights under the proposal:
+  in general (\cref{prop:iserror}), at time $t$ (\cref{prop:weightgrowth}),
+  for one coordinate & \\
+$\varpi_t$, $q_t$ & posterior of the path $\x_{0:t}$; its proposal
+  (\cref{prop:sis}) & \\
+$\ESS$ & effective sample size (\cref{def:ess}) &
+  \code{effective\_sample\_size}\\
+$N_i$, $\zeta_i$, $U$ & number of copies of particle $i$; fractional part of
+  $Nw^{(i)}$; the uniform draw of the systematic resampling
+  (\cref{prop:resampling}) & \code{systematic\_resample}\\
+$g_s$, $\mathcal K\varphi$, $c_t$ & likelihood of the measurement $\z_s$;
+  average of $\varphi$ after one noisy step; constant of the bound
+  (\cref{thm:pfconv}) & \\
+$n_v$ & number of landmarks in view & \\
+$m_t$ & fraction of the particles in one mode (\cref{prop:wrightfisher}) & \\
+$\hat\ell_t$, $w_{\mathrm{slow}}$, $w_{\mathrm{fast}}$ & estimated predictive
+  likelihood and its two averages (\cref{prop:avglik,def:amcl}) &
   \code{pf.w\_slow}, \code{pf.w\_fast}\\
-$m_t$ & fraction of the particles in one mode
-  (\cref{prop:wrightfisher}) & \\
-$\NEES_t$ & $(\x_t-\hx_t)\T P_t^{-1}(\x_t-\hx_t)$, heading difference
-  wrapped & \code{nees}\\
-NIS & $\y\T S^{-1}\y$, the same test on the innovation & \\
-$J$ & least-squares cost: of one update (\cref{prop:gaussnewton}), of a
-  trajectory (\cref{sec:smoothing}) & \\
-$\wrap$ & reduction of an angle to $[-\pi,\pi)$ & \code{wrap\_angle}\\
-$\operatorname{atan2}(y,x)$ & angle of the vector $(x,y)$ from the
-  $x$-axis, in $(-\pi,\pi]$ & \code{np.arctan2}\\
-$\ii$ & imaginary unit, $\ii^2=-1$ (\cref{app:feynman}) & \code{1j}\\
+$\alpha_{\mathrm{slow}}$, $\alpha_{\mathrm{fast}}$, $p_{\mathrm{inj}}$ & rates
+  of these averages; probability of an injection (\cref{def:amcl}) &
+  \code{recovery}\\
+\addlinespace\multicolumn{3}{@{}l}{\emph{Closed loop and smoothing
+  (\cref{ch:choosing})}}\\*
+$\mathcal C_t$ & controller, $\uu_t=\mathcal C_t(\hx_{0:t})$
+  (\cref{sec:closedloop}) & \code{PathFollower}\\
+$(\hat p^x_t,\hat p^y_t)$, $\hat\theta_t$; $(g^x_t,g^y_t)$ & estimated
+  position and heading; aim point on the path & \\
+$\vect X$, $\Lambda$, $\x^\star_{0:T}$ & trajectory stacked in one vector;
+  matrix of the quadratic cost $J$; its minimiser (\cref{prop:batch}) & \\
+\end{longtable}}
+
+\section*{Letters with several meanings}
+
+The usual letters of the subject are too few, and some serve twice. In each
+place only one meaning is in use.
+
+{\small
+\begin{longtable}{@{}p{1.6cm}p{13.4cm}@{}}
+\toprule
+Letter & Meanings\\
+\midrule
+\endfirsthead
+\toprule
+Letter & Meanings\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+$n$, $m$ & $n$: dimension of the state; number of cells of a grid
+  (\cref{sec:grid}). $m$: dimension of a measurement (\cref{prop:nis}); number
+  of intervals per coordinate (\cref{sec:gridcost}); depth of a quadtree
+  (\cref{app:quadtree}); $m(a)=\E[\cos(a\theta)]$ (Exercise~\ref{ex:ecos})\\
+$N$ & number of particles; number of runs in a test of the NEES
+  (\cref{prop:neeschi2})\\
+$\varphi$, $\pi$ & $\varphi$: actual heading (\cref{ch:statespace}); test
+  function (\cref{ch:particle}). $\pi$: the number; with an index, the rule of
+  the controls; target distribution (\cref{ch:particle})\\
+$q$, $r$ & $q$: noise variance of a scalar model (\cref{ch:kalman}); squared
+  distance to a landmark (\cref{ch:ekf}); proposal (\cref{ch:particle}). $r$:
+  range; noise variance of a scalar model (\cref{ch:kalman})\\
+$\rho$ & correlation (Exercise~\ref{ex:corr}, \cref{sec:nees}); distance to a
+  landmark, $\rho_j$ (\cref{sec:twobumps}); remainder of a Taylor expansion
+  (\cref{ch:ekf,ch:ukf}); second moment of the weights (\cref{ch:particle})\\
+$\alpha$, $\beta$ & parameters of the sigma points (\cref{ch:ukf}); $\alpha$,
+  with an index: rate of an exponential average (\cref{sec:amcl}); $\beta$:
+  exponent of a tempered likelihood (\cref{sec:global}); $\alpha$ is also an
+  auxiliary angle\\
+$c$, $\kappa$ & $c$: compass reading, $c_t$ (\cref{sec:othersensors}); constant
+  of a bound, $c_t$ (\cref{thm:pfconv}); in bold, centre of a cell. $\kappa$:
+  parameter of the sigma points; contraction factor (\cref{prop:steady}); a
+  conditional distribution (solution of Exercise~\ref{ex:condind})\\
+$\delta$, $\lambda$ & $\delta$: turn; with a pose as index, point mass
+  (\cref{ch:particle}); in bold, offset of a sigma point (\cref{ch:ukf}).
+  $\lambda$: parameter of the sigma points; with an index, eigenvalue\\
+$D$, $\vect d$ & $\vect d$: vector to a landmark; with the index $t$,
+  displacement of a step (\cref{prop:conv}); with the index $j$, in
+  \cref{prop:utpsd}. $D$: \cref{sec:twobumps}; in bold, \cref{prop:utpsd};
+  $D_t$:
+  \cref{app:gridshift}\\
+$P$ & covariance; the gravel path in \cref{ex:grassgravel}; length of the edge
+  of the lawn (\cref{app:quadtree})\\
+$S$, $L$ & $S$: covariance of the innovation; sum of sines
+  (\cref{sec:circular}); sprinkler and, in script, set of given variables
+  (\cref{app:bayesnet}); domain of an integral (\cref{app:feynman}); coin of a
+  shift (\cref{app:gridshift}). $L$: Cholesky factor; set of the lawn cells or
+  the lawn (Exercise~\ref{ex:potato}, \cref{app:quadtree}); slip
+  (\cref{app:bayesnet})\\
+$J$, $g$ & $J$: least-squares cost; interval of a parameter
+  (\cref{app:feynman}). $g$: a general function or density; recursion of the
+  variance (\cref{prop:steady}); with an index, likelihood
+  (\cref{thm:pfconv})\\
+$f$, $M_t$,\newline $r_t$, $n_t$ & in \cref{app:gridshift}: fraction of a cell,
+  moved distance, leftover, move of the step $t$ (elsewhere $f$ is the motion
+  model and $M$ the covariance of its noise)\\
 \end{longtable}}
 
 \section*{Indexing}
@@ -124,14 +288,21 @@ after predicting with \code{controls[t]} and updating with measurement
 
 \section*{Default values of the simulated world}
 
+Lengths are in the unit of the lawn, angles in radians. The \emph{standard run}
+of the book has these values, $400$ steps, the start $(0,0,0)$ and the random
+seed~$1$ (\cref{sec:deadreckoning}).
+
 \begin{center}
+\small
 \begin{tabular}{@{}lll@{}}
 \toprule
 Quantity & Value & \code{World} attribute\\
 \midrule
 lawn & $[-160,160]^2$ & \code{half\_width}, \code{half\_height}\\
+landmarks & $(-39.9,\,1.64)$, $(59.3,\,-39.8)$, & \code{landmarks}\\
+ & $(62.3,\,117.1)$, $(-58.2,\,103.15)$ & \\
 step length (commanded) & $4$ & (\code{figure\_eight\_control})\\
-turn per step (commanded) & $\pm\pi/50$ & \\
+turn per step (commanded) & $\pm\pi/50$ & (\code{figure\_eight\_control})\\
 step noise $\sigma_s$ & $0.4$ & \code{sigma\_step}\\
 turn noise $\sigma_\delta$ & $0.03$\,rad & \code{sigma\_turn}\\
 range noise $\sigma_r$ & $5$ & \code{sigma\_range}\\
@@ -139,6 +310,33 @@ bearing noise $\sigma_\phi$ & $0.05$\,rad & \code{sigma\_bearing}\\
 GPS noise $\sigma_{\mathrm{gps}}$ & $8$ & \code{sigma\_gps}\\
 compass noise $\sigma_c$ & $0.02$\,rad & \code{sigma\_compass}\\
 sensor range & unlimited (110 in some scenarios) & \code{max\_range}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{Default values of the filters}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantity & Value & In the code\\
+\midrule
+side of a grid cell & $4$ & \code{cell}\\
+smallest blur of the grid & $0.3$ cell & (\code{GridFilter.predict})\\
+sigma points $\alpha$, $\beta$, $\kappa$ & $1$, $2$, $0$ &
+  \code{alpha}, \code{beta}, \code{kappa} of \code{UKF}\\
+number of particles $N$ & $1000$ & \code{n\_particles}\\
+inflation of the motion noise & $1.5$ on $\sigma_s$, $\sigma_\delta$ &
+  \code{motion\_inflation}\\
+resampling & systematic, when $\ESS<N/2$ & \code{resample\_threshold}\\
+roughening & none ($0.5$ in kidnapping runs) & \code{roughening}\\
+$\alpha_{\mathrm{slow}}$, $\alpha_{\mathrm{fast}}$ & none ($0.001$, $0.1$ in MCL
+  with injection) & \code{recovery}\\
+margin around the lawn (PF) & $5$ & (\code{ParticleFilter.update})\\
+controller: step & $4$ & \code{step} of \code{PathFollower}\\
+controller: aim distance & $12$ & \code{lookahead}\\
+controller: largest turn & $0.5$\,rad & \code{max\_turn}\\
 \bottomrule
 \end{tabular}
 \end{center}
