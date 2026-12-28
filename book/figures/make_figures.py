@@ -581,7 +581,7 @@ def fig_feyn_escape():
     ax2.set_xlabel("$a$"); ax2.set_ylabel("$\\int_0^\\infty\\partial_a f(a,x)\\,\\mathrm{d}x$")
     ax2.set_ylim(-0.1, 0.7)
     ax2.set_title("(b) the integral of the derivative", fontsize=8.5)
-    plt.tight_layout()
+    plt.tight_layout(w_pad=3.0)
     save(fig, "appD_escape")
 
 
@@ -1793,7 +1793,7 @@ def fig_closed_loop():
     axes[0].set_ylim(-world.half_height - 12, world.half_height + 60)
     order = ["planned path", "true position", "believed position (dead reckoning)", "believed position (EKF)"]
     fig.legend([handles[k] for k in order], order, fontsize=7, loc="lower center", ncol=2)
-    plt.tight_layout(rect=(0, 0.11, 1, 1))
+    plt.tight_layout(rect=(0, 0.14, 1, 1), w_pad=3.0)
     save(fig, "ch07_closed_loop")
     for name, (xt, est, left) in closed_loop_experiment().items():
         print("closed loop, 10 runs, %-15s cross-track RMS %6.2f  estimation RMSE %6.2f  left the lawn %d/10" % (name, xt, est, left))
