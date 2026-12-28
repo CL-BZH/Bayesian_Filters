@@ -1791,14 +1791,17 @@ are stated here as assumptions, because the recursion of the next chapter
 is derived from them alone, for controls that are fixed in advance or
 computed from the measurements (the two cases of \cref{prop:joint}).
 
-Some notation first. A range of indices denotes a sequence:
+Some notation first.
+
+\emph{Sequences.} A range of indices denotes a sequence:
 $\x_{0:t}=(\x_0,\x_1,\dots,\x_t)$, and likewise $\uu_{0:t}$ and
 $\z_{1:t}$. The sequence of poses $\x_{0:t}$ is the \emph{trajectory} of
 the robot up to time $t$: where it was at each step, not the continuous
-path between the steps. The letter $p$ denotes a probability distribution:
-$p(a)$
-that of $a$, and $p(a\mid b)$ that of $a$ given $b$; which one is meant is
-told by its arguments. As in most texts, it is written as a density, a
+path between the steps.
+
+\emph{Distributions.} The letter $p$ denotes a probability distribution:
+$p(a)$ that of $a$, and $p(a\mid b)$ that of $a$ given $b$; which one is
+meant is told by its arguments. As in most texts, it is written as a density, a
 function to integrate. When the distribution has a density, $p$ is that
 function. When it has none (\cref{sec:shape}), $p(a\mid b)$ still stands
 for the distribution of $a$ given $b$, and integrals are read as averages:
@@ -1807,8 +1810,9 @@ $\int g(a)\,p(a\mid b)\,\mathrm da$ stands for the average value of $g(a)$
 when $a$ follows that distribution. Two choices of $g$ give the usual
 quantities: $g(a)=a$ gives the mean of $a$, and the function equal to $1$
 on a region and $0$ outside gives the probability that $a$ falls in that
-region. The
-indices follow the code: the control $\uu_t$ moves
+region.
+
+\emph{Time indices.} They follow the code: the control $\uu_t$ moves
 the robot from $\x_t$ to $\x_{t+1}$, and the measurement $\z_{t+1}$ is
 taken at $\x_{t+1}$ (the code stores it at index $t$ of its measurement
 arrays, \cref{app:notation}). There is no measurement at the start pose $\x_0$.
@@ -1843,6 +1847,19 @@ and of all the noises that the past is computed from, which gives
 the later variables given $\x_t$; when the controls are computed from the
 measurements it is not, since $\z_t$ then steers the later poses,
 Exercise~\ref{ex:condind}.)
+
+\emph{When do they fail?} When the state leaves out something of the past
+that matters for the future. Suppose that one wheel is worn, so that at
+every step the robot turns too far by the same unknown angle $b$. The poses
+$\x_{t-1}$ and $\x_t$, with the command $\uu_{t-1}$ between them, tell
+something about $b$, and hence about the next turn, that $\x_t$ and $\uu_t$
+do not tell: \ref{A1} fails. The remedy is to make $b$ a fourth component of
+the state. Once $b$ is given with the pose, the past is again irrelevant.
+In the same way, the error of a real GPS fix changes slowly, and two
+consecutive readings share most of it. Then $\z_{t-1}$ and $\x_{t-1}$ tell
+something about the error of $\z_t$, and \ref{A2} fails. A filter that
+assumes \ref{A2} all the same counts one error several times as if these
+were independent errors, and believes itself more accurate than it is.
 
 \Cref{fig:bayesnet} draws the model as a \emph{Bayesian network}: one node
 per variable, and an arrow into each variable from the variables it is
@@ -2143,7 +2160,8 @@ appears: it is part of $\theta_k$ for every $k\ge j$, that is, $t-j+1$
 times. In words, the turn error of step $j$ pushes the robot sideways over
 every leg from the $j$-th on. For $t=2$ this is the
 $2s\,\varepsilon_{\delta,1}+s\,\varepsilon_{\delta,2}$ of
-\cref{fig:twolegs}. The terms are independent, so
+\cref{fig:twolegs}, with the variance $(2^2+1^2)\,s^2\sigma_\delta^2$. For
+any $t$ the terms are independent, so
 $\Var(e_t)\approx s^2\sigma_\delta^2\sum_{j=1}^t(t-j+1)^2
 =s^2\sigma_\delta^2\sum_{m=1}^t m^2$, and
 $\sum_{m=1}^tm^2=t(t+1)(2t+1)/6$ gives \eqref{eq:drlateral}.
@@ -2170,6 +2188,14 @@ heading always shortens the forward progress. That bias, the
 $\E[\cos\theta]<1$ effect, is invisible to any method that linearises the
 motion, and will reappear in Chapter~\ref{ch:ekf}.
 \end{inwords}
+
+With the noise of the simulations ($s=4$, $\sigma_\delta=0.03$) and
+$t=100$, \eqref{eq:drlateral} predicts a lateral standard deviation of
+$\cnum{nbdrside}$ and \eqref{eq:drshort} a shortfall of $\cnum{nbdrshort}$.
+Notebook~00 simulates 20\,000 robots driving these 100 steps and finds
+$\cnum{nbdrsidemc}$ and $\cnum{nbdrshortmc}$: the first-order formulas
+are a few per cent high here, since after 100 steps the heading error
+has the standard deviation $0.3$\,rad, no longer very small.
 
 The growth like $t^{3/2}$ cannot last for ever. The lateral error is at most
 the distance driven, about $st$, whereas $s\,\sigma_\delta\,t^{3/2}/\sqrt3$
@@ -2207,27 +2233,81 @@ $\E[a_t]\to\infty$.
 In other words, the mean forward position of the robot never passes
 $s/(e^{\sigma_\delta^2/2}-1)\approx2s/\sigma_\delta^2$, about $8900$ with
 $s=4$ and $\sigma_\delta=0.03$: in the end the robot has lost its direction
-and wanders, while dead reckoning still adds $s$ at each step.
+and wanders, while dead reckoning still adds $s$ at each step. The distance
+between the robot and the position computed by dead reckoning is at least
+$a_t$; therefore its mean tends to infinity as well.
 
-With the noise of the simulations ($s=4$, $\sigma_\delta=0.03$) and
-$t=100$, \eqref{eq:drlateral} predicts a lateral standard deviation of
-$\cnum{nbdrside}$ and \eqref{eq:drshort} a shortfall of $\cnum{nbdrshort}$.
-Notebook~00 simulates 20\,000 robots driving these 100 steps and finds
-$\cnum{nbdrsidemc}$ and $\cnum{nbdrshortmc}$: the first-order formulas
-are a few per cent high here, since after 100 steps the heading error
-has the standard deviation $0.3$\,rad, no longer very small.
+\paragraph{On the path of the simulations.} This path is not straight. It
+is a \emph{figure eight}: loops of 100 steps, each step turning by
+$\pi/50$, that is, one full turn per loop, to the left in one loop and to
+the right in the next. On closed loops the error grows much more slowly,
+and \cref{fig:loops} shows why. Suppose that the heading error had one
+constant value during a whole loop. The real loop would then be the
+commanded loop rotated about its start. A rotation about the start leaves
+the start in place, and the loop ends where it starts: so this loop would
+end at the right place. What a loop adds to the position error therefore
+comes only from the errors made \emph{during} the loop, on the distances
+and on the turns; the heading error accumulated before it does no harm.
+These contributions are independent from one loop to the next, and of the
+same size in every loop. A sum of independent errors of the same size grows
+like the square root of their number: on closed loops the error grows about
+like $\sqrt t$, not like $t^{3/2}$.
 
-The path of the simulations is a \emph{figure eight}: loops of 100 steps,
-each step turning by $\pi/50$, to the left in one loop and to the right in
-the next. There the loops partly cancel the error (rotating a closed loop
-about its start leaves its end in place): over 200 runs, the median error
-after 100 steps is $\cnum{nbdrmedone}$ (notebook~00 again). It still grows:
-the median is $\cnum{nbdrmedtwo}$, $\cnum{nbdrmedfour}$ and
-$\cnum{nbdrmedeight}$ after 200, 400 and 800 steps (\cref{fig:deadreckoning}
-shows one run). That run is the \emph{standard run} of the book: the default
-world, 400 steps of the figure-eight commands from the pose $(0,0,0)$,
-corrected near the edges of the lawn by the pilot described below, with the
-random seed~1; several figures of the following chapters use it.
+\begin{figure}[ht]
+\noindent
+\begin{tikzpicture}[>=Stealth]
+  \def\e{18}
+  \coordinate (O) at (0,0);
+  \draw[->,dashed,black!55] (O) -- (6.2,0) node[below left,font=\small,
+    black!60] {commanded path};
+  \draw[->,thick,blue!70!black] (O) -- (\e:6.2) node[pos=0.55,above left=-1pt,
+    font=\small] {real path};
+  \draw[very thick,orange!85!black] (6.2,0) -- (\e:6.2)
+    node[midway,left=1pt,font=\small] {error};
+  \draw[->,red!70!black,thick] (1.7,0) arc[start angle=0,end angle=\e,
+    radius=1.7];
+  \fill (O) circle (1.5pt) node[below,font=\small] {start};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[>=Stealth]
+  \def\e{18}\def\rr{1.35}
+  \coordinate (O) at (0,0);
+  \draw[dashed,black!55] (0,\rr) circle (\rr);
+  \draw[thick,blue!70!black] ({90+\e}:\rr) circle (\rr);
+  % direction of travel, at the points opposite to the start
+  \draw[->,black!55] ($(0,\rr)+(60:\rr)$) arc[start angle=60,end angle=68,
+    radius=\rr];
+  \draw[->,thick,blue!70!black] ($({90+\e}:\rr)+(150:\rr)$)
+    arc[start angle=150,end angle=158,radius=\rr];
+  % headings at the start
+  \draw[->,dashed,black!55] (O) -- (2.3,0);
+  \draw[->,thick,blue!70!black] (O) -- (\e:2.3);
+  \draw[->,red!70!black,thick] (1.7,0) arc[start angle=0,end angle=\e,
+    radius=1.7];
+  \node[font=\small,black!60,anchor=west] at (1.3,2.0) {commanded loop};
+  \node[font=\small,blue!70!black,anchor=east] at (-1.85,1.2) {real loop};
+  \fill (O) circle (1.5pt) node[below,font=\small] {start and end};
+\end{tikzpicture}
+\caption{The same constant heading error (red, exaggerated) on two paths.
+Dashed: the commanded path. Blue: the real path, which is the commanded one
+rotated about the start. Left: a straight path. Its end is displaced
+(orange), the further the longer the path. Right: a closed loop. Its end
+is not displaced, because it is the start.}
+\label{fig:loops}
+\end{figure}
+
+The loops of the simulations are not exactly closed: near the edges of the
+lawn a pilot (described in the Practice box below) turns the robot back
+towards the centre. These corrections are part of the commands, and with
+them the error grows faster than $\sqrt t$, but still much more slowly than
+on a straight path. Over 200 runs, the median error is
+$\cnum{nbdrmedone}$ after 100 steps, then $\cnum{nbdrmedtwo}$,
+$\cnum{nbdrmedfour}$ and $\cnum{nbdrmedeight}$ after 200, 400 and 800 steps
+(notebook~00 again).
+
+\Cref{fig:deadreckoning} shows one run. That run is the \emph{standard run}
+of the book: the default world, 400 steps of the figure-eight commands from
+the pose $(0,0,0)$, corrected near the edges by the pilot, with the random
+seed~1; several figures of the following chapters use it.
 
 \begin{figure}[ht]
 \centering
@@ -2240,10 +2320,10 @@ wanders, and nothing pulls it back.}
 \end{figure}
 
 A single GPS fix has the opposite problem: its error never grows, but it
-never shrinks either (an RMS position error of
-$\sigma_{\mathrm{gps}}\sqrt2\approx11$ with $\sigma_{\mathrm{gps}}=8$,
-the $\sqrt2$ because the error has two coordinates). A \emph{filter} combines
-the two: it uses the
+never shrinks either. Its root-mean-square (RMS) size is
+$\sqrt{\sigma_{\mathrm{gps}}^2+\sigma_{\mathrm{gps}}^2}
+=\sigma_{\mathrm{gps}}\sqrt2$, one term for each coordinate: about $11$ with
+$\sigma_{\mathrm{gps}}=8$. A \emph{filter} combines the two: it uses the
 motion model to carry information forward in time, and each new
 measurement to correct the drift.
 
@@ -2304,8 +2384,9 @@ camera.
     removed from behind the bar only on the strength of an independence,
     never because it comes later.
   \item Integrating the commands alone (dead reckoning) drifts without
-    bound, the sideways error growing at first like $t^{3/2}$; a position
-    sensor alone never drifts but never improves. A filter combines the two.
+    bound; on a straight path the sideways error grows at first like
+    $t^{3/2}$. A position sensor alone never drifts but never improves. A
+    filter combines the two.
 \end{enumerate}
 
 \FloatBarrier
@@ -2321,6 +2402,8 @@ camera.
   exact mean forward progress of one step driven along the heading
   $\theta$, with a distance error $\varepsilon_s\sim\Normal(0,\sigma_s^2)$
   independent of $\theta$, and compare it with the linearised value $s$.
+  (Hint: study $m(a)=\E[\cos(a\theta)]$ as a function of the number $a$, and
+  look for a differential equation.)
 \item\label{ex:condind} With controls fixed in advance, show on an example
   that the measurements need \emph{not} be independent of one another, and
   use \cref{prop:joint} to show that they are independent given the
