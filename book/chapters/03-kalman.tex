@@ -5,11 +5,12 @@ If the motion and sensor models are linear, and the noises and the first
 belief are Gaussian and independent,
 the Bayes filter has an exact, closed-form solution: a Gaussian belief
 stays Gaussian, and only its mean and covariance need to be carried
-forward. That solution is the Kalman filter (Kalman, 1960, in the references).
+forward. That solution is the Kalman filter (Kalman, in the references).
 This chapter derives it from
 two facts about Gaussians, applies it to a robot made linear by a compass,
 and introduces the tool used throughout the rest of the book to test
-whether a filter is \emph{honest}: the NEES.
+whether a filter is \emph{honest}: the NEES, the normalised estimation error
+squared.
 
 \section{Two facts about Gaussians}
 
@@ -90,7 +91,7 @@ standard deviations; it contains $86\%$ of the probability (not $95\%$, the
 value for one coordinate alone). Here is
 why. Write $X=\bmu+L\vect g$ with $LL\T=\Sigma$, as in the proof of
 \cref{lem:dichotomy} below: $\vect g$ is a pair of independent standard
-normals, with the density $e^{-\norm{\vect g}^2/2}/(2\pi)$, and the
+Gaussians, with the density $e^{-\norm{\vect g}^2/2}/(2\pi)$, and the
 $2\sigma$ ellipse is the image of the disc $\norm{\vect g}\le2$. In polar
 coordinates $(r,\alpha)$, the area element is $r\,\mathrm dr\,\mathrm
 d\alpha$, and the disc of radius $\rho$ has the probability
@@ -146,7 +147,7 @@ which depends on $(\bmu,\Sigma)$ only; by the uniqueness theorem, so does
 the distribution of $X$.
 \emph{Existence.} Write $\Sigma=LL\T$, for instance with
 $L=U\diag(\sqrt{\lambda_i})$ from the spectral theorem, and let $\vect g$
-be a vector of $n$ independent standard normals. Then
+be a vector of $n$ independent standard Gaussians. Then
 $X=\bmu+L\vect g$ works: $\vect a\T X=\vect a\T\bmu+\sum_ic_ig_i$ with
 $\vect c=L\T\vect a$, and its characteristic function is
 $e^{\ii u\vect a\T\bmu}\prod_i e^{-u^2c_i^2/2}=e^{\ii u\vect a\T\bmu-u^2\vect
@@ -240,13 +241,14 @@ so $X$ and $Y$ are independent.
 
 \paragraph{Why \emph{jointly} Gaussian.} It is not enough that $X$ is Gaussian
 and that $Y$ is Gaussian. Let $X$ be a standard Gaussian on the line, and let
-$Y=SX$, where the sign $S=\pm1$ is drawn by a fair coin, independently of $X$.
+$Y=\varsigma X$, where the sign $\varsigma=\pm1$ is drawn by a fair coin,
+independently of $X$.
 Then $Y$ is a standard Gaussian too, and
-$\Cov(X,Y)=\E[SX^2]=\E[S]\,\E[X^2]=0$. But $\abs Y=\abs X$: the two are
-uncorrelated and far from independent. The lemma does not apply, because the
-pair $(X,Y)$ is not jointly Gaussian: the combination $X+Y=(1+S)X$ is $0$ with
-probability $\tfrac12$, whereas a scalar Gaussian takes the value $0$ with
-probability $0$, or $1$ if it is the constant $0$.
+$\Cov(X,Y)=\E[\varsigma X^2]=\E[\varsigma]\,\E[X^2]=0$. But $\abs Y=\abs X$: the
+two are uncorrelated and far from independent. The lemma does not apply, because
+the pair $(X,Y)$ is not jointly Gaussian: the combination $X+Y=(1+\varsigma)X$
+is $0$ with probability $\tfrac12$, whereas a scalar Gaussian takes the value
+$0$ with probability $0$, or $1$ if it is the constant $0$.
 
 \paragraph{Singular covariances.} The definition allows a covariance $\Sigma$
 that is not invertible. The
@@ -270,7 +272,7 @@ definite, so $\Sigma=LL\T$ with $L$ invertible (its Cholesky factor). Let
 $Z=L^{-1}(X-\bmu)$. By \cref{lem:affine}, $Z$ is Gaussian
 with mean $\vect0$ and covariance $L^{-1}\Sigma L^{-\mathsf T}=I$. Its
 components are jointly Gaussian and uncorrelated, hence independent
-standard normals (apply \cref{lem:uncorr} to the first component against
+standard Gaussians (apply \cref{lem:uncorr} to the first component against
 the others, then to the second against the remaining ones, and so on), so $Z$
 has the density
 $(2\pi)^{-n/2}\exp(-\tfrac12\norm{\vect z}^2)$. Since $X=\bmu+LZ$ is an
@@ -890,7 +892,7 @@ of $z$ is $x$ itself, without any error.
 \section{A linear robot}
 \label{sec:linmower}
 
-The pose model of Chapter~\ref{ch:statespace} is not linear: the heading
+The pose model of \cref{ch:statespace} is not linear: the heading
 enters through $\cos$ and $\sin$. We make it linear honestly, with the
 compass. The robot drives from $\p_t$ to $\p_{t+1}$ along the heading
 $\theta_{t+1}$ that it has after its turn. Let
@@ -898,7 +900,9 @@ $c_{t+1}=\wrap(\theta_{t+1}+\nu_{t+1})$ be the compass reading of that
 heading (\cref{sec:sensors}). With the heading read off the compass, the
 displacement is a \emph{known input}. The turn error $\varepsilon_\delta$
 no longer matters: whatever heading the robot ends up with, the compass
-reads it, up to the error $\nu_{t+1}$ of the compass. The position obeys
+reads it, up to the error $\nu_{t+1}$ of the compass. This is the model of
+\cref{prop:conv}, with $\psi_t=c_{t+1}$ and with $Q_t$ for the covariance
+$\Sigma_t$ of the noise. The position obeys
 \begin{equation}\label{eq:linmower}
   \p_{t+1}=\p_t+s_t\begin{pmatrix}\cos c_{t+1}\\\sin c_{t+1}\end{pmatrix}
   +\w_t,\qquad\z_{t+1}=\p_{t+1}+\vv_{t+1},
@@ -948,7 +952,7 @@ nothing in \cref{thm:kf} needs it to be constant.
 
 \Cref{fig:kftrack} shows the filter on the standard run (started at the
 true position with $P_0=\diag(10,10)$). Once it has
-settled (after the first 20 steps), its RMS position error is
+settled (from step 20 on), its RMS position error is
 $\cnum{nbkfrms}$, against $\cnum{nbkfgps}$ for the raw GPS fixes of the
 whole run (notebook~02): filtering divides the error by
 $\cnum{nbkfgps}/\cnum{nbkfrms}\approx\cnum{nbkfratio}$.
@@ -1018,7 +1022,7 @@ that belongs to it.
 
 \begin{proof}
 \emph{The fixed point.} With $F=H=1$, the update gives
-$P=\bar Pr/(\bar P+r)$ (\cref{eq:scalarkf}) and the next prediction gives
+$P=\bar Pr/(\bar P+r)$ \eqref{eq:scalarkf} and the next prediction gives
 $\bar P=P+q$. At a fixed point both hold with the same $\bar P$:
 \begin{align*}
   \bar P&=\frac{\bar Pr}{\bar P+r}+q\\
@@ -1104,11 +1108,12 @@ multiplied at each cycle by about
 $g'(\bar P_\infty)=\bigl(r/(\bar P_\infty+r)\bigr)^2=(1-K_\infty)^2$, where
 $K_\infty=\bar P_\infty/(\bar P_\infty+r)$ is the steady gain. In
 \cref{ex:steadyhand} this factor is $(1-0.5)^2=\tfrac14$. The robot along its
-heading has $q=0.16$ and $r=64$ (\cref{fig:riccati}), so $\bar P_\infty=3.28$:
+heading has $q=0.16$ and $r=64$ (\cref{fig:riccati}), so
+$\bar P_\infty=\cnum{kfpba}$:
 the factor is $(64/67.28)^2=0.905$, and the distance is divided by ten in
-$\ln10/\lvert\ln0.905\rvert\approx23$ steps. A precise sensor makes the filter
-forget its start quickly, an imprecise one slowly. (The bound $\kappa$ of the
-proof is enough for the convergence, but is far from this speed:
+$\log(10)/\lvert\log(0.905)\rvert\approx23$ steps. A precise sensor makes the
+filter forget its start quickly, an imprecise one slowly. (The bound $\kappa$ of
+the proof is enough for the convergence, but is far from this speed:
 $\kappa=(64/64.16)^2=0.995$.)
 
 \begin{figure}[ht]
@@ -1180,8 +1185,9 @@ equation, the \emph{discrete algebraic Riccati equation}, has a unique
 positive semi-definite solution, and that the filter built on it is
 stable; S\"arkk\"a and Svensson, Section~6.3, state the convergence of
 $P_t$ to its steady-state value. For the proofs, Simon refers to Kailath,
-Sayed and Hassibi, \emph{Linear Estimation}, 2000; S\"arkk\"a and Svensson
-cite that book, and Anderson and Moore, \emph{Optimal Filtering}, 1979.
+Sayed and Hassibi, \emph{Linear Estimation}; S\"arkk\"a and Svensson
+cite that book, and Anderson and Moore, \emph{Optimal Filtering} (all in the
+references).
 
 \begin{example}{Without noise, without a sensor}{steadyfails}
 Three scalar models $x_{t+1}=ax_t+w_t$ in which one of the two conditions
@@ -1237,7 +1243,7 @@ correlation of the two coordinates, and is less likely.
 
 What values should the NEES take? Recall that $\chi^2_n$ (chi-squared with
 $n$ degrees of freedom) is the distribution of the sum of the squares of
-$n$ independent standard normal variables; its mean is $n$.
+$n$ independent standard Gaussian variables; its mean is $n$.
 
 For the Kalman filter of a linear-Gaussian model, the hypothesis of the
 next proposition is the conclusion of \cref{thm:kf}: given the data, the
@@ -1256,16 +1262,16 @@ $\chi^2_{nN}$.
 Let $L$ with $LL\T=P_t$ (Cholesky), and $\vect g=L^{-1}(\x_t-\hx_t)$. By
 \cref{lem:affine}, $\vect g$ is Gaussian with mean $\vect0$ and
 covariance $L^{-1}P_tL^{-\mathsf T}=L^{-1}LL\T L^{-\mathsf T}=I$, so its
-coordinates are independent standard normals (\cref{lem:uncorr}). Then
+coordinates are independent standard Gaussians (\cref{lem:uncorr}). Then
 \[
   \NEES_t=(\x_t-\hx_t)\T(LL\T)^{-1}(\x_t-\hx_t)
   =\bigl(L^{-1}(\x_t-\hx_t)\bigr)\T L^{-1}(\x_t-\hx_t)
   =\vect g\T\vect g=\sum_{i=1}^ng_i^2 ,
 \]
-a sum of $n$ squared independent standard normals: $\chi^2_n$, of mean
+a sum of $n$ squared independent standard Gaussians: $\chi^2_n$, of mean
 $n$, since each square has the mean $\E[g_i^2]=\Var(g_i)=1$. The $N$ runs are
 independent, so the sum
-of their NEES is a sum of $nN$ squares of independent standard normals,
+of their NEES is a sum of $nN$ squares of independent standard Gaussians,
 that is $\chi^2_{nN}$.
 \end{proof}
 
@@ -1319,7 +1325,8 @@ data.
 
 \paragraph{When the covariance depends on the data.} In \cref{prop:neeschi2}
 $P_t$ is a fixed matrix. In the compass--GPS filter it depends on the compass
-readings, and in the EKF of the next chapter on the estimates. The proposition
+readings, and in the extended Kalman filter (EKF) of the next chapter on the
+estimates. The proposition
 then applies given the data: conditionally on the data the NEES is $\chi^2_n$,
 whatever the data; therefore it is also $\chi^2_n$ unconditionally, and
 independent across independent runs. For the compass--GPS filter the
@@ -1377,13 +1384,14 @@ steady state.
 From one update to the next, the error obeys
 $x_{t+1}-\hat x_{t+1}=(1-K_\infty)(x_t-\hat x_t+w_t)-K_\infty v_{t+1}$, so two
 successive errors, of the same variance, have the correlation
-$\rho=1-K_\infty$. For two standard normals $g$ and
+$\rho=1-K_\infty$. For two standard Gaussians $g$ and
 $g'=\rho g+\sqrt{1-\rho^2}\,h$, with $h$ standard and independent of $g$,
 \[
   \Cov(g^2,g'^2)=\rho^2\E[g^4]+(1-\rho^2)\,\E[g^2]\,\E[h^2]-1
   =3\rho^2+1-\rho^2-1=2\rho^2,
 \]
-and $\Var(g^2)=\E[g^4]-1=2$. Hence successive values of the NEES have
+and $\Var(g^2)=\E[g^4]-1=2$ (the moments $\E[g^2]=1$ and $\E[g^4]=3$ are those
+of \cref{ex:gaussmoments}). Hence successive values of the NEES have
 the correlation $\rho^2$: for the robot along its heading,
 $0.951^2=0.905$. This is why the curve of \cref{fig:kfnees}, left, wanders
 slowly instead of jumping.
@@ -1432,7 +1440,7 @@ whatever the earlier data, so $\y_t\T S_t^{-1}\y_t$ is independent of the
 earlier data, and in particular of $\y_1\T S_1^{-1}\y_1,\dots,
 \y_{t-1}\T S_{t-1}^{-1}\y_{t-1}$, which are computed from them. This holds for
 every $t$; therefore the $T$ numbers are independent, and their sum
-is a sum of $mT$ squares of independent standard normals.
+is a sum of $mT$ squares of independent standard Gaussians.
 \end{proof}
 
 One long run on the robot, without the truth, is thus enough for a
@@ -1601,9 +1609,9 @@ nothing is ignored; it never makes the estimate worse.
 =64$. The steady state is
 \begin{align*}
   \bar P_\infty&=\frac{q+\sqrt{q^2+4qr}}{2}
-  =\frac{0.16+\sqrt{0.0256+40.96}}{2}=3.28,\\
-  K_\infty&=\frac{\bar P_\infty}{\bar P_\infty+r}=\frac{3.28}{3.28+64}
-  =0.0488 .
+  =\frac{0.16+\sqrt{0.0256+40.96}}{2}=\cnum{kfpba},\\
+  K_\infty&=\frac{\bar P_\infty}{\bar P_\infty+r}
+  =\frac{\cnum{kfpba}}{\cnum{kfpba}+64}=0.0488 .
 \end{align*}
 
 \emph{An exponential moving average.} In steady state the update is
@@ -1621,17 +1629,18 @@ a causal one: only past fixes enter.
 \emph{How many fixes.} The weights decay by the factor $1-K$ per step;
 their effective number is about $1/K=1/0.0488\approx20.5$. The variance
 gives the same count, exactly: an average of $m$ independent fixes has
-the variance $r/m=64/m$, which equals $P_\infty=\bar P_\infty-q=3.12$ for
-$m=64/3.12\approx20.5$, and indeed $P_\infty=(1-K)\bar P_\infty=Kr$, so
+the variance $r/m=64/m$, which equals
+$P_\infty=\bar P_\infty-q=\cnum{kfpa}$ for
+$m=64/\cnum{kfpa}\approx20.5$, and indeed $P_\infty=(1-K)\bar P_\infty=Kr$, so
 $r/P_\infty=1/K$. The filter reaches this precision while the robot moves. The
-variance $3.12$ has two parts. The noises of the fixes, independent and with the
-weights $K(1-K)^k$, contribute
+variance $\cnum{kfpa}$ has two parts. The noises of the fixes, independent and
+with the weights $K(1-K)^k$, contribute
 \[
   r\sum_{k\ge0}K^2(1-K)^{2k}=\frac{rK^2}{1-(1-K)^2}=\frac{rK}{2-K}
   =\frac{64\times0.0488}{1.9512}=1.60 ,
 \]
 and the step noises accumulated since the older fixes contribute the rest,
-$3.12-1.60=1.52$.
+$\cnum{kfpa}-1.60=1.52$.
 
 \solution{3.4} \emph{What the filter reports.} The filter computes its
 covariances and gains from its own recursion, as if the measurement

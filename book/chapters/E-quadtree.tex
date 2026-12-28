@@ -236,7 +236,7 @@ and the upper bound of \cref{prop:qtcount}.}
 it meets, whether the cell is in, out or mixed. A cell has infinitely
 many points, so they cannot all be tested; the edge gives the answer
 instead. For a mower the edge is a polygon that does not cross itself,
-recorded with the RTK GPS
+recorded with an RTK-GNSS receiver
 (the box ``Boundary wire or geofence'' in \cref{ch:bayes}), and the
 program uses this rule:
 \begin{itemize}[nosep]
@@ -555,8 +555,8 @@ other one. (As in that test, this supposes that the segment passes through no
 vertex and along no side of the edge; and the centre must not be on the edge.)
 
 In three dimensions, the same construction with eight children per cell
-is the \emph{octree}, on which the OctoMap library builds its 3-D
-occupancy maps (Hornung et al., in the references).
+is the \emph{octree}, on which the OctoMap library builds its
+three-dimensional occupancy maps (Hornung et al., in the references).
 
 \section{A grid filter on a quadtree}
 \label{sec:qt-filter}
@@ -602,7 +602,8 @@ contains $\p_t$:
   =\sum_\ell T_{\ell\ell'}\,b_\ell ,
 \]
 with the \emph{transition probabilities}
-$T_{\ell\ell'}=\Pr(\p_{t+1}\in\ell'\mid\p_t\in\ell)$. For the motion, use the
+$T_{\ell\ell'}=\Pr(\p_{t+1}\in\ell'\mid\p_t\in\ell)$, from the leaf $\ell$ to
+the leaf $\ell'$. For the motion, use the
 model of the grid filter (\cref{prop:conv}): the
 robot moves by
 \[

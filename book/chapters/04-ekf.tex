@@ -3,8 +3,8 @@
 
 We now drop the compass. The state is the full pose $(p^x,p^y,\theta)$,
 and both the motion model $f$ and the range--bearing model $h$ are
-non-linear, so a Gaussian belief does not stay Gaussian. The \emph{extended}
-Kalman filter keeps it Gaussian anyway: it replaces $f$ and $h$ by their
+non-linear, so a Gaussian belief does not stay Gaussian. The \emph{extended
+Kalman filter} (EKF) keeps it Gaussian anyway: it replaces $f$ and $h$ by their
 first-order Taylor expansions around the current estimate and then applies
 the Kalman equations. This chapter derives the Jacobians, states the
 filter, computes the largest term that the linearisation throws away, and
@@ -147,8 +147,9 @@ sight by about $a/r$.}
 Hand-derived Jacobians are a classic source of bugs. Notebook~03 and the
 tests compare them with central finite differences, the derivative
 $\partial g/\partial x_j$ being approximated by
-$\bigl(g(\x+\varepsilon\vect e_j)-g(\x-\varepsilon\vect e_j)\bigr)/(2
-\varepsilon)$ for a small $\varepsilon$; the largest discrepancy in the
+$\bigl(g(\x+\varepsilon\vect\omega_j)-g(\x-\varepsilon\vect\omega_j)\bigr)/(2
+\varepsilon)$ for a small number $\varepsilon$, with $\vect\omega_j$ the $j$-th
+basis vector; the largest discrepancy in the
 notebook is about $\cnum{nbjac}$.
 
 \section{The filter}
@@ -189,7 +190,7 @@ $P=\bar P$.
 \end{definition}
 
 The \emph{mean} goes through the true non-linear functions; only the
-\emph{covariance} goes through their Jacobians. The process noise enters
+\emph{covariance} goes through their Jacobians. The motion noise enters
 through the control, so its state-space covariance is $VMV\T$, of rank
 two (\cref{prop:firstorder}).
 
@@ -319,8 +320,9 @@ instead of $-6.22+2\pi=+0.063$ (\cref{lem:wrap}), and the update throws the
 robot across the lawn.
 
 \Cref{fig:ekftrack} shows the filter on the standard run, with four
-landmarks always in view. The EKF's position RMSE is $\cnum{nbekfrmse}$
-(notebook~03, after the first 10 steps), well below the range
+landmarks always in view. The root mean square of its position error over the
+run (its RMSE, taken from step 10 on) is $\cnum{nbekfrmse}$
+(notebook~03), well below the range
 noise $\sigma_r=5$ and the $\approx5$ units of position uncertainty
 that a bearing error of $0.05$\,rad produces at 100 units: combining four
 landmarks and the motion model over time pays off. Each error component
@@ -328,7 +330,7 @@ stays inside its own $\pm2\sigma$ band $\cnum{nbekfiny}\%$ to
 $\cnum{nbekfinx}\%$ of the time
 (notebook~03 counts them), where a Gaussian gives $95\%$: on this run the
 filter is accurate, and nothing contradicts its covariance. The NEES averaged
-over several runs says the same (Chapter~\ref{ch:choosing}).
+over several runs says the same (\cref{ch:choosing}).
 
 \begin{figure}[ht]
 \centering
@@ -571,7 +573,7 @@ corrected it.
 
 Common remedies: inflate $Q$ or $R$ while the uncertainty is large (cheap
 and ad hoc); propagate the uncertainty without linearising (the UKF,
-Chapter~\ref{ch:ukf}); or \emph{iterate} the update.
+\cref{ch:ukf}); or \emph{iterate} the update.
 
 \section{The update as one Gauss--Newton step}
 
@@ -757,8 +759,8 @@ the posterior mode if $J$ has no other stationary point; otherwise it can also
 be another one, a local minimum for instance. The mode meant here is that of
 the \emph{Gaussian} predicted belief times the likelihood, and not that of the
 exact belief, which is not Gaussian. This is also the bridge to
-modern SLAM, which solves the same least-squares problem for a whole
-trajectory at once (Chapter~\ref{ch:choosing}).
+modern SLAM (simultaneous localisation and mapping), which solves the same
+least-squares problem for a whole trajectory at once (\cref{ch:choosing}).
 \end{inwords}
 
 \paragraph{Does it converge?} Not always: Gauss--Newton with full steps can go
@@ -792,29 +794,29 @@ is measured in the space of the state, and this has a consequence that the
 maximum-likelihood choice of \cref{ch:bayes} does not have.
 \begin{itemize}[nosep]
   \item \emph{The mode depends on how the state is written.} Take a
-    positive quantity $X$ and its logarithm $Z=\ln X$, two ways of writing
-    the same unknown. If $Z\sim\Normal(\mu,\sigma^2)$, the mode of $Z$ is
+    positive quantity $X$ and its logarithm $U=\log X$, two ways of writing
+    the same unknown. If $U\sim\Normal(\mu,\sigma^2)$, the mode of $U$ is
     $\mu$, but the density of $X$ is highest at $e^{\mu-\sigma^2}$, not at
     $e^\mu$. Here is why. A small interval of length $\mathrm dx$ at $x$
-    corresponds to an interval of length $\mathrm dx/x$ in $z=\ln x$,
-    since the derivative of $\ln x$ is $1/x$. The two intervals have the
+    corresponds to an interval of length $\mathrm dx/x$ in $u=\log x$,
+    since the derivative of $\log x$ is $1/x$. The two intervals have the
     same probability, so the densities are related by
     \[
-      p_X(x)\,\mathrm dx=p_Z(\ln x)\,\frac{\mathrm dx}{x},
-      \qquad\text{that is,}\qquad p_X(x)=\frac{p_Z(\ln x)}{x}.
+      p_X(x)\,\mathrm dx=p_U(\log x)\,\frac{\mathrm dx}{x},
+      \qquad\text{that is,}\qquad p_X(x)=\frac{p_U(\log x)}{x}.
     \]
     The factor $1/x$ favours the small values of $x$ and pulls the maximum
     below $e^\mu$. Precisely, take the logarithm of this relation and write
-    $z=\ln x$. The Gaussian density is
-    $p_Z(z)=\frac{1}{\sigma\sqrt{2\pi}}\,e^{-(z-\mu)^2/(2\sigma^2)}$, so
+    $u=\log x$. The Gaussian density is
+    $p_U(u)=\frac{1}{\sigma\sqrt{2\pi}}\,e^{-(u-\mu)^2/(2\sigma^2)}$, so
     \[
-      \ln p_X(x)=\ln p_Z(z)-\ln x
-      =-\frac{(z-\mu)^2}{2\sigma^2}-z-\ln\bigl(\sigma\sqrt{2\pi}\bigr).
+      \log p_X(x)=\log p_U(u)-\log x
+      =-\frac{(u-\mu)^2}{2\sigma^2}-u-\log\bigl(\sigma\sqrt{2\pi}\bigr).
     \]
-    The last term is a constant. The derivative with respect to $z$ is
-    $-(z-\mu)/\sigma^2-1$, which vanishes at $z=\mu-\sigma^2$, and the
-    maximum of $p_X$ is at $x=e^z=e^{\mu-\sigma^2}$. So intervals
-    of equal length in $Z$ are not of equal length in $X$, and ``highest
+    The last term is a constant. The derivative with respect to $u$ is
+    $-(u-\mu)/\sigma^2-1$, which vanishes at $u=\mu-\sigma^2$, and the
+    maximum of $p_X$ is at $x=e^u=e^{\mu-\sigma^2}$. So intervals
+    of equal length in $U$ are not of equal length in $X$, and ``highest
     probability per unit volume'' does not designate the same point.
   \item \emph{The maximum of a likelihood does not.} A likelihood is not a
     density in the state, no volume of the state space enters it, and its
@@ -889,7 +891,7 @@ The squared Mahalanobis distances are
 \]
 the second candidate is nearer. With the other term, they become
 \[
-  4+\ln1=4\qquad\text{and}\qquad1+\ln25=4.22,
+  4+\log1=4\qquad\text{and}\qquad1+\log25=4.22,
 \]
 and the first candidate is the more likely one. Its prediction was sharp, and
 gives the density $\Normal(2;0,1)=0.054$ to its innovation; the vague second one
@@ -998,7 +1000,7 @@ $\norm{\bell_2-\bell_1}$,
 the red cross would be the closer of the two.) The update also shrinks the
 covariance, so the next readings have less power to correct the error, and the
 wrong association tends to be repeated. In the showdown of
-Chapter~\ref{ch:choosing}, an EKF with nearest-neighbour association loses
+\cref{ch:choosing}, an EKF with nearest-neighbour association loses
 the robot in $\cnum{sdassocuncekf}$ uncertain starts out of eight and in
 $\cnum{sdassockidekf}$ kidnappings out of eight (notebook~06).
 
@@ -1080,25 +1082,25 @@ landmark by about
 
 \subsection*{Solutions}
 
-\solution{4.1} Take $f(\x,\uu)=F\x+B\uu+\vect c$ and $h(\x)=H\x+\vect d$,
-with constant $F$, $B$, $H$, $\vect c$, $\vect d$, and the noise entering
+\solution{4.1} Take $f(\x,\uu)=F\x+B\uu+\vect b$ and $h(\x)=H\x+\vect c$,
+with constant $F$, $B$, $H$, $\vect b$, $\vect c$, and the noise entering
 through the control, as in \cref{def:ekf}: $\x_{t+1}=f(\x_t,\uu_t+
-\bepsilon_t)=F\x_t+B\uu_t+\vect c+B\bepsilon_t$.
+\bepsilon_t)=F\x_t+B\uu_t+\vect b+B\bepsilon_t$.
 
 \emph{The Jacobians are the matrices.} The Jacobian of an affine map is
 its matrix, at every point: $\partial f/\partial\x=F$,
 $\partial f/\partial\uu=V=B$ and $\partial h/\partial\x=H$.
 
-\emph{Predict.} The EKF mean is $f(\hx,\uu)=F\hx+B\uu+\vect c$, which is
-the exact mean of $F\x_t+B\uu_t+\vect c+B\bepsilon_t$, since
+\emph{Predict.} The EKF mean is $f(\hx,\uu)=F\hx+B\uu+\vect b$, which is
+the exact mean of $F\x_t+B\uu_t+\vect b+B\bepsilon_t$, since
 $\E[\x_t]=\hx$ and $\E[\bepsilon_t]=\vect0$. The EKF covariance is
 $FPF\T+BMB\T$, the exact covariance of the same sum (\cref{lem:affine}):
-it is the Kalman prediction with the process noise $\w_t=B\bepsilon_t$,
-of covariance $Q=BMB\T$, and the known input $B\uu_t+\vect c$.
+it is the Kalman prediction with the motion noise $\w_t=B\bepsilon_t$,
+of covariance $Q=BMB\T$, and the known input $B\uu_t+\vect b$.
 
-\emph{Update.} The EKF innovation is $\z-h(\bx)=\z-H\bx-\vect d$. The
-measurement $\z-\vect d=H\x+\vv$ is linear, and its Kalman innovation is
-$(\z-\vect d)-H\bx$: the same. The gain and the covariance use the same
+\emph{Update.} The EKF innovation is $\z-h(\bx)=\z-H\bx-\vect c$. The
+measurement $\z-\vect c=H\x+\vv$ is linear, and its Kalman innovation is
+$(\z-\vect c)-H\bx$: the same. The gain and the covariance use the same
 $H$ and $R$ in both filters.
 
 So every formula of \cref{def:ekf} is the corresponding formula of

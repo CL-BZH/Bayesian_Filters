@@ -63,7 +63,7 @@ $h$ is integrable when that limit is finite. This is how the integrals of
 non-negative functions below are computed from antiderivatives.
 
 \begin{lemma}{A limit through sequences}{seqlim}
-Let $D$ be a set of nonzero numbers containing numbers as close to $0$ as
+Let $D$ be a set of non-zero numbers containing numbers as close to $0$ as
 we like, $\omega:D\to\R$, and $L\in\R$. Then $\omega(h)\to L$ as
 $h\to0$ in $D$ if and only if $\omega(h_n)\to L$ for every sequence
 $(h_n)$ in $D$ with $h_n\to0$.
@@ -357,13 +357,13 @@ The examples show the two ways step 3 can go.
 
 \begin{example}{A logarithm in the denominator}{lntwo}
 \[
-  I=\int_0^1\frac{x-1}{\ln x}\,\mathrm dx=\ln2 .
+  I=\int_0^1\frac{x-1}{\log x}\,\mathrm dx=\log2 .
 \]
 \end{example}
 
 The plan follows the device above.
 \begin{enumerate}[label=\arabic*.]
-  \item See what is in the way: the $\ln x$ in the denominator.
+  \item See what is in the way: the $\log x$ in the denominator.
   \item Put a parameter where differentiating it removes the obstacle,
         and find a member of the family that is known.
   \item Check that the derivative can be taken under the integral sign
@@ -372,19 +372,19 @@ The plan follows the device above.
         it.
 \end{enumerate}
 
-\paragraph{Step 1: the obstacle.} The integrand $(x-1)/\ln x$ has no
-simple antiderivative: the $\ln x$ in the denominator is what is in the
+\paragraph{Step 1: the obstacle.} The integrand $(x-1)/\log x$ has no
+simple antiderivative: the $\log x$ in the denominator is what is in the
 way.
 
-\paragraph{Step 2: the family.} Differentiating $x^a=e^{a\ln x}$ with
-respect to $a$ produces a factor $\ln x$:
-$\partial_ax^a=x^a\ln x$. So put the parameter in the exponent:
+\paragraph{Step 2: the family.} Differentiating $x^a=e^{a\log x}$ with
+respect to $a$ produces a factor $\log x$:
+$\partial_ax^a=x^a\log x$. So put the parameter in the exponent:
 \[
-  F(a)=\int_0^1\frac{x^a-1}{\ln x}\,\mathrm dx .
+  F(a)=\int_0^1\frac{x^a-1}{\log x}\,\mathrm dx .
 \]
 The derivative of the integrand is then
 \[
-  \partial_a\frac{x^a-1}{\ln x}=\frac{x^a\ln x}{\ln x}=x^a :
+  \partial_a\frac{x^a-1}{\log x}=\frac{x^a\log x}{\log x}=x^a :
 \]
 the obstacle cancels. The value we want is $I=F(1)$, and one member is
 known: at $a=0$ the numerator is $x^0-1=0$, so $F(0)=0$.
@@ -395,12 +395,12 @@ must stay above $-1$, since the bounds below involve $x^b$ for $b$ in $J$,
 and $x^{-1}$ is not integrable on $(0,1)$; $-\tfrac12$ leaves a margin.
 
 \paragraph{Step 3: the hypotheses of \cref{prop:diffint}.} They are
-checked on $S=(0,1)$, for $f(a,x)=(x^a-1)/\ln x$.
+checked on $S=(0,1)$, for $f(a,x)=(x^a-1)/\log x$.
 
 \medskip\noindent\emph{A key fact: $0<x^b<x^{-1/2}$ for all $b\in J$ and
-$x\in(0,1)$.} Fix $x$ in $(0,1)$ and look at $x^b=e^{b\ln x}$ as a
+$x\in(0,1)$.} Fix $x$ in $(0,1)$ and look at $x^b=e^{b\log x}$ as a
 function of the \emph{exponent} $b$. Its derivative is
-$\ln x\,e^{b\ln x}$, which is negative since $\ln x<0$, so
+$\log x\,e^{b\log x}$, which is negative since $\log x<0$, so
 $b\mapsto x^b$ \emph{decreases}. Every $b$ in $J$ has $b>-\tfrac12$, so
 $x^b<x^{-1/2}$; and $x^b>0$ as an exponential. Moreover $x^{-1/2}$ is
 integrable on $(0,1)$:
@@ -410,21 +410,21 @@ integrable on $(0,1)$:
 
 \medskip\noindent\emph{The three hypotheses.}
 \begin{enumerate}
-  \item[(1)] \emph{For each $a\in J$, the function $x\mapsto(x^a-1)/\ln x$
+  \item[(1)] \emph{For each $a\in J$, the function $x\mapsto(x^a-1)/\log x$
         is integrable.} Write the numerator as the integral of its
         derivative in the exponent:
         \[
           x^a-1=\int_0^a\frac{\mathrm d}{\mathrm db}x^b\,\mathrm db
-          =\int_0^ax^b\ln x\,\mathrm db,
+          =\int_0^ax^b\log x\,\mathrm db,
           \qquad\text{so}\qquad
-          \frac{x^a-1}{\ln x}=\int_0^ax^b\,\mathrm db
+          \frac{x^a-1}{\log x}=\int_0^ax^b\,\mathrm db
         \]
-        ($\ln x\neq0$ on $(0,1)$). In this integral $x$ is fixed and $b$
+        ($\log x\neq0$ on $(0,1)$). In this integral $x$ is fixed and $b$
         is the variable; it runs over the interval $I_a$ between $0$ and
         $a$, of length $\abs a$ ($[0,a]$ if $a\ge0$, $[a,0]$ if $a<0$).
         Then
         \begin{align*}
-          \Bigl|\frac{x^a-1}{\ln x}\Bigr|
+          \Bigl|\frac{x^a-1}{\log x}\Bigr|
           =\Bigl|\int_0^ax^b\,\mathrm db\Bigr|
           &=\int_{I_a}x^b\,\mathrm db
           &&\textstyle\int_0^a=\pm\int_{I_a}\text{, and }x^b>0\\
@@ -434,13 +434,13 @@ integrable on $(0,1)$:
           &&x^{-1/2}\text{ does not depend on }b,
         \end{align*}
         the integral of a constant over an interval being the constant
-        times the length. So $\abs{(x^a-1)/\ln x}\le\abs a\,x^{-1/2}$,
+        times the length. So $\abs{(x^a-1)/\log x}\le\abs a\,x^{-1/2}$,
         which is integrable on $(0,1)$; a function whose absolute value
         is below an integrable function is integrable.
   \item[(2)] \emph{For each $x\in(0,1)$, the function
-        $a\mapsto(x^a-1)/\ln x$ is differentiable.} With $x$ fixed, it is
-        $(e^{a\ln x}-1)$ divided by the constant $\ln x$, an exponential
-        in $a$; its derivative is $\ln x\,e^{a\ln x}/\ln x=x^a$, as in
+        $a\mapsto(x^a-1)/\log x$ is differentiable.} With $x$ fixed, it is
+        $(e^{a\log x}-1)$ divided by the constant $\log x$, an exponential
+        in $a$; its derivative is $\log x\,e^{a\log x}/\log x=x^a$, as in
         Step~2.
   \item[(3)] \emph{One integrable bound, the same for all $a\in J$.} For
         every $a\in J$ and $x\in(0,1)$,
@@ -461,10 +461,10 @@ since $a+1>0$, so that $x^{a+1}\to0$ as $x\to0$. Going back from $F'$ to
 $F$ by the fundamental theorem of calculus, from the known value
 $F(0)=0$:
 \[
-  F(a)=F(0)+\int_0^a\frac{\mathrm db}{b+1}=\bigl[\ln(1+b)\bigr]_0^a
-  =\ln(1+a),
+  F(a)=F(0)+\int_0^a\frac{\mathrm db}{b+1}=\bigl[\log(1+b)\bigr]_0^a
+  =\log(1+a),
 \]
-and $I=F(1)=\ln2$.
+and $I=F(1)=\log2$.
 
 \begin{example}{The moments of a Gaussian}{gaussmoments}
 Let $\theta\sim\Normal(0,\sigma^2)$ with $\sigma>0$. For $k=1,2,\dots$,
@@ -478,8 +478,8 @@ $\E[\theta^{2k-1}]=-\E[\theta^{2k-1}]$; the moment exists, since
 $\abs x^{2k-1}\le1+x^{2k}$.)
 \end{example}
 
-The fourth moment is used in \cref{ch:ukf}. The computation is longer
-than the previous one, so here is the plan first.
+The fourth moment is used in \cref{ch:kalman,ch:ekf,ch:ukf}. The computation is
+longer than the previous one, so here is the plan first.
 \begin{enumerate}[label=\arabic*.]
   \item Write the moment as an integral, and see what is in the way: a
         factor $x^{2k}$.
@@ -655,11 +655,11 @@ $\E[\theta^4]=1\cdot3\,\sigma^4=3\sigma^4$.
 This is the case of Exercise~\ref{ex:ecos}. Let
 $\theta\sim\Normal(0,\sigma^2)$ with $\sigma>0$, and with the density
 \[
-  \phi(x)=\frac{e^{-x^2/(2\sigma^2)}}{\sigma\sqrt{2\pi}} .
+  \gamma(x)=\frac{e^{-x^2/(2\sigma^2)}}{\sigma\sqrt{2\pi}} .
 \]
 The goal is
 \[
-  \E[\cos\theta]=\int_\R\cos x\,\phi(x)\,\mathrm dx=e^{-\sigma^2/2}.
+  \E[\cos\theta]=\int_\R\cos x\,\gamma(x)\,\mathrm dx=e^{-\sigma^2/2}.
 \]
 The plan:
 \begin{enumerate}[label=\arabic*.]
@@ -673,9 +673,9 @@ The plan:
 
 One identity is used throughout: differentiating the density,
 \[
-  \phi'(x)=-\frac x{\sigma^2}\,\phi(x),
+  \gamma'(x)=-\frac x{\sigma^2}\,\gamma(x),
   \qquad\text{that is,}\qquad
-  x\,\phi(x)=-\sigma^2\phi'(x).
+  x\,\gamma(x)=-\sigma^2\gamma'(x).
 \]
 
 One more tool is used in Step~4: integration by parts is a statement
@@ -710,13 +710,13 @@ So $\int_\R q_n\to\int_\R h$, which is the claim.
 \end{proof}
 
 \paragraph{Step 1: integration by parts alone does not close.} With
-$x\,\phi(x)=-\sigma^2\phi'(x)$, integrating by parts gives
+$x\,\gamma(x)=-\sigma^2\gamma'(x)$, integrating by parts gives
 \[
-  \E[\theta\sin\theta]=\int_\R x\sin x\,\phi(x)\,\mathrm dx
-  =-\sigma^2\int_\R\sin x\,\phi'(x)\,\mathrm dx
-  =\sigma^2\int_\R\cos x\,\phi(x)\,\mathrm dx=\sigma^2\,\E[\cos\theta]
+  \E[\theta\sin\theta]=\int_\R x\sin x\,\gamma(x)\,\mathrm dx
+  =-\sigma^2\int_\R\sin x\,\gamma'(x)\,\mathrm dx
+  =\sigma^2\int_\R\cos x\,\gamma(x)\,\mathrm dx=\sigma^2\,\E[\cos\theta]
 \]
-(the boundary term $\sin x\,\phi(x)$ vanishes at $\pm\infty$). That is
+(the boundary term $\sin x\,\gamma(x)$ vanishes at $\pm\infty$). That is
 one equation between two unknowns, $\E[\cos\theta]$ and
 $\E[\theta\sin\theta]$. Integrating by parts the other way only gives
 back the same equation, and integrating by parts further brings in new
@@ -731,7 +731,7 @@ differentiating $\cos(a\theta)$ with respect to $a$ produces:
 \]
 So the parameter goes into the frequency:
 \[
-  m(a)=\E[\cos(a\theta)]=\int_\R\cos(ax)\,\phi(x)\,\mathrm dx .
+  m(a)=\E[\cos(a\theta)]=\int_\R\cos(ax)\,\gamma(x)\,\mathrm dx .
 \]
 The wanted value is $m(1)$, and one member is known: $m(0)=\E[1]=1$. If
 the derivative can be taken under the integral sign,
@@ -740,57 +740,57 @@ derivative of the first, and Step~1, done with $\cos(a\theta)$, will give
 the missing equation as a differential equation for $m$.
 
 \paragraph{Step 3: the hypotheses of \cref{prop:diffint}.} They are
-checked on $J=\R$ and $S=\R$, for $f(a,x)=\cos(ax)\,\phi(x)$.
+checked on $J=\R$ and $S=\R$, for $f(a,x)=\cos(ax)\,\gamma(x)$.
 
-\medskip\noindent\emph{A fact used below: $\abs x\,\phi(x)$ is integrable,
-with $\int_\R\abs x\,\phi(x)\,\mathrm dx=\sigma\sqrt{2/\pi}$.} By the
-identity, $x\,\phi(x)$ has the antiderivative $-\sigma^2\phi(x)$. The
-function $\abs x\,\phi(x)$ is even, so
+\medskip\noindent\emph{A fact used below: $\abs x\,\gamma(x)$ is integrable,
+with $\int_\R\abs x\,\gamma(x)\,\mathrm dx=\sigma\sqrt{2/\pi}$.} By the
+identity, $x\,\gamma(x)$ has the antiderivative $-\sigma^2\gamma(x)$. The
+function $\abs x\,\gamma(x)$ is even, so
 \[
-  \int_\R\abs x\,\phi(x)\,\mathrm dx=2\int_0^\infty x\,\phi(x)\,\mathrm dx
-  =2\bigl[-\sigma^2\phi(x)\bigr]_0^\infty=2\sigma^2\phi(0)
+  \int_\R\abs x\,\gamma(x)\,\mathrm dx=2\int_0^\infty x\,\gamma(x)\,\mathrm dx
+  =2\bigl[-\sigma^2\gamma(x)\bigr]_0^\infty=2\sigma^2\gamma(0)
   =\frac{2\sigma^2}{\sigma\sqrt{2\pi}}=\sigma\sqrt{\frac2\pi}.
 \]
 
 \medskip\noindent\emph{The three hypotheses.}
 \begin{enumerate}
-  \item[(1)] \emph{For each $a$, the function $x\mapsto\cos(ax)\,\phi(x)$
-        is integrable}: its absolute value is at most $\phi(x)$, a
+  \item[(1)] \emph{For each $a$, the function $x\mapsto\cos(ax)\,\gamma(x)$
+        is integrable}: its absolute value is at most $\gamma(x)$, a
         density, whose integral is $1$.
-  \item[(2)] \emph{For each $x$, the function $a\mapsto\cos(ax)\,\phi(x)$
+  \item[(2)] \emph{For each $x$, the function $a\mapsto\cos(ax)\,\gamma(x)$
         is differentiable}, with the derivative
-        $\partial_af(a,x)=-x\sin(ax)\,\phi(x)$.
+        $\partial_af(a,x)=-x\sin(ax)\,\gamma(x)$.
   \item[(3)] \emph{One integrable bound, the same for all $a$}: since
         $\abs{\sin(ax)}\le1$,
         \[
-          \abs{\partial_af(a,x)}=\abs x\,\abs{\sin(ax)}\,\phi(x)
-          \le\abs x\,\phi(x)=:g(x),
+          \abs{\partial_af(a,x)}=\abs x\,\abs{\sin(ax)}\,\gamma(x)
+          \le\abs x\,\gamma(x)=:g(x),
         \]
         which does not depend on $a$ and is integrable by the fact above.
 \end{enumerate}
 So, for every $a$,
 \[
-  m'(a)=-\int_\R x\sin(ax)\,\phi(x)\,\mathrm dx .
+  m'(a)=-\int_\R x\sin(ax)\,\gamma(x)\,\mathrm dx .
 \]
 
 \paragraph{Step 4: integrate by parts.} This is Step~1 again, with
 $\sin(ax)$ in place of $\sin x$. Integration by parts is a statement about
 bounded intervals, so do it on $[-n,n]$ and then let $n\to\infty$. With
-$x\,\phi(x)=-\sigma^2\phi'(x)$ and the antiderivative $\phi$ of $\phi'$,
+$x\,\gamma(x)=-\sigma^2\gamma'(x)$ and the antiderivative $\gamma$ of $\gamma'$,
 \begin{align*}
-  \int_{-n}^{n}x\sin(ax)\,\phi(x)\,\mathrm dx
-  &=-\sigma^2\int_{-n}^{n}\sin(ax)\,\phi'(x)\,\mathrm dx\\
-  &=-\sigma^2\bigl[\sin(ax)\,\phi(x)\bigr]_{-n}^{n}
-   +\sigma^2a\int_{-n}^{n}\cos(ax)\,\phi(x)\,\mathrm dx ,
+  \int_{-n}^{n}x\sin(ax)\,\gamma(x)\,\mathrm dx
+  &=-\sigma^2\int_{-n}^{n}\sin(ax)\,\gamma'(x)\,\mathrm dx\\
+  &=-\sigma^2\bigl[\sin(ax)\,\gamma(x)\bigr]_{-n}^{n}
+   +\sigma^2a\int_{-n}^{n}\cos(ax)\,\gamma(x)\,\mathrm dx ,
 \end{align*}
 since the derivative of $\sin(ax)$ is $a\cos(ax)$. As $n\to\infty$, the
-bracket tends to $0$, since $\abs{\sin(ax)}\le1$ and $\phi(\pm n)\to0$.
+bracket tends to $0$, since $\abs{\sin(ax)}\le1$ and $\gamma(\pm n)\to0$.
 For the two integrals, both integrands are integrable on $\R$:
-$\abs{x\sin(ax)\,\phi(x)}\le
-\abs x\,\phi(x)$ and $\abs{\cos(ax)\,\phi(x)}\le\phi(x)$ (Step~3). So, by
+$\abs{x\sin(ax)\,\gamma(x)}\le
+\abs x\,\gamma(x)$ and $\abs{\cos(ax)\,\gamma(x)}\le\gamma(x)$ (Step~3). So, by
 \cref{lem:growing}, both integrals over $[-n,n]$ tend to the integrals
 over $\R$.
-So $\int_\R x\sin(ax)\,\phi(x)\,\mathrm dx=\sigma^2a\,m(a)$, and with
+So $\int_\R x\sin(ax)\,\gamma(x)\,\mathrm dx=\sigma^2a\,m(a)$, and with
 Step~3,
 \[
   m'(a)=-\sigma^2a\,m(a).
@@ -829,7 +829,7 @@ complex numbers. The goal is
 \[
   \E[e^{\ii a\theta}]=e^{-a^2\sigma^2/2}\qquad\text{for every real }a,
 \]
-where $\theta\sim\Normal(0,\sigma^2)$ has the density $\phi$ of
+where $\theta\sim\Normal(0,\sigma^2)$ has the density $\gamma$ of
 \cref{sec:feyn-ode}. The plan:
 \begin{enumerate}[label=\arabic*.]
   \item Pack the cosine and the sine into one complex exponential.
@@ -881,10 +881,10 @@ So the real part of the result will be $\E[\cos(a\theta)]$, and its
 imaginary part $\E[\sin(a\theta)]$.
 
 \paragraph{Completing the square.} In
-$\E[e^{\ii a\theta}]=\int_\R e^{\ii ax}\phi(x)\,\mathrm dx$, the integrand is
+$\E[e^{\ii a\theta}]=\int_\R e^{\ii ax}\gamma(x)\,\mathrm dx$, the integrand is
 a constant times one exponential,
 \[
-  e^{\ii ax}\phi(x)=\frac1{\sigma\sqrt{2\pi}}\,e^{\ii ax-x^2/(2\sigma^2)} ,
+  e^{\ii ax}\gamma(x)=\frac1{\sigma\sqrt{2\pi}}\,e^{\ii ax-x^2/(2\sigma^2)} ,
 \]
 with the exponent $\ii ax-x^2/(2\sigma^2)$. Write $c=a\sigma^2$. Expanding
 $(x-\ii c)^2=x^2-2\ii cx-c^2$ gives
@@ -970,7 +970,7 @@ imaginary part of $k$, which are real functions:
         \]
         which does not depend on $c$ and is integrable, as a sum of a
         constant times a Gaussian and a constant times $\abs x$ times a
-        Gaussian (the integrability of $\abs x\,\phi(x)$ is shown in
+        Gaussian (the integrability of $\abs x\,\gamma(x)$ is shown in
         \cref{sec:feyn-ode}).
 \end{enumerate}
 So, for $c\in J$, with (b),
@@ -1008,7 +1008,7 @@ completing the square gives
 This number is real. Its real part is
 $\E[\cos(a\theta)]=e^{-a^2\sigma^2/2}$, as in \cref{sec:feyn-ode}, and its
 imaginary part is $\E[\sin(a\theta)]=0$, which recovers the symmetry
-argument for the sine (the sine is odd and $\phi$ is even).
+argument for the sine (the sine is odd and $\gamma$ is even).
 
 The complex route is shorter once the lemma is known, but the lemma is
 the same trick in another form: the parameter is now the shift $c$, and
@@ -1028,7 +1028,7 @@ There is no recipe, but the examples share a pattern.
         \cref{lem:imagshift}, all $a$ in \cref{ex:gaussmoments}.
   \item \emph{A derivative that removes the obstacle.} Look at what
         blocks the computation, and put $a$ where $\partial_a$ produces
-        or cancels it: an exponent $x^a$ to cancel a $\ln x$, a
+        or cancels it: an exponent $x^a$ to cancel a $\log x$, a
         frequency $\cos(ax)$ to produce a factor $x$, a scale
         $e^{-ax^2}$ to produce $x^2$. A damping factor $e^{-ax}$ is
         another common choice, to make an integral converge.

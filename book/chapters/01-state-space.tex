@@ -41,7 +41,8 @@ anticlockwise. The \emph{control} is $\uu_t=(s_t,\delta_t)\T$: first turn
 by the angle $\delta_t$, then drive a distance $s_t$ along the new heading.
 \end{definition}
 
-One command moves the robot in two stages (\cref{fig:pose}).
+A control is also called a \emph{command}. One command moves the robot in two
+stages (\cref{fig:pose}).
 \begin{enumerate}[nosep]
   \item \emph{Turn.} The heading becomes $\theta'=\theta+\delta$. The
     position does not change.
@@ -162,15 +163,18 @@ $s_t$. Each part of the definition says something concrete.
     always pulling to the left.
   \item $M$ is diagonal and $\bepsilon_t$ is jointly Gaussian, so the two
     errors are independent (uncorrelated jointly Gaussian variables are
-    independent, \cref{lem:uncorr}): slipping while driving says nothing about
+    independent, \cref{lem:uncorr}, proved in \cref{ch:kalman} without any use
+    of the present chapter): slipping while driving says nothing about
     slipping while turning.
   \item The errors of different steps are independent: a slip now says
     nothing about the next one.
 \end{itemize}
 When a single step is discussed, the time index is dropped:
-$\varepsilon_s$, $\varepsilon_\delta$. In the simulations of this book a
-step is $s=4$ long, with $\sigma_s=0.4$ and $\sigma_\delta=0.03$\,rad
-(about $1.7^\circ$). The model takes the same $\sigma_s$ and
+$\varepsilon_s$, $\varepsilon_\delta$. In the simulations of this book the lawn
+is a square of side $320$ and a step is $s=4$ long, with $\sigma_s=0.4$ and
+$\sigma_\delta=0.03$\,rad (about $1.7^\circ$). Lengths are counted in a unit
+that is left unnamed, and angles in radians; \cref{app:notation} lists all the
+values. The model takes the same $\sigma_s$ and
 $\sigma_\delta$ for every command. This is a simplification: the errors of
 a real robot grow with the distance and the angle commanded, and a robot
 told to stay still does not move at all. The simplification is harmless
@@ -466,7 +470,8 @@ To first order in the noise:
 \begin{proof}
 (i) $V\bepsilon_t$ is a linear map of the Gaussian $\bepsilon_t$, so it is
 Gaussian with covariance $V\Cov(\bepsilon_t)V\T=VMV\T$
-(\cref{lem:affine}). The rank is obtained in three steps.
+(\cref{lem:affine}, proved in \cref{ch:kalman} as well). The rank is obtained in
+three steps.
 
 \emph{The columns of $V$ are linearly independent.} Call them
 $\vect c_1=(\cos\theta',\sin\theta',0)\T$ and
@@ -656,7 +661,7 @@ helicoid has probability one: no density can exist.
 
 \emph{A Gaussian would lie in a plane.} A Gaussian on $\R^3$ either has a
 density or lies, with probability one, in a plane, a line or a point
-(\cref{lem:dichotomy}, proved in Chapter~\ref{ch:kalman} independently of
+(\cref{lem:dichotomy}, proved in \cref{ch:kalman} independently of
 this chapter). By (i) there is no density, and a line or a point lies in a
 plane. So suppose that $\Pr(\x_{t+1}\in\Pi)=1$ for some plane $\Pi$; this
 leads to a contradiction, in three steps.
@@ -748,7 +753,8 @@ accumulate.
 
 \emph{The sheet thickens into a volume.} Take two steps of the same length
 $s$ straight ahead (both commanded turns are zero), and call each of the
-two straight segments driven a \emph{leg}. There are now four errors: a
+two straight segments driven a \emph{leg}. Number the two steps $1$ and $2$.
+There are now four errors: a
 distance error and a turn error for each step. Look at the two turn
 errors, $\varepsilon_{\delta,1}$ before the first leg and
 $\varepsilon_{\delta,2}$ before the second (\cref{fig:twolegs}).
@@ -1071,12 +1077,13 @@ pushing poses and noise through $f$.
     unscented filter does the same with a few chosen values.
   \item The extended Kalman filter moves the mean by $f$ and the
     covariance $P$ of the pose by $P\mapsto FPF\T+Q_t$, where $F$ is the
-    Jacobian of $f$ with respect to the pose (Chapter~\ref{ch:ekf}) and
+    Jacobian of $f$ with respect to the pose (\cref{ch:ekf}) and
     $Q_t=VMV\T$. This $Q_t$ has rank $2$ and
     cannot be inverted, but it never is: it is only added to $FPF\T$. The
-    sum is invertible when $P$ is: $\det F=1$ and $P\succ0$ give
-    $FPF\T\succ0$, and adding $Q_t\succeq0$ keeps it positive definite. For
-    this the filter is started with $P\succ0$: from an exactly known pose,
+    sum is invertible when $P$ is: if $P$ is positive definite, so is
+    $FPF\T$, because $\det F=1$, and adding the positive semi-definite $Q_t$
+    keeps it so. For this the filter is started with a positive definite
+    $P$: from an exactly known pose,
     $P=\vect0$, the first sum would be $Q_t$ itself.
 \end{itemize}
 
@@ -1111,7 +1118,7 @@ next belief is the average of these densities over the noise; it is
 therefore a density too. The update multiplies
 this density by $p(\z\mid\x)$ and rescales it, which gives a density again.
 So, when the belief at the start has a density, the beliefs of the
-filters ($\bel$ and $\belbar$ in Chapter~\ref{ch:bayes}) are ordinary
+filters ($\bel$ and $\belbar$ in \cref{ch:bayes}) are ordinary
 densities at every step, although the transition is not.
 
 \begin{figure}[ht]
@@ -1596,7 +1603,7 @@ numbers: how far the landmark is (the \emph{range}), and in which
 direction it appears relative to where the robot is facing (the
 \emph{bearing}). \Cref{fig:sensor} shows both.
 
-\begin{definition}{Range--bearing sensor}{rb}
+\begin{definition}[unbreakable]{Range--bearing sensor}{rb}
 The lawn holds $n_\ell$ landmarks (beacons) at known positions
 $\bell_1,\dots,\bell_{n_\ell}$. For landmark $j$ let
 $\vect{d}=\bell_j-\p=(d_x,d_y)$, where
@@ -1768,8 +1775,8 @@ two such places, one for each component of the reading.
 \subsection{Other sensors, and which landmark is which}
 \label{sec:othersensors}
 
-Two simpler sensors are used in Chapters~\ref{ch:bayes}
-and~\ref{ch:kalman}: a \emph{GPS-like position fix}
+Two simpler sensors are used in \cref{ch:bayes,ch:kalman}: a
+\emph{GPS-like position fix}
 $\z_t=\p_t+\vv_t$, $\vv_t\sim\Normal(\vect0,\sigma_{\mathrm{gps}}^2I)$, and
 a \emph{compass} $c_t=\wrap(\theta_t+\nu_t)$,
 $\nu_t\sim\Normal(0,\sigma_c^2)$. In the simulations
@@ -2119,7 +2126,8 @@ behind it is along the line.}
 \label{fig:drsetup}
 \end{figure}
 
-\begin{proposition}{Dead-reckoning error on a straight path}{deadreckoning}
+\begin{proposition}[unbreakable]%
+  {Dead-reckoning error on a straight path}{deadreckoning}
 Let the robot start at the origin, heading along the $x$-axis, and receive
 $t$ commands $\uu=(s,0)$. Number the steps $k=1,\dots,t$, with
 $\varepsilon_{s,k}$ and $\varepsilon_{\delta,k}$ the errors of step $k$
@@ -2187,7 +2195,7 @@ Worse, the robot is
 \emph{on average} short of where dead reckoning puts it, because a wrong
 heading always shortens the forward progress. That bias, the
 $\E[\cos\theta]<1$ effect, is invisible to any method that linearises the
-motion, and will reappear in Chapter~\ref{ch:ekf}.
+motion, and will reappear in \cref{ch:ekf}.
 \end{inwords}
 
 With the noise of the simulations ($s=4$, $\sigma_\delta=0.03$) and
@@ -2356,8 +2364,9 @@ the ground: much larger on wet grass or a slope, where the wheels slip.
 Those are also the conditions in which the heading error, and therefore
 the $t^{3/2}$ growth, is worst. A robot mower that relied on odometry
 alone would soon drift off its stripes. This is why robot mowers carry
-other sensors as well: a boundary-wire detector, beacons, RTK-GNSS or a
-camera.
+other sensors as well: a boundary-wire detector, beacons, a camera, or
+RTK-GNSS, a satellite receiver that a fixed reference station nearby corrects
+to a few centimetres.
 \end{mower}
 
 \section*{What to remember from this chapter}
@@ -2410,7 +2419,7 @@ camera.
   use \cref{prop:joint} to show that they are independent given the
   trajectory $\x_{0:T}$: $p(\z_{1:T}\mid\x_{0:T})=\prod_t p(\z_t\mid\x_t)$.
 \item\label{ex:wrapadd} Is $\wrap$ additive, i.e.\ is
-  $\wrap(a+b)=\wrap(a)+\wrap(b)$? Give a proof or a counter-example, and
+  $\wrap(a+b)=\wrap(a)+\wrap(b)$? Give a proof or a counterexample, and
   explain why the code wraps the heading \emph{after} each update.
 \item\label{ex:corr} On the straight path of \cref{prop:deadreckoning},
   show that, to first order, the correlation between the lateral error
@@ -2522,7 +2531,7 @@ The integral of $g$ can be computed exactly, in three steps.
           =\sigma^2\bigl(\gamma(0)-\gamma(R)\bigr).
         \]
         As $R\to\infty$, $\gamma(R)\to0$, so this tends to
-        $\sigma^2\gamma(0)$. The integrand is nonnegative, so the
+        $\sigma^2\gamma(0)$. The integrand is non-negative, so the
         integrals over $[0,R]$ increase to the integral over
         $[0,\infty)$ (monotone convergence), which is therefore
         $\sigma^2\gamma(0)$.
@@ -2885,7 +2894,7 @@ with $20\,000$ simulated robots and the noise of the simulations: it finds
 $\cnum{nbcorrone}$, $\cnum{nbcorrfive}$ and $\cnum{nbcorrtwentyfive}$ after
 1, 5 and 25 steps (not exactly $1$ after one step, because the simulation also
 has
-distance noise and the exact, nonlinear motion).
+distance noise and the exact, non-linear motion).
 
 \emph{Why the coupling does not fade.} With the covariance rule above,
 the correlation of two sums of the same independent errors is

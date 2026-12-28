@@ -1,7 +1,7 @@
 \chapter{The particle filter}
 \label{ch:particle}
 
-The grid of Chapter~\ref{ch:bayes} stored the belief everywhere; the
+The grid of \cref{ch:bayes} stored the belief everywhere; the
 Kalman filters assumed it was Gaussian. A \emph{particle filter} stores it
 as a cloud of weighted samples,
 \[
@@ -16,12 +16,15 @@ effort where the probability is. The cloud can take any shape
 (arcs, several separate bumps) and the models are used as they are,
 without linearisation; the motion model only needs to be \emph{sampled},
 which suits its degenerate transition (\cref{prop:degenerate}). Applied to
-robot localisation this is \emph{Monte Carlo localisation} (Dellaert,
+robot localisation this is \emph{Monte Carlo localisation}, MCL (Dellaert,
 Fox, Burgard and Thrun, in the references; Thrun, Burgard and Fox,
 Section~8.3 and Table~8.2). This chapter
-derives it from importance sampling, then studies its three failure
-modes---weight degeneracy, sample impoverishment and mode collapse---and
-the standard remedies.
+derives it from importance sampling, says in what sense the cloud converges to
+the belief, and studies three ways in which the filter can fail, with the
+standard remedies: weight degeneracy, sample impoverishment, and the collapse of
+modes. (In this chapter a \emph{mode} is one of the separate
+bumps of a belief, with all its mass, and not only its highest point as in
+\cref{ch:ekf}.)
 
 \section{Importance sampling}
 
@@ -87,11 +90,11 @@ defined when the sum is positive, which holds for all large $N$ with
 probability one (by the proof below, $\frac1N\sum_k\tilde w(X^{(k)})\to1$).
 \end{definition}
 
-\begin{proposition}{Consistency}{isconsistent}
+\begin{proposition}{The self-normalised estimate converges}{isconsistent}
 If $\E_\pi|\varphi|<\infty$, then $\hat\varphi_N\to\E_\pi[\varphi]$
-almost surely as $N\to\infty$. If the normalising constant is known, the
-unnormalised estimate $\frac1N\sum_i\tilde w(X^{(i)})\varphi(X^{(i)})$ is
-moreover unbiased.
+almost surely (with probability one, a.s.) as $N\to\infty$. If the normalising
+constant is known, the unnormalised estimate $\frac1N\sum_i\tilde
+w(X^{(i)})\varphi(X^{(i)})$ is moreover unbiased.
 \end{proposition}
 
 \begin{proof}
@@ -498,7 +501,7 @@ $(\varphi-\E_\pi\varphi)^2$, gives
   \Var(\hat\varphi_N)\approx\frac{\Var_\pi(\varphi)}{N/(1+\mathrm{cv}^2)} ,
 \]
 the variance of an average of $N/(1+\mathrm{cv}^2)$ independent draws from the
-target itself. The derivation is due to Kong, 1992, according to the end notes
+target itself. The derivation is due to Kong, according to the end notes
 of Owen, who gives it in Section~9.3, equations (9.13) to (9.15); see also
 Kong, Liu and Wong, and Doucet, Godsill and Andrieu, Section~III, equations
 (34) and (35), all in the references. S\"arkk\"a and Svensson, Section~11.5,
@@ -541,24 +544,24 @@ $\E[\rho_{t+1}\mid\z_{1:t}]\ge\rho_t$.
 By the recursion for $\varpi_{t+1}$, with its constant
 (\cref{prop:evidence}),
 \[
-  \tilde w_{t+1}=\tilde w_t\,\Lambda,\qquad
-  \Lambda=\frac{p(\z_{t+1}\mid\x_{t+1})}{p(\z_{t+1}\mid\z_{1:t},\uu_{0:t})} .
+  \tilde w_{t+1}=\tilde w_t\,\Gamma,\qquad
+  \Gamma=\frac{p(\z_{t+1}\mid\x_{t+1})}{p(\z_{t+1}\mid\z_{1:t},\uu_{0:t})} .
 \]
 
-\emph{The factor $\Lambda$ has the mean $1$.} Fix the path $\x_{0:t}$. The pose
+\emph{The factor $\Gamma$ has the mean $1$.} Fix the path $\x_{0:t}$. The pose
 $\x_{t+1}$ is drawn from the transition, and $\z_{t+1}$, independently of it,
 from the density in the denominator. For each value of $\x_{t+1}$ this
 denominator cancels in the average over $\z_{t+1}$, which is
-$\int p(\z\mid\x_{t+1})\,\mathrm d\z=1$; therefore $\E[\Lambda\mid\x_{0:t}]=1$.
+$\int p(\z\mid\x_{t+1})\,\mathrm d\z=1$; therefore $\E[\Gamma\mid\x_{0:t}]=1$.
 
 \emph{Its square has a mean of at least $1$.} A second moment is at least the
-square of the mean, so $\E[\Lambda^2\mid\x_{0:t}]\ge1$.
+square of the mean, so $\E[\Gamma^2\mid\x_{0:t}]\ge1$.
 
-\emph{Conclusion.} Average $\tilde w_{t+1}^2=\tilde w_t^2\Lambda^2$ over
+\emph{Conclusion.} Average $\tilde w_{t+1}^2=\tilde w_t^2\Gamma^2$ over
 $\x_{t+1}$ and $\z_{t+1}$, then over $\x_{0:t}$ drawn from $q_t$:
 \[
   \E[\rho_{t+1}\mid\z_{1:t}]=\E_{q_t}\bigl[\tilde w_t^2\,
-  \E[\Lambda^2\mid\x_{0:t}]\bigr]\ge\E_{q_t}[\tilde w_t^2]=\rho_t .
+  \E[\Gamma^2\mid\x_{0:t}]\bigr]\ge\E_{q_t}[\tilde w_t^2]=\rho_t .
 \]
 \end{proof}
 
@@ -844,25 +847,26 @@ $\varphi(\x_0^{(i)})$ is at most $\norm\varphi_\infty^2$; therefore the claim
 holds for $t=0$ with $c_0=1$.
 
 \emph{Predict.} Suppose that the claim holds for $t$. Let
-$K\varphi(\x)=\E[\varphi(f(\x,\uu_t+\bepsilon))]$ be the average of $\varphi$
-after one noisy step from $\x$; then $\norm{K\varphi}_\infty\le
-\norm\varphi_\infty$, and $\belbar_{t+1}(\varphi)=\bel_t(K\varphi)$ by the
-prediction step of \cref{thm:bayes}. Call $\bx^{(i)}$ the moved particles.
-Given the particles $\x_t^{(i)}$, the numbers $\varphi(\bx^{(i)})$ are
-independent, with the means $K\varphi(\x_t^{(i)})$ and variances at most
-$\norm\varphi_\infty^2$. So
+$\mathcal K\varphi(\x)=\E[\varphi(f(\x,\uu_t+\bepsilon))]$ be the average of
+$\varphi$ after one noisy step from $\x$; then $\norm{\mathcal
+K\varphi}_\infty\le \norm\varphi_\infty$, and
+$\belbar_{t+1}(\varphi)=\bel_t(\mathcal K\varphi)$ by the prediction step of
+\cref{thm:bayes}. Call $\bx^{(i)}$ the moved particles. Given the particles
+$\x_t^{(i)}$, the numbers $\varphi(\bx^{(i)})$ are independent, with the means
+$\mathcal K\varphi(\x_t^{(i)})$ and variances at most $\norm\varphi_\infty^2$.
+So
 \begin{align*}
   \Bigl\lvert\frac1N\sum_i\varphi(\bx^{(i)})-\belbar_{t+1}(\varphi)
   \Bigr\rvert_2
   &\le\Bigl\lvert\frac1N\sum_i\bigl(\varphi(\bx^{(i)})
-  -K\varphi(\x_t^{(i)})\bigr)\Bigr\rvert_2
-  +\Bigl\lvert\frac1N\sum_iK\varphi(\x_t^{(i)})-\bel_t(K\varphi)
-  \Bigr\rvert_2\\
+  -\mathcal K\varphi(\x_t^{(i)})\bigr)\Bigr\rvert_2
+  +\Bigl\lvert\frac1N\sum_i\mathcal K\varphi(\x_t^{(i)})-\bel_t(\mathcal
+  K\varphi) \Bigr\rvert_2\\
   &\le\frac{\norm\varphi_\infty}{\sqrt N}
   +\frac{c_t\,\norm\varphi_\infty}{\sqrt N}
   =\frac{(1+c_t)\norm\varphi_\infty}{\sqrt N},
 \end{align*}
-where the claim for $t$ was used for the function $K\varphi$.
+where the claim for $t$ was used for the function $\mathcal K\varphi$.
 
 \emph{Weight.} Write $g=g_{t+1}$ and $\eta=\eta_{t+1}$, so that
 $\bel_{t+1}(\varphi)=\belbar_{t+1}(\eta g\varphi)$ and
@@ -1166,7 +1170,7 @@ For the bootstrap filter the hypothesis holds in mean square: it is the step
 ``predict'' of the proof of \cref{thm:pfconv}. The Gaussian likelihoods of this
 book, and their mixtures, are bounded. (Doucet and Johansen, Section~3.6,
 in the references, state more, a central limit theorem, and
-point to Del Moral, \emph{Feynman--Kac Formulae}, 2004, Chapter~9, for the
+point to Del Moral, \emph{Feynman--Kac Formulae}, Chapter~9, for the
 proofs.)
 
 The idea of \emph{augmented} Monte Carlo localisation is to watch this
@@ -1398,7 +1402,7 @@ $\E[N_i]=\sum_kp_{ik}=N\abs{I_i}=Nw^{(i)}$.
 independent Bernoulli variables with the parameters $p_{ik}$, and its
 variance is the sum of theirs:
 $\Var(N_i)=\sum_kp_{ik}(1-p_{ik})=Nw^{(i)}-\sum_kp_{ik}^2$. By
-Cauchy--Schwarz, as in solution~6.1,
+Cauchy--Schwarz, as in the solution of Exercise~\ref{ex:ess},
 $\bigl(\sum_kp_{ik}\bigr)^2\le N\sum_kp_{ik}^2$, so
 $\sum_kp_{ik}^2\ge(Nw^{(i)})^2/N=N(w^{(i)})^2$. Hence
 \[

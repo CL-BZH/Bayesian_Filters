@@ -241,8 +241,8 @@ S\"arkk\"a and Svensson, Section~8.7: the mean is exact for polynomials of
 degree up to three, the covariance only for polynomials of degree one, and some
 fourth-order terms of the covariance can be matched by the choice of the
 parameters. These authors trace the transform to Julier and Uhlmann and the
-scaled weights to Julier, 2002. See also Wan and van der Merwe in the
-references.
+scaled weights to Julier. See also Wan and van der Merwe (all in the
+references).
 
 \paragraph{The arc again.} \Cref{fig:utarc} replays the arc of \cref{fig:arc}
 with the unscented transform.
@@ -893,11 +893,12 @@ $n+\lambda$ instead of $\sqrt{n+\lambda}$). The notebook reproduces
 
 \begin{mower}
 The UKF is attractive whenever the Jacobians are tedious or error-prone:
-with a camera model, an IMU on a chassis that pitches and rolls, or GNSS
-antenna lever arms. The number of sigma points, each of which needs one
-evaluation of the models, grows linearly with the state dimension $n$, and the
-Cholesky factorisation costs $O(n^3)$, like the matrix products of the EKF; for
-the few-dimensional state of a mower this is negligible.
+with a camera model, an inertial measurement unit (IMU) on a chassis that
+pitches and rolls, or a GNSS antenna mounted away from the centre of the robot.
+The number of sigma points, each of which needs one evaluation of the models,
+grows linearly with the state dimension $n$, and the Cholesky factorisation
+costs $O(n^3)$, like the matrix products of the EKF; for the few-dimensional
+state of a mower this is negligible.
 \end{mower}
 
 \section*{What to remember from this chapter}

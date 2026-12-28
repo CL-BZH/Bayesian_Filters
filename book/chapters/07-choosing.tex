@@ -3,9 +3,10 @@
 
 All the filters of this book have now run on the same robot and the same
 data. This chapter collects the results of the showdown notebook
-(notebook~06, which prints every table of the first section), draws
-the practical conclusions, and closes with the bridge from filtering to
-the smoothing view used by modern localisation and mapping systems.
+(notebook~06, which prints every table of the first section) and draws
+the practical conclusions. It then lets the robot steer from the estimate of its
+filter, and closes with the bridge from filtering to the smoothing view used by
+modern systems for localisation and mapping.
 
 \section{The showdown}
 \label{sec:showdown}
@@ -14,9 +15,10 @@ The filters are compared in four scenarios: ordinary tracking from a good
 start, and then three difficulties, a bad start, a robot that is moved without
 being told, and landmarks that do not say which one they are.
 
-\paragraph{What is compared.} The EKF, the UKF and the particle filter use the
-range--bearing sensor. The KF uses the compass and the GPS
-(Chapter~\ref{ch:kalman}), so its numbers measure a different set of sensors.
+\paragraph{What is compared.} The EKF, the UKF and the particle filter (PF in
+the tables) use the range--bearing sensor. The Kalman filter (KF) uses the
+compass and the GPS (\cref{ch:kalman}), so its numbers measure a different set
+of sensors.
 The grid filter is left out: a grid over the full pose is costly
 (\cref{sec:gridcost}).
 
@@ -144,9 +146,9 @@ covariance is small, so it trusts its prediction and moves only a little at each
 update. The scalar filter of \cref{fig:riccati} shows how slow this can be. Its
 gain settles at $K_\infty=0.049$, so each update multiplies the error of a
 displaced estimate by $1-K_\infty=0.951$, and
-$\ln10/\lvert\ln0.951\rvert\approx46$ updates are needed to divide the error by
-ten. (The covariance being small, the EKF and the UKF also compute nearly the
-same updates: here they need the same number of steps in every run.)
+$\log(10)/\lvert\log(0.951)\rvert\approx46$ updates are needed to divide the
+error by ten. (The covariance being small, the EKF and the UKF also compute
+nearly the same updates: here they need the same number of steps in every run.)
 
 \emph{The particle filter} injects random particles over the lawn
 (\cref{sec:amcl}). It reaches the new pose in about twenty steps (median
@@ -765,8 +767,8 @@ past.}
 \end{figure}
 
 \paragraph{Why it can be solved quickly.} Smoothing in this way is the basis of
-modern localisation and mapping (SLAM), with thousands of poses. This is
-possible because each term of the cost contains only a few variables
+modern simultaneous localisation and mapping (SLAM), with thousands of poses.
+This is possible because each term of the cost contains only a few variables
 (\cref{prop:joint}), so that the matrix of the least-squares problem is mostly
 zero: it is \emph{sparse}. In \cref{prop:batch}, the block of $\Lambda$ in the
 rows of $\x_s$ and the columns of $\x_t$ is zero as soon as $\abs{s-t}>1$,
@@ -815,7 +817,7 @@ affordable.
 
 The companion course \url{https://github.com/CL-BZH/vslam-course} takes
 up exactly this point of view, with the same robot lawnmower as its running
-example: the SLAM problem as nonlinear least squares over a factor graph,
+example: the SLAM problem as non-linear least squares over a factor graph,
 rigid motion and Lie groups, cameras, bundle adjustment, loop closure, and
 fusion with an IMU, wheel odometry and RTK-GNSS.
 
@@ -889,10 +891,12 @@ two moves leads to it from any start, here from the last measurement, which
 gives $B=r$. Therefore, far from the end,
 $B=P_\infty$ and $b=\bar P_\infty$.
 
-\emph{The numbers.} With $q=0.16$ and $r=64$, $P_\infty=3.12$ and
-$\bar P_\infty=3.28$ (\cref{prop:steady} and Solution~3.3), and
+\emph{The numbers.} With $q=0.16$ and $r=64$, $P_\infty=\cnum{kfpa}$ and
+$\bar P_\infty=\cnum{kfpba}$ (\cref{prop:steady} and the solution of
+Exercise~\ref{ex:steadynum}), and
 \[
-  \frac1{P^{\mathrm s}}=\frac1{3.12}+\frac1{3.28}=0.3205+0.3049=0.6254,
+  \frac1{P^{\mathrm s}}=\frac1{\cnum{kfpa}}+\frac1{\cnum{kfpba}}
+  =0.3205+0.3049=0.6254,
   \qquad P^{\mathrm s}=1.60 .
 \]
 The measurement at $t+1$ alone, $z_{t+1}=x_t+w_t+v_{t+1}$, measures $x_t$ with

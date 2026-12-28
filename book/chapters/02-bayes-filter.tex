@@ -3,7 +3,7 @@
 
 Every filter in this book computes one recursion, most of them only
 approximately. This chapter derives the recursion from the two assumptions of
-Chapter~\ref{ch:statespace}, for controls that are fixed in advance or
+\cref{ch:statespace}, for controls that are fixed in advance or
 computed from the measurements, and then implements it on a grid, for a
 robot that reads its heading from a compass. A grid assumes nothing about the
 shape of the belief, so it shows what the belief looks like (sometimes it has
@@ -375,11 +375,11 @@ the two integrals can be computed on a fine grid.
 \begin{figure}[ht]
 \centering
 \includegraphics[width=\linewidth]{figures/ch02_bayes_cycle.pdf}
-\caption{One cycle of the Bayes filter, computed on a fine 1-D grid (cells
-of $0.01$). Predict: a two-bump belief is shifted by the commanded displacement
-and blurred by the motion noise. Update: the prediction is multiplied by
-the likelihood of the new measurement (dashed) and renormalised. The bump
-that agrees with the measurement survives; the other one almost
+\caption{One cycle of the Bayes filter, computed on a fine one-dimensional
+grid (cells of $0.01$). Predict: a two-bump belief is shifted by the commanded
+displacement and blurred by the motion noise. Update: the prediction is
+multiplied by the likelihood of the new measurement (dashed) and renormalised.
+The bump that agrees with the measurement survives; the other one almost
 disappears.}
 \label{fig:bayescycle}
 \end{figure}
@@ -456,7 +456,7 @@ measurements satisfies
   \log p(\z_{1:T}\mid\uu_{0:T-1})=-\sum_{t=1}^T\log\eta_t ,
 \]
 and when the controls are computed from the measurements the same sum is
-$\log p(\z_{1:T})$.
+$\log p(\z_{1:T})$. (In this book $\log$ is always the natural logarithm.)
 \end{proposition}
 
 \begin{proof}
@@ -635,8 +635,8 @@ distance (\cref{fig:convread}, row~2), as in the predict panel of
 \emph{The probabilistic meaning.} If $a$ is the density of a random
 vector $X$ and $g$ that of an independent $W$, then $a\ast g$ is the
 density of the sum $X+W$ (\cref{fig:convresult}). To see it, recall what
-a density is: a function $f$ is the density of a random vector $S$ when
-$\Pr(S\in B)=\int_Bf(\p)\,\mathrm d\p$ for every region $B$ of the plane.
+a density is: a function $u$ is the density of a random vector $Y$ when
+$\Pr(Y\in B)=\int_Bu(\p)\,\mathrm d\p$ for every region $B$ of the plane.
 So we compute $\Pr(X+W\in B)$, in three steps. Write $\mathbf 1_B(\p)$
 for $1$ if $\p\in B$ and $0$ otherwise.
 
@@ -753,14 +753,14 @@ W_j]=0\times0=0$. Hence $\Cov(X,W)=0$, and
 \emph{Uncorrelated is not enough for the density.} Consequence~2 used only
 $\Cov(X,W)=0$, which is weaker than independence. That $X+W$ has the density
 $a\ast g$ does need the independence. For example, let $X$ be a standard
-Gaussian on the line and $W=SX$, with a sign $S=\pm1$ drawn by a fair coin
-independently of $X$. Since $X$ and $-X$ have the same distribution, $W$ is a
-standard Gaussian too. The means are $0$, so
-$\Cov(X,W)=\E[SX^2]=\E[S]\,\E[X^2]=0$, and the variances add: $\Var(X+W)=2$.
-But $X+W=(1+S)X$ is exactly $0$ whenever $S=-1$, that is with probability
-$1/2$; therefore $X+W$ has no density. The convolution of the two densities, on
-the other hand, is a density, that of $\Normal(0,2)$: it is not the
-distribution of $X+W$.
+Gaussian on the line and $W=\varsigma X$, with a sign $\varsigma=\pm1$ drawn by
+a fair coin independently of $X$. Since $X$ and $-X$ have the same distribution,
+$W$ is a standard Gaussian too. The means are $0$, so
+$\Cov(X,W)=\E[\varsigma X^2]=\E[\varsigma]\,\E[X^2]=0$, and the variances add:
+$\Var(X+W)=2$. But $X+W=(1+\varsigma)X$ is exactly $0$ whenever
+$\varsigma=-1$, that is with probability $1/2$; therefore $X+W$ has no density.
+The convolution of the two densities, on the other hand, is a density, that of
+$\Normal(0,2)$: it is not the distribution of $X+W$.
 
 \emph{Consequence 3: blurring widens, in every direction.} Take a unit
 vector $\vect\omega$. The coordinate of a random vector $Y$ along
@@ -799,13 +799,13 @@ reached for $\vect v$ along $P^{1/2}\vect\omega$.}
 
 \emph{Widening does not keep the shape.} In \cref{fig:covsum}a, $X$ has
 the standard deviations $3$ and $0.3$ along two perpendicular axes turned
-by $30^\circ$: $\Cov X=R\,\mathrm{diag}(9,\,0.09)\,R\T$, with $R$ the
+by $30^\circ$: $\Cov X=U\diag(9,\,0.09)\,U\T$, with $U$ the
 rotation by $30^\circ$. Its ellipse is $3/0.3=10$ times longer than wide.
-The noise $W$ is round, $\Cov W=I$, which can also be written $R\,I\,R\T$
-because $RR\T=I$. So
+The noise $W$ is round, $\Cov W=I$, which can also be written $U\,I\,U\T$
+because $UU\T=I$. So
 \[
-  \Cov(X+W)=R\,\mathrm{diag}(9,\,0.09)\,R\T+R\,I\,R\T
-  =R\,\mathrm{diag}(10,\,1.09)\,R\T :
+  \Cov(X+W)=U\diag(9,\,0.09)\,U\T+U\,I\,U\T
+  =U\diag(10,\,1.09)\,U\T :
 \]
 the same axes, with the standard deviations $\sqrt{10}\approx3.16$ and
 $\sqrt{1.09}\approx1.04$, a ratio of about $3$ instead of $10$. The round
@@ -933,9 +933,10 @@ made on the table: shift it by $\vect d_t$, then blur it, that is, replace the
 value of each cell by a weighted average of the values around it.
 
 \emph{The shift} is rarely a whole number of cells, so it is done by
-interpolation: a shift by a fraction $f$ of a cell sends the fraction
-$1-f$ of the mass of each cell to one cell and $f$ to its neighbour
-(\cref{app:gridshift} explains this sharing with figures). Mass that was in
+interpolation: a shift by a fraction $f$ of a cell (here $f$ is a number, not
+the motion model) sends the fraction $1-f$ of the mass of each cell to one cell
+and $f$ to its neighbour (\cref{app:gridshift} explains this sharing with
+figures). Mass that was in
 one cell is now in two, so the shift is a blur of its own, of up to half a
 cell.
 
@@ -957,10 +958,10 @@ kernel take its place. The blur of the shift, up to half a cell, is larger than
 the motion noise, a tenth of a cell; hence the predicted belief spreads faster
 than the noise warrants, and the estimate is less accurate. Smaller cells reduce
 this loss. On the run of \cref{fig:gridbimodal}, carried on for $400$ steps, the
-median position error after step 20 is $\cnum{gridmedfour}$ units with cells of
-4 units, $\cnum{gridmedtwo}$ with cells of 2 units and $\cnum{gridmedone}$ with
-cells of 1 unit, for $4$ and $16$ times as many cells. Notebook~01 shows the
-code of the prediction and measures how fast a grid belief spreads.
+median position error from step 20 on is $\cnum{gridmedfour}$ units with cells
+of 4 units, $\cnum{gridmedtwo}$ with cells of 2 units and $\cnum{gridmedone}$
+with cells of 1 unit, for $4$ and $16$ times as many cells. Notebook~01 shows
+the code of the prediction and measures how fast a grid belief spreads.
 
 \paragraph{The update on the grid.} The update \eqref{eq:update},
 $\bel(\p)=\eta\,p(\z\mid\p)\,\belbar(\p)$, multiplies the predicted
@@ -1085,7 +1086,7 @@ the rest is renormalised.}
 along the edge, and the mower senses it directly: it turns back when it
 reaches the wire, whatever it believes about its position. A
 \emph{geofence} is a virtual boundary in software: the edge is recorded
-once, by walking or driving around the lawn with the RTK GPS, and the
+once, by walking or driving around the lawn with an RTK-GNSS receiver, and the
 controller stops the robot, or turns it back, when its position comes
 too close to that edge. The same recorded edge then serves twice: as the
 geofence for the controller and as the mask for the filter. But a
@@ -1099,15 +1100,15 @@ that grows with the uncertainty of the filter (a few of its standard
 deviations), or stops when the fix is lost. The assumption of the mask,
 ``the robot never leaves the lawn'', holds for a geofenced mower only as
 long as that margin is kept; a wire does not have this weakness, which is
-one reason why some mowers keep one even with an RTK GPS.
+one reason why some mowers keep one even with RTK-GNSS.
 \end{mower}
 
 On a real robot this mask is the \emph{map}. Robot navigation software
 stores it as an \emph{occupancy grid}, whose cells are free, occupied or
 unknown, and Monte Carlo localisation gives zero weight to particles in
 occupied cells; the particle filter of \cref{ch:particle} gives zero
-likelihood to particles more than 5 units off the lawn. For a mower with an
-RTK GPS, walking once around the lawn
+likelihood to particles more than 5 units off the lawn. For a mower with
+RTK-GNSS, walking once around the lawn
 records its edge, and the mask follows.
 
 \section{Two bumps}
@@ -1520,10 +1521,10 @@ The grid can represent a belief of any shape, down to the size of its cells.
 Its cost is set by the number of cells, since every step touches every cell:
 once in the update, and a fixed number of times in a prediction made of a
 shift and a blur over a few cells. If the
-state has $d$ coordinates and each is cut into $n$ intervals, the grid has
-$n^d$ cells. With $n=80$: $6\,400$ cells for the position, about half a
+state has $d$ coordinates and each is cut into $m$ intervals, the grid has
+$n=m^d$ cells. With $m=80$: $6\,400$ cells for the position, about half a
 million for the
-pose $(x,y,\theta)$ (the classic \emph{Markov localisation} of the 1990s,
+pose $(p^x,p^y,\theta)$ (the classic \emph{Markov localisation} of the 1990s,
 feasible), $2.6\times10^{11}$ for a pose with its three velocities (six
 dimensions). And at any
 time, almost all of those cells have negligible probability. There are two
@@ -1531,9 +1532,9 @@ ways out, and the rest of the book follows both:
 \begin{enumerate}[nosep]
 \item \emph{assume a shape} for the belief, a Gaussian described by a mean
   and a covariance ($d+d(d+1)/2$ numbers): the Kalman family,
-  Part~II;
+  \cref{ch:kalman,ch:ekf,ch:ukf};
 \item \emph{sample} the belief, putting the computation only where the
-  probability is: the particle filter, Chapter~\ref{ch:particle}.
+  probability is: the particle filter, \cref{ch:particle}.
 \end{enumerate}
 
 \begin{practice}[\nb{01\_bayes\_filter.ipynb}, \code{grid.py}]
@@ -1542,7 +1543,7 @@ ways out, and the rest of the book follows both:
 \code{"range\_bearing"}. The notebook
 shows the same run as \cref{fig:gridbimodal} (other snapshots, on the
 whole lawn) and compares the grid filter with dead
-reckoning: with two noisy ranges per step, its median error after step 20
+reckoning: with two noisy ranges per step, its median error from step 20 on
 is $\cnum{nbgridmedian}$, less than half the range noise $\sigma_r=5$,
 although the cells are
 4~units wide. Things to try:
@@ -1919,8 +1920,8 @@ belief takes $4n=4\times1.296\times10^8\approx5.2\times10^8$ bytes, about
 $520$\,MB.
 
 \emph{A prediction as a full sum.} Write the prediction
-\eqref{eq:predict} on the cells as $\bar b_i=\sum_jT_{ij}b_j$, with
-$T_{ij}$ the probability of going from the cell $j$ to the cell $i$. Each
+\eqref{eq:predict} on the cells as $\bar b_j=\sum_iT_{ij}b_i$, with
+$T_{ij}$ the probability of going from the cell $i$ to the cell $j$. Each
 of the $n$ new values is a sum of $n$ products, so the prediction costs
 $n^2=(1.296\times10^8)^2\approx1.7\times10^{16}$ multiplications and as
 many additions, $2n^2\approx3.4\times10^{16}$ operations. At $10^{10}$
@@ -1930,8 +1931,8 @@ $3.4\times10^6/86\,400\approx39$ days, for one prediction. The matrix
 $T$ itself has $n^2$ entries, $4n^2\approx6.7\times10^{16}$ bytes, and would
 not fit in the memory of any computer.
 
-\emph{Using the structure.} The probability of going from $j$ to $i$ is
-negligible unless $i$ is near the cell reached from $j$ by the commanded
+\emph{Using the structure.} The probability of going from $i$ to $j$ is
+negligible unless $j$ is near the cell reached from $i$ by the commanded
 motion: the prediction is a shift and a local blur (\cref{prop:conv}).
 A Gaussian blur over $5$ cells along each of the three axes, done one
 axis at a time, costs $3\times5=15$ multiplications and $3\times4=12$
