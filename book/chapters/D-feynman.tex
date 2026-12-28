@@ -46,13 +46,18 @@ Then $q$ is integrable, and $\int_Sq_n\,\mathrm dx\to\int_Sq\,\mathrm dx$.
 \end{theorem}
 
 This is the central theorem of the Lebesgue integral, quoted here; the
-companion book proves it (Theorem~17.22 there). The bound $g$ must be the same
-for all $n$:
-that is what keeps the mass of the $q_n$ from escaping (an example where
-it escapes is given after the proof below).
+companion book proves it (Theorem~17.22 there).
 
-For a function $h\ge0$ the integral over a union of growing sets is the
-limit of the integrals over the sets, finite or not (monotone
+\emph{What the bound is for.} Take $S=(0,\infty)$ and let $q_n$ be $1$ on
+$[n,n+1]$ and $0$ elsewhere: a block of area $1$ that moves to the right. At
+each fixed $x$ the block passes and then $q_n(x)=0$ for ever, so $q=0$. But
+$\int_Sq_n\,\mathrm dx=1$ for every $n$, and $\int_Sq\,\mathrm dx=0$: the mass
+has escaped to infinity. Only hypothesis (2) fails. A function $g$ above all the
+blocks is at least $1$ on $[1,\infty)$, so its integral is infinite. One
+integrable $g$ for \emph{all} $n$ is what keeps the mass from escaping.
+
+\emph{A tool.} For a function $h\ge0$ the integral over a union of growing sets
+is the limit of the integrals over the sets, finite or not (monotone
 convergence; Billingsley, Theorem~16.2, in the references); in particular
 $h$ is integrable when that limit is finite. This is how the integrals of
 non-negative functions below are computed from antiderivatives.
@@ -79,6 +84,11 @@ Then $h_n\to0$, since $\abs{h_n}<1/n$, but $\abs{\omega(h_n)-L}\ge
 sequence for which the condition fails.
 \end{proof}
 
+\emph{What has to be known about $f$.} Three things, in plain words. The
+integral $F(a)$ must exist for each $a$. The integrand must have a derivative in
+$a$ at each $x$. And its derivatives for all the values of $a$ must lie under
+one and the same integrable function, so that dominated convergence can be used.
+
 \begin{proposition}{Differentiation under the integral sign}{diffint}
 Let $J$ be an open interval, $S$ a subset of $\R$, and
 $f:J\times S\to\R$ a function such that
@@ -97,6 +107,11 @@ Then $F(a)=\int_Sf(a,x)\,\mathrm dx$ is differentiable on $J$, and
 \end{proposition}
 
 \begin{proof}
+The proof makes the idea above precise: the difference quotient of $F$ is an
+integral (Step~1) whose integrand converges (Step~2) and stays under $g$
+(Step~3); dominated convergence then applies along sequences (Step~4), and the
+lemma concludes (Step~5).
+
 Fix $a\in J$. Let $D$ be the set of the $h\neq0$ with $a+h\in J$; since
 $J$ is open, it contains numbers as close to $0$ as we like. For $h\in D$
 and $x\in S$, write
@@ -148,31 +163,36 @@ one integrable bound for all the difference quotients at once (Step~3),
 which is what dominated convergence needs (Step~4).
 \end{inwords}
 
+\emph{A first case.} Take $S=(0,1)$ and $f(a,x)=(a+x)^2$. Here both sides can be
+computed:
+\[
+  F(a)=\int_0^1(a+x)^2\,\mathrm dx=a^2+a+\tfrac13,\qquad
+  \int_0^1\partial_af(a,x)\,\mathrm dx=\int_0^12(a+x)\,\mathrm dx=2a+1=F'(a).
+\]
+On $J=(-1,1)$ the hypotheses are easy: $\abs{\partial_af(a,x)}\le2(1+1)=4$ for
+all $a\in J$ and $x\in(0,1)$, and the constant $g=4$ is integrable on $(0,1)$.
+
 A complex-valued $f$ is handled by applying the proposition to its real
 and imaginary parts. The companion book proves a more general form, with
 a parameter in a normed space and a Lipschitz bound in place of (3)
 (Theorem~17.29 there).
 
-\emph{Hypothesis (3) is the one to check.} Hypotheses (1) and (2) are
+\paragraph{Hypothesis (3) is the one to check.} Hypotheses (1) and (2) are
 about one $a$, or one $x$, at a time, and they are usually clear.
 Hypothesis (3) asks for more: a single integrable function $g$ that bounds
 $\partial_af(a,\cdot)$ for \emph{all} $a\in J$ at once. It forbids the
-derivative from carrying its mass off to infinity as $a$ varies, and that
-can happen.
+derivative from carrying its mass off to infinity as $a$ varies. The next
+example shows that this can happen, and that the formula is then wrong.
 
-\emph{The interval can be small.} The derivative at one point $a$ depends only
-on the values of $F$ near $a$. So when no $g$ works on the whole interval, it is
-enough to find, for each $a$, one that works on some smaller open interval
-around $a$: the proposition is applied there, and the function $g$ may
-change from one interval to the next.
-
-\emph{An example where (3) fails.} Take $J=(-1,1)$, $S=(0,\infty)$ and
+\begin{example}{A derivative that escapes to infinity}{escape}
+Take $J=(-1,1)$, $S=(0,\infty)$ and
 \[
   f(a,x)=a^3x\,e^{-a^2x^2}.
 \]
 Hypotheses (1) and (2) hold: for each $a$ the function of $x$ is
-integrable, and for each $x$ the function of $a$ is differentiable. For
-$a\neq0$,
+integrable, and for each $x$ the function of $a$ is differentiable.
+
+\emph{The true derivative at $0$ is $\tfrac12$.} For $a\neq0$,
 \[
   F(a)=a^3\int_0^\infty x\,e^{-a^2x^2}\,\mathrm dx
   =a^3\Bigl[-\frac{e^{-a^2x^2}}{2a^2}\Bigr]_0^\infty
@@ -180,20 +200,19 @@ $a\neq0$,
 \]
 The computation divides by $a^2$, so $a=0$ is done apart: there the
 integrand is $f(0,x)=0^3\,x\,e^{0}=0$ for every $x$, so $F(0)=0$, which is
-also $0/2$. So $F(a)=a/2$ on all of $J$, and $F'(0)=\tfrac12$. But
+also $0/2$. So $F(a)=a/2$ on all of $J$, and $F'(0)=\tfrac12$.
+
+\emph{The formula gives $0$.} The derivative of the integrand,
 \[
-  \partial_af(a,x)=x\,e^{-a^2x^2}\bigl(3a^2-2a^4x^2\bigr)
+  \partial_af(a,x)=x\,e^{-a^2x^2}\bigl(3a^2-2a^4x^2\bigr),
 \]
-is $0$ at $a=0$, for every $x$, so $\int_S\partial_af(0,x)\,\mathrm dx=0$:
-the formula of \cref{prop:diffint} gives $0$ instead of $\tfrac12$.
-Hypothesis (3) is what fails. For $x>1$, the value $a=1/x$ is in $J$,
-and there $\partial_af=x\,e^{-1}(3/x^2-2/x^2)=e^{-1}/x$; so any $g$ that
-bounds $\abs{\partial_af(a,x)}$ for all $a\in J$ has $g(x)\ge e^{-1}/x$
-for $x>1$, and $\int_1^\infty\mathrm dx/x=\infty$: no such $g$ is
-integrable. The trouble is at $a=0$ only. At any other $a$ the formula holds,
-because on the interval between $a/2$ and $2a$ the derivative is at most
-$x\,(12a^2+32a^4x^2)\,e^{-a^2x^2/4}$ in absolute value, an integrable
-function of $x$.
+is $0$ at $a=0$, for every $x$, so $\int_S\partial_af(0,x)\,\mathrm dx=0$.
+
+\emph{Hypothesis (3) is what fails.} Let $g$ bound $\abs{\partial_af(a,x)}$ for
+all $a\in J$. For $x>1$, the value $a=1/x$ is in $J$, and there
+$\partial_af=x\,e^{-1}(3/x^2-2/x^2)=e^{-1}/x$. So $g(x)\ge e^{-1}/x$ for $x>1$;
+but $\int_1^\infty\mathrm dx/x=\infty$, and $g$ is not integrable.
+\end{example}
 
 \Cref{fig:feynescape} shows what happens. Take $a>0$. With $y=ax$, the
 derivative is
@@ -203,12 +222,13 @@ $x\approx0.52/a$, with the height $0.98\,a$. As $a\to0$, the bump gets
 lower and wider and runs off to infinity, while its integral stays at
 $\tfrac12$ (the stretch $1/a$ and the squeeze $a$ cancel). At each fixed
 $x$, the derivative tends to $0$, and at $a=0$ it is $0$ everywhere: in
-the limit, the mass has gone to infinity and is lost.
+the limit, the mass has gone to infinity and is lost, as with the moving block.
 
-\begin{figure}[t]
+\begin{figure}[ht]
 \centering
 \includegraphics[width=\linewidth]{figures/appD_escape.pdf}
-\caption{The example $f(a,x)=a^3x\,e^{-a^2x^2}$. (a) The derivative
+\caption{The function $f(a,x)=a^3x\,e^{-a^2x^2}$ of \cref{ex:escape}. (a) The
+derivative
 $\partial_af(a,\cdot)$ for $a=0.4$, $0.2$, $0.1$, $0.05$: the same shape,
 lower and wider each time $a$ is halved, moving to the right. (b) Its
 integral over $x$ is $\tfrac12=F'(a)$ for every $a\neq0$ (open circle at
@@ -218,9 +238,30 @@ $(0,1)$.}
 \label{fig:feynescape}
 \end{figure}
 
-\emph{An integral that is not one: $\int_0^\infty\sin(ax)/x\,\mathrm dx$.}
-Hypothesis (1) can fail too. The function $\sin x/x$ is not integrable on
-$(0,\infty)$, that is, $\int_0^\infty\abs{\sin x}/x\,\mathrm dx=\infty$.
+\paragraph{The interval can be small.} In \cref{ex:escape} the trouble is at
+$a=0$ only. At any other point the formula holds, although no $g$ works on the
+whole interval. The derivative at one point $c$ depends only on the values of
+$F$ near $c$, so it is enough to find a $g$ that works on some small open
+interval around $c$, and to apply the proposition there. The function $g$ may
+change from one $c$ to the next.
+
+Take $c\neq0$ in the example, and the interval of the $a$ between $c/2$ and
+$2c$. There $a^2\le4c^2$, $a^4\le16c^4$ and $e^{-a^2x^2}\le e^{-c^2x^2/4}$, so
+\[
+  \abs{\partial_af(a,x)}\le x\,(3a^2+2a^4x^2)\,e^{-a^2x^2}
+  \le x\,(12c^2+32c^4x^2)\,e^{-c^2x^2/4}=:g(x),
+\]
+an integrable function of $x$ that no longer contains $a$. Therefore
+$F'(c)=\int_S\partial_af(c,x)\,\mathrm dx$ for every $c\neq0$ in $J$. This way
+of working is used again for the moments of a Gaussian (\cref{ex:gaussmoments}).
+
+\paragraph{Hypothesis (1) can fail too:
+$\int_0^\infty\sin(ax)/x\,\mathrm dx$.} This famous integral is \emph{not} the
+integral of an integrable function. It is a limit, the proposition does not
+apply to it, and the formula fails. Three steps show it.
+
+\emph{Step 1: $\sin x/x$ is not integrable on $(0,\infty)$}, that is,
+$\int_0^\infty\abs{\sin x}/x\,\mathrm dx=\infty$.
 Cut $(0,\infty)$ into the intervals $[k\pi,(k+1)\pi]$, $k=0,1,2,\dots$,
 on each of which $\sin x$ keeps one sign: one arch each.
 
@@ -249,35 +290,43 @@ group of $2^j$ terms, from $1/(2^j+1)$ to $1/2^{j+1}$, is at least
 $2^j\times1/2^{j+1}=\tfrac12$, and there are infinitely many groups.
 
 So the integral of $\sin x/x$ over $(0,\infty)$,
-in the sense used in this appendix, does not exist. What does exist is
-the limit of the integrals over $(0,R)$ as $R\to\infty$: the positive and
-negative arches cancel more and more, and
-$\int_0^R\sin x/x\,\mathrm dx$ tends to a limit (it is $\pi/2$, though
-the value is not needed here). Indeed, the integral over the $k$-th arch is
-$(-1)^kc_k$ with $c_k=\int_0^\pi\sin u/(u+k\pi)\,\mathrm du$ (the
-substitution of one arch above, with $\sin(u+k\pi)=(-1)^k\sin u$), and
-$c_k$ decreases to $0$ (its integrand decreases in $k$, and
-$c_k\le1/k$ for $k\ge1$). The partial sums of an alternating
-series with terms decreasing to $0$ converge (each new term moves the
-sum back by less than the previous one, so the even and odd partial sums
-form two monotone sequences that close in on each other), and for $R$
-between $n\pi$ and $(n+1)\pi$ the integral over $(0,R)$ lies between two
-consecutive partial sums. Such a limit of integrals over growing intervals is
+in the sense used in this appendix, does not exist.
+
+\emph{Step 2: the limit of the integrals over $(0,R)$ exists.} The arches are
+alternately positive and negative, and they cancel more and more. The integral
+over the $k$-th arch is $(-1)^kc_k$ with
+\[
+  c_k=\int_0^\pi\frac{\sin u}{u+k\pi}\,\mathrm du ,
+\]
+by the substitution of Step~1, since $\sin(u+k\pi)=(-1)^k\sin u$. The numbers
+$c_k$ decrease, because the integrand decreases when $k$ grows, and they tend to
+$0$, because $c_k\le1/k$ for $k\ge1$ (the integrand is at most $1/(k\pi)$ on an
+interval of length $\pi$).
+
+Each new term of the sum $c_0-c_1+c_2-\cdots$ therefore moves the partial sum
+back by less than the previous one. The even and the odd partial sums
+form two monotone sequences that close in on each other, and the series
+converges. For $R$ between $n\pi$ and $(n+1)\pi$ the integral over $(0,R)$ lies
+between two consecutive partial sums; hence $\int_0^R\sin x/x\,\mathrm dx$ has
+the same limit as $R\to\infty$. (The limit is $\pi/2$, though the value is not
+needed here.)
+
+Such a limit of integrals over growing intervals is
 called an
 \emph{improper integral}. The name comes from the Riemann integral, which
 is defined only for bounded functions on bounded intervals: an integral
 over $(0,\infty)$ is then always defined as such a limit. The Lebesgue
 integral needs no limit, but it exists only when $\int\abs f<\infty$.
-The two agree whenever that holds; an improper integral can also
-converge without it, through cancellation, as here, and then it is not
+The two agree whenever that holds. An improper integral can also
+converge without it, through cancellation, as here; then it is not
 the integral of an integrable function, and \cref{prop:diffint} says
 nothing about it.
 
-And the formula does fail. With $a>0$ and
+\emph{Step 3: the formula fails.} With $a>0$ and
 $F(a)=\lim_{R\to\infty}\int_0^R\sin(ax)/x\,\mathrm dx$, the substitution
 $y=ax$ turns $\int_0^R\sin(ax)/x\,\mathrm dx$ into
 $\int_0^{aR}\sin y/y\,\mathrm dy$, which has the same limit as
-$R\to\infty$; so $F(a)=F(1)$ for every $a>0$, and $F'(a)=0$.
+$R\to\infty$. So $F(a)=F(1)$ for every $a>0$, and $F'(a)=0$.
 Differentiating under the integral sign anyway would give
 $\int_0^\infty\cos(ax)\,\mathrm dx$, which does not exist even as an
 improper integral: $\int_0^R\cos(ax)\,\mathrm dx=\sin(aR)/a$ keeps
@@ -760,6 +809,10 @@ which is $m(0)=1$. Hence
   m(a)=e^{-\sigma^2a^2/2},\qquad \E[\cos\theta]=m(1)=e^{-\sigma^2/2}.
 \]
 
+For instance, with $\sigma=0.8$\,rad, the uncertain heading of \cref{fig:arc},
+$\E[\cos\theta]=e^{-0.32}=0.726$: the robot advances on average by $73\%$ only
+of the distance that it drives.
+
 The trick gave more than was asked: the whole function $m$, not only
 $m(1)$. In probability, $m$ is the real part of the
 \emph{characteristic function} $a\mapsto\E[e^{\ii a\theta}]$ of
@@ -785,29 +838,37 @@ where $\theta\sim\Normal(0,\sigma^2)$ has the density $\phi$ of
         with the same trick as before.
 \end{enumerate}
 
-\paragraph{Complex tools.} Three facts are used.
-\begin{itemize}
-  \item The integral of a complex-valued function is, by definition, the
-        integral of its real part plus $\ii$ times the integral of its
-        imaginary part; it is integrable when both parts are.
-  \item The exponential of a complex number satisfies
-        $e^{w_1+w_2}=e^{w_1}e^{w_2}$ and $\abs{e^w}=e^{\operatorname{Re}w}$.
-  \item If $w(t)$ is a differentiable complex-valued function of a real
+\paragraph{Complex tools.} The integral of a complex-valued function is, by
+definition, the integral of its real part plus $\ii$ times the integral of its
+imaginary part; the function is integrable when both parts are. Two facts on the
+exponential are used:
+\begin{enumerate}[label=(\roman*)]
+  \item $e^{w_1+w_2}=e^{w_1}e^{w_2}$ and
+        $\abs{e^w}=e^{\operatorname{Re}w}$ for complex numbers;
+  \item if $w(t)$ is a differentiable complex-valued function of a real
         variable, $\frac{\mathrm d}{\mathrm dt}e^{w(t)}=w'(t)\,e^{w(t)}$,
         as for real exponentials.
-\end{itemize}
-All three come from the definition $e^w=\sum_{n\ge0}w^n/n!$, a series
-that converges absolutely for every complex $w$. Multiplying the two
+\end{enumerate}
+Here is why; a reader who knows them can go on to the next paragraph. Both come
+from the definition $e^w=\sum_{n\ge0}w^n/n!$, a series
+that converges absolutely for every complex $w$.
+
+\emph{Fact (i).} Multiplying the two
 absolutely convergent series and grouping the terms of the same total
 degree by the binomial formula gives $e^{w_1}e^{w_2}=e^{w_1+w_2}$. For
-real $y$ the series splits into its even and odd terms, the series of
-$\cos y$ and $\ii\sin y$; so $e^{x+\ii y}=e^x(\cos y+\ii\sin y)$, whose
-modulus is $e^x$. Finally
-$\bigl(e^{w(t+h)}-e^{w(t)}\bigr)/h=e^{w(t)}\,E(v)\,\frac vh$ with
-$v=w(t+h)-w(t)$, where $E(v)=(e^v-1)/v$ for $v\neq0$ and $E(0)=1$ (valid
-for every $h$), and
-$\abs{E(v)-1}\le\sum_{n\ge2}\abs v^{n-1}/n!\le\abs v\,e^{\abs v}\to0$
-and $v/h\to w'(t)$.
+real $y$ the series of $e^{\ii y}$ splits into its even and odd terms, the
+series of $\cos y$ and $\ii\sin y$. So $e^{x+\ii y}=e^x(\cos y+\ii\sin y)$,
+whose modulus is $e^x$.
+
+\emph{Fact (ii).} Let $v=w(t+h)-w(t)$, and let $E(v)=(e^v-1)/v$ for $v\neq0$ and
+$E(0)=1$. By (i), for every $h\neq0$,
+\[
+  \frac{e^{w(t+h)}-e^{w(t)}}h=e^{w(t)}\,\frac{e^v-1}h
+  =e^{w(t)}\,E(v)\,\frac vh .
+\]
+As $h\to0$, $v/h\to w'(t)$ and $v\to0$. And $E(v)\to1$, because the series gives
+$\abs{E(v)-1}\le\sum_{n\ge2}\abs v^{n-1}/n!\le\abs v\,e^{\abs v}\to0$. Hence the
+quotient tends to $w'(t)\,e^{w(t)}$.
 
 \paragraph{One exponential for two expectations.} By Euler's
 formula $e^{\ii y}=\cos y+\ii\sin y$, and the definition of the integral
