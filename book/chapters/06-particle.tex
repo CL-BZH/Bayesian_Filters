@@ -725,7 +725,7 @@ expected numbers are $0.48$, $1.8$, $0.3$, $0.72$, $1.5$, $1.2$).}
 \centering
 \includegraphics[width=0.62\linewidth]{figures/ch06_resampling.pdf}
 \caption{Standard deviation of the number of copies, for 50 particles
-and 2\,000 repetitions; dashed lines: the formulas of
+and 2000 repetitions; dashed lines: the formulas of
 \cref{prop:resampling}. Systematic resampling adds little noise to the number
 of copies.}
 \label{fig:resampling}
@@ -927,7 +927,7 @@ A Kalman filter needs an initial guess. A particle filter can start from a
 \includegraphics[width=\linewidth]{figures/ch06_global.pdf}
 \caption{Global localisation with $N=5000$ (green dot: the robot). One
 measurement leaves essentially one compatible particle. After
-resampling, all 5\,000 particles are its copies, $\cnum{globalbest}$ units
+resampling, all 5000 particles are its copies, $\cnum{globalbest}$ units
 from the robot after step 1, and the motion noise slowly spreads them
 onto the robot (panels: the uniform prior, then the cloud after steps 1,
 5 and 30).}
@@ -935,7 +935,7 @@ onto the robot (panels: the uniform prior, then the cloud after steps 1,
 \end{figure}
 
 After the first measurement the ESS is $\cnum{nbessglobal}$ out of
-$5\,000$
+$5000$
 (\cref{fig:global}). The reason is a matter of volumes.
 
 \emph{The two volumes.} The prior covers
@@ -1109,7 +1109,7 @@ modes.
 \paragraph{Why the drift of the figure is faster.} The proposition isolates the
 noise of resampling. In \cref{fig:modes} the drift is much faster than the
 resampling noise alone would give: Exercise~\ref{ex:fixation} predicts about
-$1\,400$ resamplings to halve the spread of a $50/50$ split with $N=2000$,
+$1400$ resamplings to halve the spread of a $50/50$ split with $N=2000$,
 against one mode left by step 30 in the runs above. Another noise is at work.
 The likelihoods of the particles of one mode differ, so the total weight that a
 mode receives at an update is itself random, and its fluctuations add to those

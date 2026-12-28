@@ -2120,7 +2120,7 @@ along the line, by some distance $a_t$ (negative in some runs).
 \caption{Dead reckoning on a straight path, after $t=5$ steps (errors
 exaggerated). Dashed: the commanded path, which dead reckoning takes to
 be the real one. Blue: the real path, each leg driven along the heading
-reached after that step's turn. The lateral error $e_t$ is the distance of
+reached after that step's turn. The sideways error $e_t$ is the distance of
 the real robot from the line; the forward shortfall $a_t$ is how far
 behind it is along the line.}
 \label{fig:drsetup}
@@ -2132,7 +2132,7 @@ Let the robot start at the origin, heading along the $x$-axis, and receive
 $t$ commands $\uu=(s,0)$. Number the steps $k=1,\dots,t$, with
 $\varepsilon_{s,k}$ and $\varepsilon_{\delta,k}$ the errors of step $k$
 (the noise $\bepsilon_{k-1}$ of \cref{def:noise}) and
-$\theta_k$ the heading after its turn. Let $e_t=p^y_t$ be its lateral error and
+$\theta_k$ the heading after its turn. Let $e_t=p^y_t$ be its sideways error and
 $a_t=st-p^x_t$ its forward shortfall with respect to dead reckoning. Then
 \begin{align}
   \theta_t&=\textstyle\sum_{k=1}^t\varepsilon_{\delta,k},
@@ -2154,8 +2154,8 @@ $\theta_t$ is a sum of $t$ independent $\Normal(0,\sigma_\delta^2)$
 variables. The variance of a sum of independent terms is the sum of the
 variances, which gives \eqref{eq:drheading}.
 
-\emph{Lateral error.} At step $k$ the robot moves by
-$(s+\varepsilon_{s,k})(\cos\theta_k,\sin\theta_k)$. Its lateral ($y$)
+\emph{Sideways error.} At step $k$ the robot moves by
+$(s+\varepsilon_{s,k})(\cos\theta_k,\sin\theta_k)$. Its sideways ($y$)
 component is $(s+\varepsilon_{s,k})\sin\theta_k=s\,\theta_k+O(\varepsilon^2)$,
 using $\sin\theta\approx\theta$ and neglecting the product
 $\varepsilon_{s,k}\theta_k$ of two small terms. Summing over the steps,
@@ -2188,7 +2188,7 @@ $\E[a_t]\approx\tfrac s2\sigma_\delta^2\sum_{k=1}^tk
 \begin{inwords}
 After many steps, but while the heading error is still small
 ($\sigma_\delta\sqrt t\ll1$), the variance \eqref{eq:drlateral} is about
-$s^2\sigma_\delta^2\,t^3/3$, so the lateral error (its standard deviation)
+$s^2\sigma_\delta^2\,t^3/3$, so the sideways error (its standard deviation)
 grows like $t^{3/2}$, not like $\sqrt t$ as a sum of independent errors
 would: each heading error is \emph{integrated} along the rest of the path.
 Worse, the robot is
@@ -2199,14 +2199,14 @@ motion, and will reappear in \cref{ch:ekf}.
 \end{inwords}
 
 With the noise of the simulations ($s=4$, $\sigma_\delta=0.03$) and
-$t=100$, \eqref{eq:drlateral} predicts a lateral standard deviation of
+$t=100$, \eqref{eq:drlateral} predicts a sideways standard deviation of
 $\cnum{nbdrside}$ and \eqref{eq:drshort} a shortfall of $\cnum{nbdrshort}$.
 Notebook~00 simulates 20\,000 robots driving these 100 steps and finds
 $\cnum{nbdrsidemc}$ and $\cnum{nbdrshortmc}$: the first-order formulas
 are a few per cent high here, since after 100 steps the heading error
 has the standard deviation $0.3$\,rad, no longer very small.
 
-The growth like $t^{3/2}$ cannot last for ever. The lateral error is at most
+The growth like $t^{3/2}$ cannot last for ever. The sideways error is at most
 the distance driven, about $st$, whereas $s\,\sigma_\delta\,t^{3/2}/\sqrt3$
 is larger than $st$ as soon as $t>3/\sigma_\delta^2$ (about $3300$ steps
 with $\sigma_\delta=0.03$): the formulas \eqref{eq:drlateral} and
@@ -2422,7 +2422,7 @@ to a few centimetres.
   $\wrap(a+b)=\wrap(a)+\wrap(b)$? Give a proof or a counterexample, and
   explain why the code wraps the heading \emph{after} each update.
 \item\label{ex:corr} On the straight path of \cref{prop:deadreckoning},
-  show that, to first order, the correlation between the lateral error
+  show that, to first order, the correlation between the sideways error
   $e_t$ and the heading error $\theta_t$ after $t$ steps is
   \[
     \rho_t=\sqrt{\frac{3(t+1)}{2(2t+1)}},
@@ -2841,7 +2841,7 @@ with mean $0$ and variance $\sigma_\delta^2$.
   \qquad
   e_t\approx s\sum_{j=1}^t(t-j+1)\,\varepsilon_j :
 \]
-the heading counts each turn error once, the lateral error counts the
+the heading counts each turn error once, the sideways error counts the
 turn error of step $j$ once per leg from the $j$-th on, that is $t-j+1$
 times.
 
@@ -2923,7 +2923,7 @@ $(a_1,\dots,a_t)=s\,(t,t-1,\dots,1)$ for $e_t$ and $(b_1,\dots,b_t)=
 As $t$ grows, the angle between the ramp $(t,\dots,1)$ and the constant
 vector $(1,\dots,1)$ tends to $30^\circ$, whose cosine is
 $\sqrt3/2$. All this is first order: it holds while $\sigma_\delta\sqrt t$
-is small. Much later the heading error covers several turns and the lateral
+is small. Much later the heading error covers several turns and the sideways
 error follows only its sine, so the exact correlation tends to $0$.
 
 \solution{1.6} Expanding $\cos(\theta_j-m)=\cos\theta_j\cos m+

@@ -827,7 +827,7 @@ $a\ast g=g\ast a$.
 \centering
 \includegraphics[width=0.85\linewidth]{figures/ch02_cov_sum.pdf}
 \caption{The $2\sigma$ covariance ellipses of $X$ (black), of an
-independent $W$ (orange, dashed) and of $X+W$ (blue), with $2\,000$
+independent $W$ (orange, dashed) and of $X+W$ (blue), with $2000$
 draws of $X+W$. $X$ has the standard deviations $3$ and $0.3$ along axes
 turned by $30^\circ$. (a) A round $W$, $\Cov W=I$: the ellipse of $X+W$
 contains that of $X$ and is rounder (axis ratio $\cnum{covratio}$ instead
@@ -1522,7 +1522,7 @@ Its cost is set by the number of cells, since every step touches every cell:
 once in the update, and a fixed number of times in a prediction made of a
 shift and a blur over a few cells. If the
 state has $d$ coordinates and each is cut into $m$ intervals, the grid has
-$n=m^d$ cells. With $m=80$: $6\,400$ cells for the position, about half a
+$n=m^d$ cells. With $m=80$: $6400$ cells for the position, about half a
 million for the
 pose $(p^x,p^y,\theta)$ (the classic \emph{Markov localisation} of the 1990s,
 feasible), $2.6\times10^{11}$ for a pose with its three velocities (six
@@ -1778,7 +1778,7 @@ heading, as in
 uncertain, its errors accumulate and turn into sideways errors that grow
 faster. On a straight path with steps of length $s$ and a heading noise
 $\sigma_\delta$ per step, \cref{prop:deadreckoning} gives the variance of
-the lateral error after $t$ steps:
+the sideways error after $t$ steps:
 \[
   \Var(e_t)\approx s^2\sigma_\delta^2\,\frac{t(t+1)(2t+1)}{6}
   \approx s^2\sigma_\delta^2\,\frac{t^3}{3}
