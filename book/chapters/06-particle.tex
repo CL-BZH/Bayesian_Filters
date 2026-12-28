@@ -680,8 +680,8 @@ $\E[(N_i-m)^2]\ge\E[N_i-m]=\zeta_i$, and
 $\Var(N_i)=\E[(N_i-m)^2]-\zeta_i^2\ge\zeta_i-\zeta_i^2$.
 \end{proof}
 
-Douc, Capp\'e and Moulines (in the references) compare these and other
-resampling schemes; S\"arkk\"a and Svensson, Section~11.4 (Algorithms
+Douc, Capp\'e and Moulines (in the references) compare these schemes with two
+others, stratified and residual resampling; S\"arkk\"a and Svensson, Section~11.4 (Algorithms
 11.3 to 11.7), and Murphy, Section~13.2.4, describe them.
 
 \begin{figure}[ht]
@@ -787,7 +787,8 @@ The accident needs an order of the particles that is in step with the pointers.
 Shuffling the particles before the draw prevents it, and
 stratified resampling (Exercise~\ref{ex:stratified}) never has a larger
 variance than multinomial resampling (S\"arkk\"a and Svensson, Section~11.4).
-In a localisation filter there is no reason for the particles to come in such
+Douc, Capp\'e and Moulines, Section~3.4, give another example of this kind, with
+particles that alternate between two values. In a localisation filter there is no reason for the particles to come in such
 an order.
 
 Each resampling destroys diversity: duplicated particles are identical
@@ -1247,7 +1248,8 @@ measurements, so \cref{thm:pfconv} does not cover the steps with an injection.
 likelihood (the geometric mean over the $n_v$ visible landmarks,
 $\hat\ell_t^{1/n_v}$), so that
 the scale of $\hat\ell$ does not jump when the number of visible landmarks
-changes.
+changes. At a step without any landmark in view there is no measurement: the two
+averages keep their values, and no particle is injected.
 
 \begin{figure}[!ht]
 \centering
