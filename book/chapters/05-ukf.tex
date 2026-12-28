@@ -72,16 +72,38 @@ $u_i\sim\Normal(0,1)$, has the distribution $\Normal(\bmu,LL\T)=
 \Normal(\bmu,\Sigma)$ (\cref{lem:affine}): $L_i$ is the displacement caused
 by one standard deviation of the $i$-th of $n$ independent errors.
 
+The number $\sqrt{n+\lambda}$ says how many of these standard deviations away
+the points are placed. This book uses $\alpha=1$, $\beta=2$ and $\kappa=0$, so
+that $\lambda=0$. The $2n$ outer points then lie at $\sqrt n$ standard
+deviations and have the weight $1/(2n)$ each; the centre point has the weight
+$0$ in the mean and $2$ in the covariance. The paragraph ``Choosing the
+parameters'', at the end of this section, gives the reasons.
+
 \begin{example}{The mean of a cosine}{utcos}
 Take the example of \cref{fig:linearisation}: $\theta\sim\Normal(0.5,
-0.8^2)$ and $g=\cos$. With the parameters used in this book ($\alpha=1$,
-$\beta=2$, $\kappa=0$) and $n=1$, $\lambda=0$: the sigma points are $0.5$
-and $0.5\pm0.8$, that is $-0.3$, $0.5$ and $1.3$, with mean weights
-$\tfrac12$, $0$, $\tfrac12$. The unscented mean is
-$\tfrac12(\cos(-0.3)+\cos1.3)=\tfrac12(0.955+0.267)=0.611$. The true mean
-is $e^{-0.32}\cos0.5=0.637$, and linearisation gives $\cos0.5=0.878$.
-The error falls from $0.878-0.637=0.241$ to $0.637-0.611=0.026$: two
-evaluations of the function have removed nine tenths of it.
+0.8^2)$ and $g=\cos$, with $n=1$ and $\lambda=0$.
+
+\emph{The points.} They are $0.5$ and $0.5\pm0.8$, that is $-0.3$, $0.5$ and
+$1.3$, with the mean weights $\tfrac12$, $0$, $\tfrac12$. The function sends
+them to $0.9553$, $0.8776$ and $0.2675$.
+
+\emph{The mean.} The unscented mean is $\tfrac12(0.9553+0.2675)=0.6114$. The
+true mean is $e^{-0.32}\cos0.5=0.6373$, and linearisation gives
+$\cos0.5=0.8776$. The error falls from $0.8776-0.6373=0.2403$ to
+$0.6373-0.6114=0.0259$: two evaluations of the function have removed nine tenths
+of it.
+
+\emph{The variance.} The deviations from $0.6114$ are $0.3439$, $0.2662$ and
+$-0.3439$, with the covariance weights $\tfrac12$, $2$, $\tfrac12$:
+\[
+  \hat\Sigma_Y=\tfrac12\times0.3439^2+2\times0.2662^2+\tfrac12\times0.3439^2
+  =0.260 .
+\]
+The true variance is $\E[\cos^2\theta]-0.6373^2=0.575-0.406=0.169$, because
+$\cos^2\theta=\tfrac12(1+\cos2\theta)$ with $2\theta\sim\Normal(1,1.6^2)$, so
+that $\E[\cos^2\theta]=\tfrac12(1+e^{-1.28}\cos1)=0.575$. Linearisation gives
+$(0.8\sin0.5)^2=0.147$. Here the unscented variance is too large, and the
+linearised one a little too small.
 \end{example}
 
 \begin{proposition}{Sigma points match the first two moments}{moments}
@@ -165,22 +187,24 @@ and \cref{prop:moments},
           \vect\delta_j\T\Bigr)=\tfrac12\tr(\nabla^2g_i\Sigma).
         \]
 \end{itemize}
-For a polynomial of degree at most $3$ there is no remainder $\rho$, so
-the two means coincide. Otherwise each side
-keeps a fourth-order remainder: $O(\norm\Sigma^2)$ for $X$ (proof of
-\cref{prop:secondorder}), and at most $C\norm{\vect\delta_j}^4\le
-C(n+\lambda)^2\norm\Sigma^2$ at each sigma point, since
-$\norm{L_i}^2=\norm{L\vect\omega_i}^2\le\norm L^2$ for the $i$-th basis
-vector $\vect\omega_i$, and $\norm L^2=\max_{\norm{\vect v}=1}\vect v\T
-L\T L\vect v=\norm{L\T L}=\norm{LL\T}=\norm\Sigma$ ($L\T L$ and $LL\T$ have
-the same non-zero eigenvalues: if $L\T L\vect v=a\vect v$ with $a\neq0$ and
-$\vect v\neq\vect0$, then $LL\T(L\vect v)=aL\vect v$ and $L\vect v\neq
-\vect0$), all in
-the operator norm. The centre point has $\vect\delta_0=\vect0$ and no
-remainder, so the sign of $W^{(m)}_0$ does not matter; the $2n$ other
-weights are positive and add up to $n/(n+\lambda)$, so the weighted
-remainders add up to at most $Cn(n+\lambda)\norm\Sigma^2$. The two means
-therefore differ by $O(\norm\Sigma^2)$.
+
+\emph{Polynomials.} For a polynomial of degree at most $3$ there is no
+remainder $\rho$; therefore the two means are equal.
+
+\emph{The remainders.} Otherwise each side keeps the average of $\rho$. For $X$
+it is $O(\norm\Sigma^2)$ (proof of \cref{prop:secondorder}). For the points,
+$\abs{\rho(\vect\delta_{\pm i})}\le C\norm{\vect\delta_{\pm i}}^4
+=C(n+\lambda)^2\norm{L_i}^4$, and $\norm{L_i}^2\le\norm\Sigma$: indeed
+$\Sigma=\sum_kL_kL_k\T\succeq L_iL_i\T$, so
+\[
+  \norm{L_i}^4=L_i\T(L_iL_i\T)L_i\le L_i\T\Sigma L_i
+  \le\norm\Sigma\,\norm{L_i}^2 .
+\]
+The centre has $\vect\delta_0=\vect0$ and no remainder, so the sign of
+$W^{(m)}_0$ does not matter. The $2n$ other weights are positive and add up to
+$n/(n+\lambda)$, so the average of $\rho$ over the points is at most
+$Cn(n+\lambda)\norm\Sigma^2$ in absolute value. Hence the two means differ by
+$O(\norm\Sigma^2)$.
 \end{proof}
 
 \begin{inwords}
@@ -190,39 +214,86 @@ simply evaluates the model at well-placed points and lets the model's own
 curvature show up in the results.
 \end{inwords}
 
-The covariance $\hat\Sigma_Y$ is correct to first order in $\Sigma$, like
-the EKF's, and
-captures part of the higher-order terms; $\beta$ adds information about
-the fourth moment. (These statements are not proved here. S\"arkk\"a and
-Svensson, Section~8.7, state them: the mean is exact for polynomials of
-degree up to three, the covariance only for polynomials of degree one,
-and some fourth-order terms of the covariance can be matched by the
-choice of the parameters; they trace the transform to Julier and Uhlmann
-and the scaled weights to Julier, 2002. See also Wan and van der Merwe
-in the references. The next example
-can be checked by hand.) For $y=x^2$ with $x\sim\Normal(\mu,\sigma^2)$, the
-choice $\alpha=1$, $\beta=2$, $\kappa=0$ gives both the mean
-$\mu^2+\sigma^2$ and the variance $4\mu^2\sigma^2+2\sigma^4$
-\emph{exactly}, where linearisation gives $\mu^2$ and $4\mu^2\sigma^2$
-(Exercise~\ref{ex:square}). This does not extend to several dimensions. For
-$g(\x)=x_1x_2$ with $\x\sim\Normal(\vect0,I)$ in $\R^2$, the five sigma
-points lie on the axes, where $g=0$: the unscented variance is $0$, and the
-true one is $\E[x_1^2]\,\E[x_2^2]=1$. An unscented covariance can thus be too
-small, like a linearised one.
+\Cref{ex:utcos} shows the two orders. With $\sigma=0.4$ instead of $0.8$, the
+error of the linearised mean falls from $0.240$ to $0.067$, about $4=2^2$ times
+less, and that of the unscented mean from $0.026$ to $0.0018$, about $16=2^4$
+times less.
 
-\paragraph{Choosing the parameters.} The original choice $\lambda=3-n$
-($\alpha=1$, $\kappa=3-n$, $\beta=0$) matches the Gaussian kurtosis (the
-fourth moment, $3\sigma^4$) along each axis (Exercise~\ref{ex:kurtosis}), but
-makes the centre weight
-$W_0=(3-n)/3$ \emph{negative} as soon as $n>3$. A negative weight in a
-covariance can produce an indefinite $\hat\Sigma_Y$
-(Exercise~\ref{ex:negative}),
-after which the next Cholesky factorisation fails. This book uses
-$\alpha=1$, $\beta=2$, $\kappa=0$, so that $\lambda=0$, $W^{(m)}_0=0$ and
-$W^{(c)}_0=2$: every covariance weight is non-negative, and $\hat\Sigma_Y$, a
-sum of positive semi-definite matrices with non-negative weights, is
-positive semi-definite. Non-negative weights are sufficient, but not
-necessary. The next proposition gives the exact condition.
+\paragraph{The covariance.} The mean is exact up to the third order; the
+covariance is not as good. Like that of the EKF, $\hat\Sigma_Y$ is correct to
+first order in $\Sigma$ only. It captures a part of the higher-order terms, and
+$\beta$ adds information about the fourth moment. Two cases show what can be
+expected.
+\begin{itemize}[nosep]
+  \item \emph{A case where it is exact.} For $y=x^2$ with
+    $x\sim\Normal(\mu,\sigma^2)$, the parameters of this book give both the mean
+    $\mu^2+\sigma^2$ and the variance $4\mu^2\sigma^2+2\sigma^4$ exactly, where
+    linearisation gives $\mu^2$ and $4\mu^2\sigma^2$
+    (Exercise~\ref{ex:square}).
+  \item \emph{A case where it is $0$.} This does not extend to several
+    dimensions. For $g(\x)=x_1x_2$ with $\x\sim\Normal(\vect0,I)$ in $\R^2$, the
+    five sigma points lie on the axes, where $g=0$: the unscented variance is
+    $0$, and the true one is $\E[x_1^2]\,\E[x_2^2]=1$. An unscented covariance
+    can thus be too small, like a linearised one.
+\end{itemize}
+The general statements on the covariance are not proved here. They are those of
+S\"arkk\"a and Svensson, Section~8.7: the mean is exact for polynomials of
+degree up to three, the covariance only for polynomials of degree one, and some
+fourth-order terms of the covariance can be matched by the choice of the
+parameters. These authors trace the transform to Julier and Uhlmann and the
+scaled weights to Julier, 2002. See also Wan and van der Merwe in the
+references.
+
+\paragraph{The arc again.} \Cref{fig:utarc} replays the arc of \cref{fig:arc}
+with the unscented transform.
+
+\emph{The mean.} The exact mean is $(40e^{-0.32},0)=(\cnum{nbexactmean},0)$
+(Exercise~\ref{ex:ecos}). The mean of the UKF is $\cnum{nbukfaway}$ units from
+it, that of the EKF $\cnum{nbekfaway}$.
+
+\emph{The covariance.} The ellipse of the UKF covers the arc between the two
+outer sigma points. Here $n=3$, so these are at the headings
+$\pm\sqrt3\times0.8=\pm1.39$\,rad, or $\pm79^\circ$; the heading is farther off
+with a probability of $8\%$. But the ellipse is too wide along the direction of
+travel (standard deviation $\cnum{nbukfalong}$ against $\cnum{nbsdalong}$) and
+slightly too narrow across it ($\cnum{nbukfacross}$ against
+$\cnum{nbsdacross}$). Notebook~04 computes these exact values from
+Exercises~\ref{ex:ecos} and~\ref{ex:cosvar} and compares.
+
+Neither filter can represent the arc itself: both summarise it by a Gaussian.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[scale=0.85]{figures/ch05_arc.pdf}
+\caption{The arc of \cref{fig:arc}: forty units driven with a $45^\circ$ heading
+uncertainty. Grey: $5\,000$ samples of the true distribution, with its
+mean and $2\sigma$ ellipse (dashed). Blue: the EKF's prediction. Orange: the
+unscented transform, with its seven transformed sigma points;
+five of them land within 2 units of the EKF's mean (zoom on the right,
+a square of 6 by 6 units), the other two on the arc at the headings
+$\pm79^\circ$.}
+\label{fig:utarc}
+\end{figure}
+
+\paragraph{Choosing the parameters.} A filter needs the Cholesky factor of
+$\hat\Sigma_Y$ at its next step, so $\hat\Sigma_Y$ must not have a negative
+variance in any direction. With $\alpha=1$, $\beta=2$ and $\kappa=0$ the weights
+$W^{(m)}_0=0$, $W^{(c)}_0=2$ and $W_{\pm i}=1/(2n)$ are non-negative;
+$\hat\Sigma_Y$, a sum of positive semi-definite matrices with non-negative
+weights, is therefore positive semi-definite.
+
+Not every choice is as safe. The original one, $\lambda=3-n$ ($\alpha=1$,
+$\kappa=3-n$, $\beta=0$), matches the Gaussian kurtosis (the fourth moment,
+$3\sigma^4$) along each axis (Exercise~\ref{ex:kurtosis}), but its centre weight
+$W_0=(3-n)/3$ is \emph{negative} as soon as $n>3$. The computed ``variance'' can
+then be negative (Exercise~\ref{ex:negative}), and the next Cholesky
+factorisation fails.
+
+Which parameters are safe? Non-negative weights are sufficient, but not
+necessary. The next proposition gives the exact condition; its proof can be left
+for a second reading. It takes the value at the centre, $g(\chi_0)$, as the
+origin: the mean is then this value plus a correction $\vect D$, and only the
+term in $\vect D\vect D\T$ can be negative.
 
 \begin{proposition}{When the unscented covariance is positive semi-definite}%
   {utpsd}
@@ -246,14 +317,17 @@ $\hat\bmu_Y=\sum_jW^{(m)}_j\bigl(g(\chi_0)+(g(\chi_j)-g(\chi_0))\bigr)
 
 \emph{The covariance.} The deviation from $\hat\bmu_Y$ is $-\vect D$ at the
 centre and $\vect d_j-\vect D$ at the other points. The outer weights add up to
-$s=2nW=n/(n+\lambda)$. Expanding the products,
+$s=2nW=n/(n+\lambda)$. Expand the products. Each of the two cross terms is
+$-\vect D\vect D\T$, because
+$\sum_{j\ne0}W\vect d_j\vect D\T=\vect D\vect D\T$, and the last term is
+$\sum_{j\ne0}W\vect D\vect D\T=s\vect D\vect D\T$. So
 \begin{align*}
   \hat\Sigma_Y&=W^{(c)}_0\vect D\vect D\T
   +\sum_{j\ne0}W(\vect d_j-\vect D)(\vect d_j-\vect D)\T\\
   &=\sum_{j\ne0}W\vect d_j\vect d_j\T
-  +\bigl(W^{(c)}_0-1-1+s\bigr)\vect D\vect D\T ,
+  +\bigl(W^{(c)}_0-1-1+s\bigr)\vect D\vect D\T .
 \end{align*}
-because each of the two cross terms is $-\vect D\vect D\T$. Since
+Since
 $W^{(c)}_0=\lambda/(n+\lambda)+1-\alpha^2+\beta=(1-s)+1-\alpha^2+\beta$, the
 last bracket is $\beta-\alpha^2$.
 
@@ -284,40 +358,18 @@ $\vect d_j=1$, $\vect D=s$ and $\hat\Sigma_Y=s+(\beta-\alpha^2)s^2
 $\alpha^2\kappa+\beta n<0$.
 \end{proof}
 
+The formulas also say what $\beta$ does. The mean is the linearised mean
+$g(\bmu)$ corrected by $\vect D$, and $\beta$ adds a multiple of
+$\vect D\vect D\T$ to the covariance. In
+\cref{ex:utcos}, $D=0.6114-0.8776=-0.2662$, and the term $(\beta-\alpha^2)D^2
+=0.071$ is a good quarter of the variance $0.260$.
+
 For $\alpha=1$, $\kappa=3-n$, $\beta=0$ the condition reads $3-n\ge0$. Many
 programs take instead a small $\alpha$, for instance $\alpha=10^{-3}$,
 $\beta=2$ and $\kappa=0$, which puts the points very close to the mean. The
 centre weight is then $W^{(m)}_0=1-1/\alpha^2\approx-10^6$, but
 $\alpha^2\kappa+\beta n=2n>0$: up to rounding errors, the covariance stays
 positive semi-definite.
-
-\Cref{fig:utarc} replays the arc of \cref{fig:arc} with the unscented
-transform. The exact mean is $(40e^{-0.32},0)=(\cnum{nbexactmean},0)$ (Exercise
-\ref{ex:ecos}); the UKF's mean is $\cnum{nbukfaway}$ units from it, the
-EKF's $\cnum{nbekfaway}$. The UKF's ellipse covers the arc between the two
-outer sigma points (headings up to $\sqrt3\times0.8=1.39$\,rad, or $79^\circ$,
-on each side; the heading is farther off with a probability of $8\%$), but it is
-too wide along the direction of travel (standard deviation $\cnum{nbukfalong}$
-against $\cnum{nbsdalong}$) and slightly too narrow across it
-($\cnum{nbukfacross}$ against $\cnum{nbsdacross}$). Notebook~04
-computes these exact values from Exercises~\ref{ex:ecos}
-and~\ref{ex:cosvar} and compares. Neither filter can represent the arc itself:
-both
-summarise
-it by a Gaussian.
-
-\begin{figure}[ht]
-\centering
-\includegraphics{figures/ch05_arc.pdf}
-\caption{The arc of \cref{fig:arc}: forty units driven with a $45^\circ$ heading
-uncertainty. Grey: $5\,000$ samples of the true distribution, with its
-mean and $2\sigma$ ellipse (dashed). Blue: the EKF's prediction. Orange: the
-unscented transform, with its seven transformed sigma points;
-five of them land within 2 units of the EKF's mean (zoom on the right,
-a square of 6 by 6 units), the other two on the arc at the headings
-$\pm79^\circ$.}
-\label{fig:utarc}
-\end{figure}
 
 \section{The filter}
 
@@ -353,7 +405,7 @@ is $\Sigma_{xy}\Sigma_{yy}^{-1}=P_{xz}S^{-1}$, and the covariance decreases
 by $\Sigma_{xy}\Sigma_{yy}^{-1}\Sigma_{yx}=P_{xz}S^{-1}P_{xz}\T
 =(P_{xz}S^{-1})S(P_{xz}S^{-1})\T=KSK\T$.
 
-\begin{definition}{Unscented Kalman filter}{ukf}
+\begin{definition}[unbreakable]{Unscented Kalman filter}{ukf}
 \emph{Predict}: sigma points $\chi^a_j$ of the augmented Gaussian;
 $\chi'_j=f(\chi^x_j,\uu+\chi^\varepsilon_j)$; $(\bx,\bar P)$ is the
 unscented transform of these points.
@@ -377,6 +429,87 @@ these matrices must be positive definite. A start known exactly, $P_0=0$, must
 be replaced by hand with a very small $P_0$: the package does not do it, and its
 factorisation fails.
 
+\begin{example}{One update by hand}{ukfupdate}
+Take the update of \cref{ex:iterate}: a number $x$ is predicted at $\bar x=1$
+with the variance $\bar P=1$, a sensor measures $h(x)=x^2$ with $R=1$, and it
+reads $z=4$. The EKF update gave $\hat x=2.2$ and $P=0.2$.
+
+\emph{The points.} With $n=1$ and $\lambda=0$ they are $1$, $0$ and $2$. The
+sensor model sends them to $1$, $0$ and $4$. The mean weights are $0$,
+$\tfrac12$, $\tfrac12$ and the covariance weights $2$, $\tfrac12$, $\tfrac12$.
+
+\emph{The predicted reading.}
+$\hat z=0\times1+\tfrac12\times0+\tfrac12\times4=2$. The EKF expects
+$h(\bar x)=1$. The average of $x^2$ is larger than the square of the average,
+because the parabola bends upwards.
+
+\emph{The two covariances.} The deviations of the points are $0$, $-1$, $1$ in
+$x$ and $-1$, $-2$, $2$ in $z$. So
+\begin{align*}
+  S&=2\times(-1)^2+\tfrac12\times(-2)^2+\tfrac12\times2^2+R=2+2+2+1=7,\\
+  P_{xz}&=2\times0\times(-1)+\tfrac12\times(-1)\times(-2)
+  +\tfrac12\times1\times2=0+1+1=2 .
+\end{align*}
+
+\emph{The new estimate.}
+\[
+  K=\frac{P_{xz}}S=\frac27=0.286,\quad
+  \hat x=1+\frac27\,(4-2)=\frac{11}7=1.57,\quad
+  P=1-\Bigl(\frac27\Bigr)^2\times7=\frac37=0.43 .
+\]
+The UKF moves less than the EKF ($0.57$ instead of $1.2$) and announces a
+variance twice as large (\cref{fig:ukfupdate}).
+\end{example}
+
+\begin{figure}[ht]
+\noindent
+\begin{tikzpicture}[x=1.62cm,y=1.05cm,>=Stealth,font=\small]
+  \draw[->,black!70] (-0.6,0) -- (2.75,0) node[below left=1pt and -4pt] {$x$};
+  \draw[->,black!70] (0,-0.25) -- (0,4.75) node[left] {$z$};
+  \foreach \k in {1,2} \draw[black!50] (\k,0.06) -- (\k,-0.06)
+    node[below,font=\scriptsize] {$\k$};
+  \draw[thick,densely dotted] (0,4) -- (2.6,4);
+  \node[anchor=south west] at (0.05,4) {reading $z=4$};
+  \draw[thick,orange!85!black,dashed] (0,2) -- (2.6,2);
+  \node[orange!70!black,anchor=east] at (-0.05,2) {UKF: $\hat z=2$};
+  \draw[thick,blue!70!black,dashed] (0,1) -- (2.6,1);
+  \node[blue!70!black,anchor=east] at (-0.05,1) {EKF: $h(\bar x)=1$};
+  \draw[very thick,samples=60,domain=-0.6:2.14,variable=\t]
+    plot ({\t},{\t*\t});
+  \node[anchor=east] at (1.7,3.1) {$h$};
+  \draw[->,thick,blue!70!black] (2.5,1.04) -- (2.5,3.96)
+    node[pos=0.78,right] {$3$};
+  \draw[->,thick,orange!85!black] (2.3,2.04) -- (2.3,3.96)
+    node[pos=0.68,left] {$2$};
+  \foreach \a/\b in {0/0,1/1,2/4}
+    \draw[thick,orange!85!black,fill=white] (\a,\b) circle (2.6pt);
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[x=1.2cm,y=2.95cm,>=Stealth,font=\small]
+  \fill[black!18] plot[samples=140,domain=-2.4:2.75,variable=\t]
+    ({\t},{2.3808*exp(-0.5*(\t-1)^2-0.5*(4-\t*\t)^2)}) -- cycle;
+  \draw[->,black!70] (-2.5,0) -- (4.0,0) node[below left=1pt and -4pt] {$x$};
+  \foreach \k in {-2,-1,0,1,2,3} \draw[black!50] (\k,0.025) -- (\k,-0.025)
+    node[below,font=\scriptsize] {$\k$};
+  \draw[thick,black!60,dashed,samples=80,domain=-2.4:3.9,variable=\t]
+    plot ({\t},{0.3989*exp(-0.5*(\t-1)^2)});
+  \draw[thick,blue!70!black,samples=80,domain=0.5:3.8,variable=\t]
+    plot ({\t},{0.8921*exp(-2.5*(\t-2.2)^2)});
+  \draw[thick,orange!85!black,samples=80,domain=-0.6:3.7,variable=\t]
+    plot ({\t},{0.6094*exp(-1.16667*(\t-1.5714)^2)});
+  \node[black!65] at (-0.75,0.27) {predicted};
+  \node[orange!70!black,anchor=east] at (0.98,0.55) {UKF};
+  \node[blue!70!black,anchor=west] at (2.72,0.6) {EKF};
+  \node[black!65,anchor=east] at (1.62,1.35) {true};
+\end{tikzpicture}
+\caption{The update of \cref{ex:ukfupdate}. Left: the three sigma points (orange
+circles) on the parabola; the UKF expects the reading $2$, the EKF the reading
+$1$, and the arrows are their innovations. Right: the predicted belief (dashed),
+the updates of the two filters, and the true posterior (grey area), with its
+small second bump near $-1.8$, a value that explains the reading as well and
+that no single Gaussian can show.}
+\label{fig:ukfupdate}
+\end{figure}
+
 For a linear $h(\x)=H\x$ these are $P_{xz}=\bar PH\T$ and
 $S=H\bar PH\T+R$: by \cref{prop:moments}, $\hat\z=H\bx$, so
 $Z_j-\hat\z=H(\chi_j-\bx)$, and the sums become
@@ -388,15 +521,20 @@ sigma-point estimates. What does that replacement do?
 
 \Cref{fig:regression} shows it in one dimension. The EKF replaces $h$ by
 its tangent at the mean. The UKF never computes a slope, but its update
-behaves as if $h$ had been replaced by another straight line: the one that
-fits the values of $h$ at the sigma points best, in the least-squares
-sense: among the lines through $(\bx,\hat\z)$, the one with the slope $A$
-that minimises $\sum_jW^{(c)}_j\norm{Z_j-\hat\z-A(\chi_j-\bx)}^2$. This is a
+behaves as if $h$ had been replaced by another straight line, the one that
+fits the values of $h$ at the sigma points best. Precisely, among the lines
+through $(\bx,\hat\z)$ it is the one whose slope $A$ minimises the sum of
+squares $\sum_jW^{(c)}_j\norm{Z_j-\hat\z-A(\chi_j-\bx)}^2$. This is a
 \emph{regression} line, and its slope is
 $\Cov(\z,\x)\Cov(\x)^{-1}$, the regression coefficient already met in
-\cref{thm:conditioning}; here it is $\tilde H=P_{xz}\T\bar P^{-1}$. To see
-it, write $\vect\delta_j=\chi_j-\bx$. The part of the sum that is quadratic
-in $A$ is $\sum_jW^{(c)}_j\norm{A\vect\delta_j}^2=\tr(A\bar PA\T)$, positive
+\cref{thm:conditioning}; here it is $\tilde H=P_{xz}\T\bar P^{-1}$. Because
+$h$ is curved, the sigma points do not lie exactly on that line. Their
+scatter around it is what this straight line cannot explain, and the UKF
+counts it as extra measurement noise.
+
+\emph{Why this slope.} Write $\vect\delta_j=\chi_j-\bx$. The part of the sum
+that is quadratic in $A$ is
+$\sum_jW^{(c)}_j\norm{A\vect\delta_j}^2=\tr(A\bar PA\T)$, positive
 for every $A\neq0$ because $\bar P\succ0$. The sum is therefore strictly
 convex in $A$, and its only minimum is where its derivative with respect to
 $A$ vanishes:
@@ -407,12 +545,11 @@ $A$ vanishes:
   =A\underbrace{\sum_jW^{(c)}_j\vect\delta_j\vect\delta_j\T}_{\bar P},
 \]
 the second sum being $\bar P$ by \cref{prop:moments}. So
-$A=P_{xz}\T\bar P^{-1}$. Because
-$h$ is curved, the sigma points do not lie exactly on that line. Their
-scatter around it is what this straight line cannot explain, and the UKF
-counts it as extra measurement noise. The next theorem states this
-precisely; ``statistically linearised'' is the usual name for a slope
-obtained by regression instead of differentiation.
+$A=P_{xz}\T\bar P^{-1}$.
+
+The next theorem says precisely what is added to the noise; ``statistically
+linearised'' is the usual name for a slope obtained by regression instead of
+differentiation.
 
 \begin{figure}[!htb]
 \centering
@@ -450,6 +587,10 @@ particular $S$ is invertible and $P$ is positive definite.
 \end{theorem}
 
 \begin{proof}
+The deviation $Z_j-\hat\z$ of each point splits into a part on the line and a
+residual $\vect\zeta_j$. The proof shows that the two parts are uncorrelated, so
+that their covariances add in $S$, and then recognises a Kalman update.
+
 \emph{The cross-covariance.} From $\tilde H=P_{xz}\T\bar P^{-1}$,
 $\tilde H\T=\bar P^{-1}P_{xz}$ ($\bar P$ is symmetric), so
 $\bar P\tilde H\T=P_{xz}$.
@@ -499,13 +640,27 @@ $\bar P$ and $R+\Omega$, satisfies $P^{-1}=\bar P^{-1}+\tilde H\T
 (R+\Omega)^{-1}\tilde H\succ0$ (\cref{prop:information}); hence $P\succ0$.
 \end{proof}
 
-With wrapped bearing differences in place of $Z_j-\hat\z$ the proof does not
-change, since it uses nothing about these vectors.
-When no angle is involved, the theorem also holds with a negative centre
-weight, if $\alpha^2\kappa+\beta n\ge0$. The sign of the weights was used for
-$\Omega\succeq0$ only, and $\Omega$ is the unscented covariance of the function
-$\x\mapsto h(\x)-\hat\z-\tilde H(\x-\bx)$, whose unscented mean is $\vect0$;
-hence, by \cref{prop:utpsd}, $\Omega$ is positive semi-definite.
+In \cref{ex:ukfupdate}, $\tilde H=2/1=2$. The line $z=2+2(x-1)$ passes through
+the two outer points, and the centre point is $1$ below it: the residuals are
+$-1$, $0$, $0$, and $\Omega=2\times(-1)^2=2$. The sum
+$\tilde H\bar P\tilde H\T+R+\Omega=4+1+2$ is indeed $S=7$. The tangent of the
+EKF has the same slope $2$. The whole difference between the two updates is the
+predicted reading, $2$ instead of $1$, and the noise, $R+\Omega=3$ instead of
+$1$.
+
+Is this extra noise real? In this example, yes. Write $x=1+e$ with
+$e\sim\Normal(0,1)$; then
+\[
+  z=(1+e)^2+v=2+2e+v',\qquad v'=(e^2-1)+v .
+\]
+The curvature $e^2-1$ has the mean $0$, the variance $2$
+(Exercise~\ref{ex:square}, with $\mu=0$ and $\sigma=1$), and is uncorrelated
+with $e$, because $\E[e(e^2-1)]=0$. So $v'$ is a noise of variance $3$, and
+\cref{prop:nongauss} applies: averaged over all the readings, the squared error
+of the UKF update is exactly the variance $\tfrac37=0.43$ that it announces, and
+no affine function of $z$ does better. The EKF announces $0.2$. Its error is
+$e-0.4\,(2e+e^2+v)=0.2\,e-0.4\,e^2-0.4\,v$, with the mean square
+$0.04+0.16\times3+0.16=0.68$ (the cross terms have the mean $0$).
 
 \begin{inwords}
 Among the straight lines through $(\bx,\hat\z)$, the UKF takes the one that
@@ -536,12 +691,55 @@ $\E[x^2]=1$, $\E[x^4]=3$ and $\E[x^6]=15$ (\cref{ex:gaussmoments}),
   \E\bigl[(x-\hat x)^2\bigr]=\E[x^2]-2K\,\E[x^4]+K^2\bigl(\E[x^6]+R\bigr)
   =1-5.941+14.714=9.77 ,
 \]
-about a thousand times the announced variance. With the expectations over the
-Gaussian in place of the sums over the sigma points, the regression would
-have had the slope $\E[x\cdot x^3]=3$ and the scatter
-$\Omega=15-3^2=6$.
+about a thousand times the announced variance. A quite ordinary value shows
+it: if $x=1.5$ and $v=0$, the sensor reads $3.375$, and the filter answers
+$3.34$ with the standard deviation $0.1$ (\cref{fig:utcube}).
+
+With the expectations over the Gaussian in place of the sums over the sigma
+points, the regression would have had the slope $\E[x\cdot x^3]=3$ and the
+scatter $\Omega=15-3^2=6$. Then $S=9+0.01+6=15.01$, $K=3/15.01=0.2$, and the
+announced variance would have been $1-9/15.01=0.40$.
 \end{example}
 
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.75cm,y=0.72cm,>=Stealth,font=\small]
+  \draw[->,black!70] (-1.75,0) -- (4.05,0) node[below left=1pt and -4pt] {$x$};
+  \draw[->,black!70] (0,-2.4) -- (0,4.5) node[left] {$z$};
+  \foreach \k in {-1,1,2,3} \draw[black!50] (\k,0.09) -- (\k,-0.09);
+  \foreach \k in {-1,2} \node[below,font=\scriptsize] at (\k,-0.09) {$\k$};
+  \node[below,font=\scriptsize] at (1,-0.09) {$1$};
+  \draw[thick,orange!85!black,dashed] (-1.7,-1.7) -- (3.9,3.9)
+    node[pos=0.95,above left=-1pt] {$z=x$};
+  \draw[very thick,samples=70,domain=-1.33:1.63,variable=\t]
+    plot ({\t},{\t*\t*\t});
+  \node[anchor=east] at (1.52,4.05) {$h(x)=x^3$};
+  \draw[densely dotted,thick] (1.5,0) -- (1.5,3.375);
+  \draw[densely dotted,thick,->] (1.5,3.375) -- (3.3,3.375);
+  \draw[densely dotted,thick,->] (3.34,3.3) -- (3.34,0.12);
+  \fill (1.5,0) circle (2pt);
+  \node[below=1pt,align=center] at (1.5,-0.05) {true\\$1.5$};
+  \fill[orange!85!black] (3.34,0) circle (2pt);
+  \node[below=1pt,align=center,orange!70!black] at (3.4,-0.05)
+    {estimate\\$3.34$};
+  \foreach \a in {-1,0,1}
+    \draw[thick,orange!85!black,fill=white] (\a,\a) circle (2.6pt);
+\end{tikzpicture}
+\caption{The sensor of \cref{ex:utcube}. The three sigma points (orange circles)
+lie on the cubic and on the line $z=x$ (dashed), and the UKF takes the line for
+the sensor. For $x=1.5$ the reading is $3.375$ (dotted), and the line turns this
+reading into the estimate $3.34$.}
+\label{fig:utcube}
+\end{figure}
+
+\paragraph{Two extensions of the theorem.}
+With wrapped bearing differences in place of $Z_j-\hat\z$ the proof does not
+change, since it uses nothing about these vectors.
+When no angle is involved, the theorem also holds with a negative centre
+weight, if $\alpha^2\kappa+\beta n\ge0$. The sign of the weights was used for
+$\Omega\succeq0$ only, and $\Omega$ is the unscented covariance of the function
+$\x\mapsto h(\x)-\hat\z-\tilde H(\x-\bx)$, whose unscented mean is $\vect0$;
+hence, by \cref{prop:utpsd}, $\Omega$ is positive semi-definite.
 
 \section{Angles in the UKF}
 \label{sec:ukf-angles}
@@ -565,36 +763,84 @@ $-0.05$, and its square, $38.8$ instead of $0.0028$, would make the
 covariance absurd. So every difference of angles is wrapped before it
 enters a covariance or an innovation.
 
-\emph{What the results above become.} \Cref{prop:moments,thm:utorder} are
-statements about ordinary means and differences.
+\paragraph{How uncertain can the heading be?} The prediction of the heading,
+$\theta+\delta+\varepsilon_\delta$, is linear, so by \cref{prop:moments} its
+mean and its variance are exact, as long as no offset is changed by the
+wrapping. The
+heading of a sigma point is off the mean by at most
+$\sqrt{n_a+\lambda}\,\sigma_\theta=\sqrt5\,\sigma_\theta$ (or by
+$\sqrt5\,\sigma_\delta$, for the two points that carry the turn noise). This is
+less than $\pi$ if
+\[
+  \sigma_\theta<\pi/\sqrt5=1.40\,\text{rad}.
+\]
+For a larger $\sigma_\theta$, some offsets can be wrapped to smaller ones, and
+the predicted heading becomes \emph{too} certain. Take $P$ diagonal and
+$\sigma_\theta=1.8$ (\cref{fig:headingwrap}, right). The offsets
+$\pm\sqrt5\times1.8=\pm4.02$ are wrapped to $\mp2.26$, and the standard
+deviation falls from $1.8$ to $2.26/\sqrt5=1.01$. A UKF must not be started with
+an unknown heading: this is a task for the grid filter or the particle filter.
+
+\begin{figure}[ht]
+\noindent
+\begin{tikzpicture}[scale=1.45,>=Stealth,font=\small]
+  \draw[black!35] (0,0) circle (1);
+  \draw[->,very thick,black!75] (0,0) -- (0.93,0);
+  \node[anchor=west] at (1.12,0) {mean};
+  \draw[->,thick,blue!70!black,samples=40,domain=4:98,variable=\t]
+    plot ({1.17*cos(\t)},{1.17*sin(\t)});
+  \draw[->,thick,orange!85!black,samples=40,domain=-4:-98,variable=\t]
+    plot ({1.17*cos(\t)},{1.17*sin(\t)});
+  \fill[blue!70!black] (102.5:1) circle (1.6pt);
+  \fill[orange!85!black] (-102.5:1) circle (1.6pt);
+  \node[blue!70!black,anchor=east] at (-0.32,1.12) {$+1.79$};
+  \node[orange!70!black,anchor=east] at (-0.32,-1.12) {$-1.79$};
+  \node at (0.1,-1.75) {$\sigma_\theta=0.8$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[scale=1.45,>=Stealth,font=\small]
+  \draw[black!35] (0,0) circle (1);
+  \draw[->,very thick,black!75] (0,0) -- (0.93,0);
+  \node[anchor=west] at (1.42,0) {mean};
+  \draw[->,thick,blue!70!black,samples=60,domain=4:226,variable=\t]
+    plot ({(1.12+0.0006*\t)*cos(\t)},{(1.12+0.0006*\t)*sin(\t)});
+  \draw[->,thick,orange!85!black,samples=60,domain=-4:-226,variable=\t]
+    plot ({(1.24-0.0006*\t)*cos(\t)},{(1.24-0.0006*\t)*sin(\t)});
+  \fill[blue!70!black] (230.6:1) circle (1.6pt);
+  \fill[orange!85!black] (-230.6:1) circle (1.6pt);
+  \node[blue!70!black,anchor=north] at (-0.55,-1.28)
+    {$+4.02\to-2.26$};
+  \node[orange!70!black,anchor=south] at (-0.55,1.28)
+    {$-4.02\to+2.26$};
+  \node at (0.1,-1.95) {$\sigma_\theta=1.8$};
+\end{tikzpicture}
+\caption{The headings of the two outer sigma points that carry the uncertainty
+of the heading, with their offsets from the mean in radians. Left: they stay
+within half a turn. Right: each of them goes more than half a turn round the
+circle. Seen from the mean, the point at $+4.02$ (blue) is at $-2.26$, and the
+point at $-4.02$ (orange) at $+2.26$: closer than it should be.}
+\label{fig:headingwrap}
+\end{figure}
+
+\paragraph{What the circular mean changes.} \Cref{prop:moments,thm:utorder} are
+statements about ordinary means. Do they hold for a circular mean?
 \begin{itemize}[nosep]
-  \item \emph{The bearings.} Suppose that the uncertainty is small enough for
-    the bearings $\phi_j$ of the sigma points to be written without a jump of
-    $2\pi$, and let $\hat\phi$ be their ordinary mean. Their circular mean $m$
-    satisfies $\sum_jW^{(m)}_j\sin(\phi_j-m)=0$, where
-    $\sin u=u-u^3/6+O(\abs u^5)$; it differs from $\hat\phi$ by
-    $-\tfrac16\sum_jW^{(m)}_j(\phi_j-\hat\phi)^3$, up to smaller terms. In this
-    sum the terms of order $3$ in the offsets $\chi_j-\bx$
-    cancel in pairs, and terms of order $4$ remain. So $m$ and $\hat\phi$
-    differ by $O(\norm\Sigma^2)$: the order of \cref{thm:utorder} is kept, its
-    exactness for polynomials is not.
-  \item \emph{The heading.} Its prediction $\theta+\delta+\varepsilon_\delta$ is
-    linear. Its mean and variance stay exact when two conditions hold. No
-    sigma point may be more than $\pi$ away from the mean heading: the offsets
-    $o_j$ are at most $\sqrt{n_a+\lambda}\,\sigma_\theta=\sqrt5\,\sigma_\theta$
-    (and $\sqrt5\,\sigma_\delta$ for the turn noise), so
-    $\sigma_\theta<\pi/\sqrt5=1.40$ is enough. And the circular mean of these
-    symmetric offsets is $0$, not $\pi$, if $\sum_jW^{(m)}_j\cos o_j>0$: since
-    $\cos u\ge1-u^2/2$, this sum is at least
-    $1-\tfrac12(\sigma_\theta^2+\sigma_\delta^2)$, positive here. For a larger
-    $\sigma_\theta$, some
-    differences can be wrapped to smaller ones, and the predicted
-    heading becomes \emph{too} certain. With $P$ diagonal and
-    $\sigma_\theta=1.8$, the
-    offsets of $\pm\sqrt5\times1.8=\pm4.02$ are wrapped to $\mp2.26$, and the
-    standard deviation falls to $2.26/\sqrt5=1.01$. A UKF must not be
-    started with an unknown heading: this is a task for the grid filter or
-    the particle filter.
+  \item \emph{The heading.} Under the condition above, yes. The offsets $o_j$
+    are symmetric, so their circular mean is $0$ or $\pi$; it is $0$ if
+    $\sum_jW^{(m)}_j\cos o_j>0$. Since $\cos u\ge1-u^2/2$, this sum is at least
+    $1-\tfrac12(\sigma_\theta^2+\sigma_\delta^2)$, which is positive for
+    $\sigma_\theta<1.40$ and the small $\sigma_\delta$ of this book.
+  \item \emph{The bearings.} Not exactly, but the difference is small. For
+    example, the four bearings $0$, $0$, $0$, $0.8$ with equal weights have the
+    ordinary mean $0.2$ and the circular mean $0.192$. In general, suppose that
+    the uncertainty is small enough for the bearings $\phi_j$ of the sigma
+    points to be written without a jump of $2\pi$, and let $\hat\phi$ be their
+    ordinary mean. Their circular mean $m$ satisfies
+    $\sum_jW^{(m)}_j\sin(\phi_j-m)=0$, where $\sin u=u-u^3/6+O(\abs u^5)$; it
+    differs from $\hat\phi$ by $-\tfrac16\sum_jW^{(m)}_j(\phi_j-\hat\phi)^3$, up
+    to smaller terms (in the example, by $-0.008$). In this sum the terms of
+    order $3$ in the offsets $\chi_j-\bx$ cancel in pairs, and terms of order
+    $4$ remain. So $m$ and $\hat\phi$ differ by $O(\norm\Sigma^2)$: the order of
+    \cref{thm:utorder} is kept, its exactness for polynomials is not.
 \end{itemize}
 
 \section{Where the UKF earns its keep}
@@ -757,14 +1003,20 @@ using $\E[e^3]=\E[e]=0$ (symmetry) and $\E[e^4]=3\sigma^4$
 $\sigma^4$ terms agree exactly when $W^{(c)}_0+(c^2-1)^2/c^2=2$. With the
 choice of this book, $\alpha=1$, $\beta=2$, $\kappa=0$: $\lambda=0$, so
 $c^2=1$, $W^{(m)}_0=0$ and $W^{(c)}_0=0+1-1+2=2$, and
-$2+0=2$: exact. (With $\kappa=2$ and $\beta=2$, $c^2=3$ and
+$2+0=2$: exact. With $\alpha=1$, $\kappa=2$ and $\beta=2$ instead, $c^2=3$ and
 $W^{(c)}_0=\frac23+2=\frac83$, so $\frac83+\frac43=4$: the quartic term
-is $4\sigma^4$, twice too much.) In general, with
-$W^{(c)}_0=1-1/c^2+1-\alpha^2+\beta$ and $(c^2-1)^2/c^2=c^2-2+1/c^2$, the
-condition becomes $c^2-\alpha^2+\beta=2$, that is, since
-$c^2=\alpha^2(1+\kappa)$, $\alpha^2\kappa+\beta=2$. This is the sense in which
-$\beta=2$ is called optimal for a Gaussian: with $\kappa=0$ it makes the
-variance of a quadratic exact in one dimension, whatever $\alpha$.
+is $4\sigma^4$, twice too much.
+
+\emph{Why $\beta=2$.} Write the condition with the parameters. By
+\cref{def:sigma}, $W^{(c)}_0=1-1/c^2+1-\alpha^2+\beta$, and
+$(c^2-1)^2/c^2=c^2-2+1/c^2$. Their sum is $c^2-\alpha^2+\beta$. Since
+$c^2=\alpha^2(1+\kappa)$, the condition is
+\[
+  \alpha^2\kappa+\beta=2 .
+\]
+This is the sense in which $\beta=2$ is called optimal for a Gaussian: with
+$\kappa=0$ it makes the variance of a quadratic exact in one dimension, whatever
+$\alpha$.
 
 \solution{5.2} With $\alpha=1$, $\lambda=\alpha^2(n+\kappa)-n=\kappa$, so
 $n+\lambda=n+\kappa=3$, and the outer points are
