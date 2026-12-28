@@ -9,7 +9,9 @@ image operations:
 * **update**: multiply cell-wise by the likelihood ``p(z | cell)`` and
   renormalise -- Bayes' rule.
 
-It is exact up to the discretisation, it can represent *any* shape of belief
+Beyond the discretisation, two approximations are made: the heading is read
+from the compass and treated as known, and the blur is a round Gaussian instead
+of the elongated motion noise.  The grid can represent *any* shape of belief
 (rings, several bumps), and it costs ``O(cells)`` per step: fine in 2-D,
 hopeless in high dimension.  That trade-off is what motivates both the Kalman
 family (assume a Gaussian) and particle filters (sample the table instead of

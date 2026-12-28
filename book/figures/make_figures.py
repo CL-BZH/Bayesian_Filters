@@ -1332,8 +1332,20 @@ def fig_cov_sum():
     save(fig, "ch02_cov_sum")
 
 
+def grid_cell_numbers():
+    """The run of fig_grid carried on for 400 steps: median error of the grid filter after
+    step 20, for cells of 4, 2 and 1 units."""
+    world = World(World.default().landmarks[:2])
+    run = simulate(world, n_steps=400, seed=1)
+    for key, cell in (("four", 4.0), ("two", 2.0), ("one", 1.0)):
+        res = run_filter(GridFilter(world, cell=cell, sensor="range"), run)
+        err = np.median(position_error(res.means, run.truth)[20:])
+        put(f"gridmed{key}", err)
+        print(f"grid filter, cells of {cell:g} units: median error {err:.2f} after step 20")
+
+
 def fig_bayes_cycle():
-    """One predict/update cycle of the Bayes filter, exactly, on a 1-D grid."""
+    """One predict/update cycle of the Bayes filter, computed on a fine 1-D grid."""
     x = np.linspace(-10, 20, 3001)
     dx = x[1] - x[0]
     bel = 0.6 * _gauss(x, 0.0, 1.0) + 0.4 * _gauss(x, 4.0, 0.6)
@@ -1779,6 +1791,7 @@ if __name__ == "__main__":
     fig_coupling()
     fig_dead_reckoning()
     fig_grid()
+    grid_cell_numbers()
     fig_potato()
     fig_feyn_escape()
     fig_quadtree()

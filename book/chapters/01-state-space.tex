@@ -1088,7 +1088,8 @@ two errors for two coordinates: the distance error moves the position along
 the heading, and the compass error moves it across. So, for $s\neq0$, the
 possible positions fill an area of the lawn, and the covariance of the
 position error, to first order, is invertible. This transition has a
-density on $\R^2$, and the grid filter does evaluate it.
+density on $\R^2$, and the grid filter evaluates an approximation of it: a
+round Gaussian kernel, applied after a shift of the table (\cref{sec:grid}).
 
 The filters do ask the second question, but of the \emph{sensor} model:
 the update compares the poses by the value $p(\z\mid\x)$ of the
