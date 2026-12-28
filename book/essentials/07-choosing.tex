@@ -66,7 +66,7 @@ cost per step & $O(n^3)$ & $O(n^3)$ & $O(n^3)$, $2n+1$ points &
 \begin{steps}
   \item Belief roughly Gaussian, smooth models, small uncertainty: the
         EKF (check its Jacobians by finite differences).
-  \item Large uncertainty compared with the curvature of the models, or
+  \item Models that bend over the region where the state probably is, or
         painful Jacobians: the UKF.
   \item Belief possibly multimodal (global localisation, ambiguous or
         unidentified landmarks, kidnapping) and a low-dimensional state:

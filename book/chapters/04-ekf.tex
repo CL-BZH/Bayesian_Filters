@@ -7,8 +7,8 @@ non-linear, so a Gaussian belief does not stay Gaussian. The \emph{extended}
 Kalman filter keeps it Gaussian anyway: it replaces $f$ and $h$ by their
 first-order Taylor expansions around the current estimate and then applies
 the Kalman equations. This chapter derives the Jacobians, states the
-filter, shows exactly what the linearisation throws away, and connects
-the EKF update to Gauss--Newton optimisation.
+filter, computes the largest term that the linearisation throws away, and
+connects the EKF update to Gauss--Newton optimisation.
 
 \section{Linearisation}
 
@@ -37,7 +37,7 @@ $\uu=(s,\delta)$,
   \wrap\bigl(\operatorname{atan2}(d_y,d_x)-\theta\bigr)\end{pmatrix},
 \]
 with $\theta'=\theta+\delta$ and, for a landmark at $\bell$,
-$\vect d=\bell-\p$. For $\p\neq\bell$, and away from the values where
+$\vect d=\bell-\p$. Away from the values where
 $\wrap$ jumps, the motion model has
 \[
   F=\frac{\partial f}{\partial\x}=\begin{pmatrix}1&0&-s\sin\theta'\\
@@ -45,7 +45,8 @@ $\wrap$ jumps, the motion model has
   V=\frac{\partial f}{\partial\uu}=\begin{pmatrix}\cos\theta'&
   -s\sin\theta'\\\sin\theta'&s\cos\theta'\\0&1\end{pmatrix}.
 \]
-With $q=\norm{\vect{d}}^2$, the range--bearing model has
+For $\p\neq\bell$, with $q=\norm{\vect{d}}^2$, and again away from the jumps of
+$\wrap$, the range--bearing model has
 \[
   H=\frac{\partial h}{\partial\x}=\begin{pmatrix}-d_x/\sqrt q&-d_y/\sqrt q
   &0\\ d_y/q&-d_x/q&-1\end{pmatrix}.
@@ -54,7 +55,10 @@ With $q=\norm{\vect{d}}^2$, the range--bearing model has
 
 \begin{proof}
 Away from its jump at $\pm\pi$, $\wrap$ adds a fixed multiple of
-$2\pi$, so it does not change derivatives and can be ignored.
+$2\pi$, so it does not change derivatives and can be ignored. (At the jump the
+angle itself moves smoothly on the circle, and only the number that names it
+jumps by $2\pi$. The formulas then hold for wrapped differences, which are the
+only ones that the filter uses.)
 
 \emph{Motion.} The components of $f$ are $p^x+s\cos\theta'$,
 $p^y+s\sin\theta'$ and $\theta'$, with $\theta'=\theta+\delta$, so
@@ -73,7 +77,9 @@ does not contain $\theta$.
 
 \emph{Bearing.} Near a point with $x>0$,
 $\operatorname{atan2}(y,x)=\arctan(y/x)$, and elsewhere it differs from
-$\arctan(y/x)$ or from $-\arctan(x/y)$ by a constant. For the second
+$\arctan(y/x)$ or from $-\arctan(x/y)$ by a constant (except across the
+negative $x$-axis, where $\operatorname{atan2}$ jumps by $2\pi$, a jump that
+$\wrap$ removes). For the second
 form, $\partial_x[-\arctan(x/y)]=-\frac{1/y}{1+x^2/y^2}=\frac{-y}{x^2+y^2}$
 and $\partial_y[-\arctan(x/y)]=\frac{x/y^2}{1+x^2/y^2}=\frac{x}{x^2+y^2}$;
 either way
@@ -171,13 +177,15 @@ only $\z-h(\bx)$ remains.
 $P=(I-KH)\bar P(I-KH)\T+KRK\T$, with $F,V$ evaluated at $(\hx,\uu)$ and
 $H$ at $\bx$. With several visible landmarks, the measurements and the
 rows of $H$ are stacked, and $R$ is block diagonal, with one copy of $R_1$
-per landmark.
+per landmark. With no visible landmark there is no update: $\hx=\bx$ and
+$P=\bar P$.
 \end{definition}
 
 The \emph{mean} goes through the true non-linear functions; only the
 \emph{covariance} goes through their Jacobians. The process noise enters
 through the control, so its state-space covariance is $VMV\T$, of rank
-two (\cref{prop:firstorder}); $\bar P$ stays positive definite because
+two (\cref{prop:firstorder}). If $P_0$ is positive definite, $\bar P$ stays
+positive definite because
 $FPF\T$ is (and the update keeps $P$ positive definite, since
 $P^{-1}=\bar P^{-1}+H\T R^{-1}H$, \cref{prop:information}): $F$ is invertible
 (its determinant is $1$), so for
@@ -188,9 +196,9 @@ positive semi-definite $VMV\T$ keeps it positive.
 \begin{inwords}
 The EKF pretends that, over the region where the robot probably is, the
 world is flat: $f$ and $h$ are well approximated by their tangent planes.
-It then applies the exact Kalman update to that flat world. When the
-uncertainty is small compared with the curvature of $f$ and $h$, this is
-an excellent approximation; when it is not, the next section shows what
+It then applies the exact Kalman update to that flat world. When $f$ and $h$
+hardly bend over that region, this is
+an excellent approximation; when they do, the next section shows what
 goes wrong.
 \end{inwords}
 
@@ -208,9 +216,9 @@ that a bearing error of $0.05$\,rad produces at 100 units: combining four
 landmarks and the motion model over time pays off. Each error component
 stays inside its own $\pm2\sigma$ band $\cnum{nbekfiny}\%$ to
 $\cnum{nbekfinx}\%$ of the time
-(notebook~03 counts them), where a Gaussian gives $95\%$: the filter is
-accurate and its covariance is
-honest.
+(notebook~03 counts them), where a Gaussian gives $95\%$: on this run the
+filter is accurate, and nothing contradicts its covariance. The NEES averaged
+over several runs says the same (Chapter~\ref{ch:choosing}).
 
 \begin{figure}[ht]
 \centering
@@ -228,7 +236,8 @@ steps of this run).}
 \section{What linearisation throws away}
 
 The EKF takes the mean of $g(X)$ to be $g$ of the mean. This is exact for
-a linear $g$ and wrong for a curved one: where $g$ bends downwards, the
+an affine $g$ and in general wrong for a curved one: where $g$ bends
+downwards, the
 values of $g$ on both sides of the mean are below the tangent, and the
 average of $g(X)$ is below $g(\bmu)$. The next proposition measures the
 gap. In it, $\nabla^2g_i$ is the \emph{Hessian} of $g_i$, the matrix of its
@@ -245,7 +254,8 @@ continuously differentiable with bounded fourth derivatives. Then
 for each component $g_i$, where $\nabla^2g_i$ is the matrix of second
 derivatives of $g_i$ and $\norm\Sigma$ the operator norm. The linearised
 mean $g(\bmu)$ therefore misses the term $\tfrac12\tr(\nabla^2g_i\Sigma)$:
-its error $g_i(\bmu)-\E[g_i(X)]$ is $-\tfrac12\tr(\nabla^2g_i\Sigma)$, to
+its error $g_i(\bmu)-\E[g_i(X)]$ is
+$-\tfrac12\tr(\nabla^2g_i(\bmu)\,\Sigma)$, to
 first order in $\Sigma$.
 \end{proposition}
 
@@ -298,7 +308,8 @@ $\E\norm{\vect e}^4\le3n\sum_j\Sigma_{jj}^2\le3n^2\norm\Sigma^2$.
 \end{proof}
 
 For the heading, $\nabla^2\cos=-\cos$, so $\E[\cos\theta]\approx
-\cos\bar\theta\,(1-\sigma_\theta^2/2)$, the first-order expansion of the
+\cos\bar\theta\,(1-\sigma_\theta^2/2)$, the expansion to first order in
+$\sigma_\theta^2$ of the
 exact $e^{-\sigma_\theta^2/2}\cos\bar\theta$ (Exercise~\ref{ex:ecos}).
 \Cref{fig:linearisation} shows it in one dimension: with
 $\theta\sim\Normal(0.5,0.8^2)$, the EKF puts the mean of $\cos\theta$ at
@@ -340,7 +351,7 @@ the heading (Exercise~\ref{ex:ecos}), here $4\,e^{-0.35^2/2}=4\times0.941
 
 \begin{figure}[ht]
 \centering
-\includegraphics{figures/ch04_banana.pdf}
+\includegraphics[scale=0.9]{figures/ch04_banana.pdf}
 \caption{One step seen from above: the robot starts at the origin, heading along
 $p^x$, and commands a step $s=4$ with no turn, with the exaggerated noise
 of \cref{fig:helicoid} ($\sigma_s=0.6$, $\sigma_\delta=0.35$\,rad).
@@ -357,10 +368,16 @@ grows with the uncertainty on the heading. \Cref{fig:arc} shows an extreme
 case. A robot known to within $1$ unit but
 with a heading uncertainty of $\sigma_\theta=0.8$\,rad (about $45^\circ$)
 drives 10 steps of 4 units straight ahead. The true distribution is an
-arc. The EKF puts its mean at the tip of the arc, $\cnum{nbekfgap}$ units
+arc. The EKF puts its mean at the front of the arc, $\cnum{nbekfgap}$ units
 ahead of the mean of the samples along the heading (notebook~03), and its
 ellipse is a needle, much too thin along the
-direction of travel. In theory the gap is $40(1-e^{-0.32})=10.95$: the
+direction of travel, and too long across it: its standard deviation is $1$
+along, where the true one is $\cnum{nbsdalong}$, and
+$\sqrt{1^2+(40\times0.8)^2}=32.0$ across, where the true one is
+$\cnum{nbsdacross}$ (notebook~04). So a linearised covariance can be too small
+in one direction and too large in another.
+
+For the mean, in theory the gap is $40(1-e^{-0.32})=10.95$: the
 heading error $e\sim\Normal(0,0.8^2)$ is the same for the ten steps,
 which therefore add up to one straight drive of $40$ units in the
 direction $\theta+e$, whose mean progress along $\theta$ is
@@ -369,7 +386,7 @@ while the EKF puts the robot $40$ units ahead.
 
 \begin{figure}[ht]
 \centering
-\includegraphics{figures/ch04_arc.pdf}
+\includegraphics[scale=0.85]{figures/ch04_arc.pdf}
 \caption{Forty units driven with a $45^\circ$ heading uncertainty. Grey:
 5\,000 samples of the true distribution, with its mean and $2\sigma$
 ellipse (dashed). Blue: the EKF's prediction, mean through $f$ and
@@ -380,8 +397,9 @@ covariance through $F$.}
 \section{Over-confidence}
 \label{sec:overconfidence}
 
-Linearisation has a second effect, this time in the update: it makes the
-EKF \emph{over-confident} after an uncertain start. Twenty runs start from an
+Linearisation has a second effect, this time in the update: after an uncertain
+start it typically makes the
+EKF \emph{over-confident}. Twenty runs start from an
 estimate drawn from
 $\Normal(\x_0,P_0)$ with
 $P_0=\diag(\sigma_{xy}^2,\sigma_{xy}^2,\sigma_\theta^2)$, $\sigma_{xy}=30$
@@ -404,23 +422,24 @@ scale) and the $95\%$ band for $n=3$. Right: median position error. The
 filter converges, but its average NEES first enters the band at step
 $\cnum{nbneesband}$, and stays under the upper edge of the band only from
 step $\cnum{nbneesbelowhi}$: until then its covariance claims more
-precision than it has, by a factor of about $\cnum{nbneesone}/3$ at the
-first update.}
+precision than it has: at the first update the squared errors, in units of
+that covariance, are on average about $\cnum{nbneesone}/3$ times too large.}
 \label{fig:ekftransient}
 \end{figure}
 
 The mechanism has three steps.
 \begin{enumerate}[nosep]
-  \item The Jacobian $H$ is evaluated at the estimate $\bx$, which is tens
-    of units and up to a radian away from the truth. It describes how the
+  \item The Jacobian $H$ is evaluated at the estimate $\bx$, which can be tens
+    of units and more than a radian away from the truth. It describes how the
     measurement would change around the \emph{wrong} place.
-  \item The covariance update depends only on $H$ and $R$, not on the
+  \item The covariance update depends only on $\bar P$, $H$ and $R$, not on the
     measurement: in information form it adds $H\T R^{-1}H$
     (\cref{prop:information}), whatever the innovation. So the covariance
     shrinks as much as if the linear model were exact, as if the
     measurement had pinned the state down.
   \item The mean, meanwhile, has moved along a straight line computed
-    from the wrong slopes, and has only gone part of the way to the truth.
+    from the wrong slopes. It stops short of the truth, or beyond it, or
+    beside it, at a distance that the covariance does not account for.
 \end{enumerate}
 The filter now claims a small uncertainty around an estimate that is still
 far off. The next update, with its small $\bar P$, gives the new
@@ -452,21 +471,26 @@ solution.
 \begin{proposition}{EKF and iterated EKF updates are Gauss--Newton steps}%
   {gaussnewton}
 (Bell and Cathey, in the references; S\"arkk\"a and Svensson,
-Section~7.4.) The posterior mode of $\Normal(\x;\bx,\bar
-P)\,\Normal(\z;h(\x),R)$
+Section~7.4.) Let $\bar P\succ0$ and $R\succ0$. The posterior mode of
+$\Normal(\x;\bx,\bar P)\,\Normal(\z;h(\x),R)$
 minimises
 \[
   J(\x)=\tfrac12\norm{\x-\bx}_{\bar P}^2+\tfrac12\norm{\z-h(\x)}_R^2,
   \qquad\norm{\vect{e}}_A^2=\vect{e}\T A^{-1}\vect{e}.
 \]
-One Gauss--Newton step on $J$ from $\x^{(i)}$, with $H^{(i)}=\partial h/\partial
+One Gauss--Newton step on $J$ from a point $\x^{(i)}$ where $h$ is
+differentiable, with $H^{(i)}=\partial h/\partial
 \x(\x^{(i)})$, gives
 \begin{equation}\label{eq:iekf}
   \x^{(i+1)}=\bx+K^{(i)}\bigl(\z-h(\x^{(i)})-H^{(i)}(\bx-\x^{(i)})\bigr),\qquad
   K^{(i)}=\bar P{H^{(i)}}\T\bigl(H^{(i)}\bar P{H^{(i)}}\T+R\bigr)^{-1}.
 \end{equation}
-From $\x^{(0)}=\bx$, the first step is exactly the EKF update. Iterating to
-convergence is the \emph{iterated} EKF.
+From $\x^{(0)}=\bx$, the first step is exactly the EKF update of the mean.
+Iterating until the steps are negligible is the \emph{iterated} EKF; it
+reports the covariance $(I-K^{(i)}H^{(i)})\bar P$ computed at the last point.
+If the iterates converge to a point near which $\partial h/\partial\x$ is
+continuous, the gradient of $J$ vanishes there. (As in \cref{def:ekf}, the
+differences of bearings and of headings are wrapped.)
 \end{proposition}
 
 \begin{proof}
@@ -505,24 +529,50 @@ which is
 \eqref{eq:iekf}. With $\x^{(0)}=\bx$, $\vect r^{(0)}=\z-h(\bx)=\y$, and the
 step is
 the EKF update $\bx+K\y$.
+
+\emph{The limit.} At $\x=\x^{(i)}$, the vector
+$\vect r^{(i)}-H^{(i)}(\x-\bx)$ is $\z-h(\x^{(i)})$, so the gradient of $J_i$
+at $\x^{(i)}$ is
+$\bar P^{-1}(\x^{(i)}-\bx)-{H^{(i)}}\T R^{-1}\bigl(\z-h(\x^{(i)})\bigr)
+=\nabla J(\x^{(i)})$. The gradient of $J_i$ is affine and vanishes at
+$\x^{(i+1)}$, so
+\[
+  \nabla J(\x^{(i)})=-\bigl(\bar P^{-1}+{H^{(i)}}\T R^{-1}H^{(i)}\bigr)
+  (\x^{(i+1)}-\x^{(i)}) .
+\]
+If $\x^{(i)}$ converges, the steps $\x^{(i+1)}-\x^{(i)}$ tend to $\vect0$ and
+the matrix stays bounded; hence $\nabla J$ vanishes at the limit.
 \end{proof}
 
 \begin{inwords}
-The EKF update is one step of an optimiser on the right cost function,
+The EKF update is one step of an optimiser on the cost $J$,
 stopped after the first iteration. When the estimate is far from the
 truth, one step is not enough; iterating, with re-linearisation at each
-step, gets closer to the posterior mode when it converges. Gauss--Newton
-without step control need not converge (Exercise~\ref{ex:gndiverge}).
-With a line search whose step lengths satisfy the Wolfe conditions, it
-converges to a stationary point under a full-rank condition on the
-Jacobians (Nocedal and Wright, Section~10.3, Theorem~10.1, in the
-references); S\"arkk\"a and Svensson, Section~7.5, describe iterated EKFs
-with such step control. That mode is the one of the Gaussian predicted
-belief times
+step, leads, when it converges, to a point where $J$ is stationary. This is
+the posterior mode if $J$ has no other stationary point; otherwise it can also
+be another one, a local minimum for instance. That mode is the one of the
+\emph{Gaussian} predicted belief times
 the likelihood. This is also the bridge to
 modern SLAM, which solves the same least-squares problem for a whole
 trajectory at once (Chapter~\ref{ch:choosing}).
 \end{inwords}
+
+\paragraph{Does it converge?} Gauss--Newton
+without step control need not converge (Exercise~\ref{ex:gndiverge}).
+With a line search whose step lengths satisfy the Wolfe conditions, the
+gradient of $J$ tends to $\vect0$, under three hypotheses (Nocedal and Wright,
+Section~10.3, Theorem~10.1, in the
+references): the set where $J$ is at most $J(\x^{(0)})$ is bounded; the
+residuals have Lipschitz-continuous derivatives near this set; and the
+singular values of their Jacobian stay above a positive constant there.
+The prior term of $J$ provides the first and the third. With
+$\bar P=LL\T$, the residuals of this term are the coordinates of
+$L^{-1}(\x-\bx)$; their Jacobian $L^{-1}$ is constant and invertible, and
+$J(\x)\ge\tfrac12\norm{L^{-1}(\x-\bx)}^2$ tends to infinity with $\norm\x$.
+The second one fails for a range and a bearing at the landmark itself, where
+$h$ is not differentiable, and where a wrapped difference jumps.
+S\"arkk\"a and Svensson, Section~7.5, describe
+iterated EKFs with step control.
 
 \paragraph{A caution about the mode.} The mode is often called ``the most
 probable pose''. This is a manner of speaking: the probability of any
@@ -566,8 +616,8 @@ linear multiplies the density by the same factor everywhere and moves no
 maximum; the pose is always written $(p^x,p^y,\theta)$; and for a Gaussian
 the mode is the mean. It matters when a distribution is far from Gaussian.
 For the bent cloud of \cref{fig:ekfbanana}, the mean is at $3.76$ along
-the heading, inside the bend, while the density of the end positions is
-highest near $3.9$, just inside the arc of radius $s$. (In the polar
+the heading, inside the bend, while the density of the end positions has its
+peak near $3.9$, just inside the arc of radius $s$. (In the polar
 coordinates $(d,\varphi)$ the density is Gaussian; on the lawn it is
 divided by $d$, the factor of the change to polar coordinates, which pulls
 its maximum in, as in the example above. Along the intended heading
@@ -575,7 +625,11 @@ the polar density is proportional to $e^{-(d-s)^2/(2\sigma_s^2)}$, so
 the density on the lawn is proportional to
 $e^{-(d-s)^2/(2\sigma_s^2)}/d$; the derivative of its logarithm,
 $-(d-s)/\sigma_s^2-1/d$, vanishes when $d^2-sd+\sigma_s^2=0$, at
-$d=\tfrac12(s+\sqrt{s^2-4\sigma_s^2})=\tfrac12(4+\sqrt{16-1.44})=3.91$.)
+$d=\tfrac12(s+\sqrt{s^2-4\sigma_s^2})=\tfrac12(4+\sqrt{16-1.44})=3.91$. The
+other root, $d=0.09$, is a minimum. Closer to the start the factor $1/d$ even
+makes the density tend to infinity, but the robot ends there with a
+probability below $10^{-10}$: a density can be very high where there is
+almost no probability.)
 The mode and the mean are different points, and neither is ``the''
 answer.
 
@@ -585,7 +639,8 @@ answer.
 So far the sensor has said which landmark it saw. When it does not, the
 EKF must decide, before it can update, which landmark produced each
 measurement $\z_k$. The standard choice is \emph{maximum-likelihood}
-(nearest-neighbour) association: for each candidate $j$, compute the
+association, a form of nearest-neighbour association: for each candidate
+$j$, compute the
 innovation $\y_{kj}=\z_k-h_j(\bx)$ (bearing wrapped) and its covariance
 $S_j=H_j\bar PH_j\T+R_1$, and choose
 \[
@@ -603,10 +658,23 @@ for a two-dimensional $\y$, using $\det(2\pi S)=(2\pi)^2\det S$. The
 largest likelihood is the smallest value of this expression, and the
 constant $2\log(2\pi)$ does not change which $j$ is chosen. The quantity $\y\T
 S^{-1}\y$ is the squared
-\emph{Mahalanobis distance}: the size of the innovation counted in
-standard deviations. For the right landmark and a consistent filter it
+\emph{Mahalanobis distance}: the square of the size of the innovation counted
+in
+standard deviations. Taking the smallest Mahalanobis distance alone, without
+the term $\log\det S_j$, is not the same rule: it favours the landmarks whose
+prediction is vague, for which every innovation is small in units of $S_j$.
+In one dimension, take the innovations $2$ with $S_1=1$ and $5$ with
+$S_2=25$. The squared distances are $4$ and $25/25=1$, so the second candidate
+is nearer; but with the other term they become $4+\ln1=4$ and
+$1+\ln25=4.22$, and the first candidate is the more likely one.
+Two simplifications remain. Every landmark is taken as equally likely to be
+seen before the reading, and each reading is treated by itself, so that two
+readings of one step can be given the same landmark.
+
+For the right landmark and a consistent filter the squared distance
 follows a $\chi^2_2$ distribution (this is the NIS of
-\cref{ch:kalman}). A \emph{gate} therefore rejects the measurement when
+\cref{ch:kalman}), up to the error of the linearisation. A \emph{gate}
+therefore rejects the measurement when
 even the best squared Mahalanobis distance exceeds a high quantile of
 $\chi^2_2$: such a measurement is too surprising to come from any known
 landmark. (The implementation of this book does not gate.)
@@ -619,8 +687,17 @@ landmark closest to that point (closest in the sense of the criterion
 above, which also weighs by $S_j$). If the estimated position is off, that
 point is off by the same amount; an error $\Delta\theta$ on the heading
 adds a displacement of about $r\,\Delta\theta$, the measurement being
-turned about the estimate. Once the error exceeds about half the spacing
-between landmarks, the nearest landmark is the wrong one.
+turned about the estimate. Let $\vect e$ be the total displacement of the
+point, $\bell_1$ the landmark seen and $\bell_2$ another one. In plain
+distances, the point $\bell_1+\vect e$ is closer to $\bell_2$ when
+\[
+  \norm{\bell_1+\vect e-\bell_2}^2-\norm{\vect e}^2
+  =\norm{\bell_2-\bell_1}^2-2\,\vect e\T(\bell_2-\bell_1)<0,
+\]
+that is, when the component of $\vect e$ towards $\bell_2$ exceeds half the
+spacing $\norm{\bell_2-\bell_1}$. So a displacement smaller than half the
+spacing changes nothing; a larger one can make the nearest landmark the wrong
+one. With the distances weighed by $S_j$ the limit is only roughly the same.
 
 \begin{figure}[ht]
 \centering
@@ -651,16 +728,19 @@ between landmarks, the nearest landmark is the wrong one.
   \draw[<->,black!60] ($(T)+(0,-1.0)$) -- ($(E)+(0,-1.0)$)
     node[pos=0.5,below,font=\small] {error of the estimate};
 \end{tikzpicture}
-\caption{Why nearest-neighbour association fails when the estimate is far
+\caption{How nearest-neighbour association fails when the estimate is far
 off. The robot sees landmark 1 (green arrow). The filter attaches the same
 relative measurement to its estimated position (blue arrow) and lands at
 the blue circle, which is closer to landmark 2. It concludes that it has
 seen landmark 2.}
 \label{fig:nnfail}
 \end{figure}
- The update then pulls the estimate \emph{further} in the wrong
-direction and shrinks its covariance, which makes the next wrong
-association even more likely. In the showdown of Chapter~\ref{ch:choosing}, an
+In this situation the update pulls the estimate \emph{further} in the wrong
+direction: the position from which landmark 2 would give the reading is the
+true position shifted by $\bell_2-\bell_1$, which is farther from the truth
+than the estimate is. The update also shrinks the covariance, so the next
+readings have less power to correct the error, and the wrong association tends
+to be repeated. In the showdown of Chapter~\ref{ch:choosing}, an
 EKF with
 nearest-neighbour association loses the robot in $\cnum{sdassocuncekf}$
 uncertain starts out of eight and in $\cnum{sdassockidekf}$ kidnappings out
@@ -677,9 +757,10 @@ $\pm2\sigma$ bands, and reproduces \cref{fig:arc,fig:ekftransient}.
 \begin{mower}
 A mower is most uncertain when it matters most: after start-up, after a
 long stretch without fixes (under a tree, along a wall), or after it has
-been moved by hand. Those are exactly the moments when the EKF is
-over-confident. A practical system watches the NIS of
-\cref{ch:kalman}; when it leaves its band, the EKF is re-initialised from a
+been moved by hand. Those are the moments when the updates that follow can
+make the EKF over-confident. A practical system watches the NIS of
+\cref{ch:kalman}; when the NIS stays above its band, the EKF is re-initialised
+from a
 more robust estimator, for instance a particle filter or a GNSS fix.
 \end{mower}
 
@@ -691,17 +772,17 @@ more robust estimator, for instance a particle filter or a GNSS fix.
     through the true models $f$ and $h$; the covariance goes through their
     Jacobians $F$, $V$ and $H$, evaluated at the current estimate.
   \item Linearisation ignores curvature. The mean of a curved function is
-    not the function of the mean: the EKF's prediction is biased, by
-    $\tfrac12\tr(\nabla^2g\,\Sigma)$ to leading order, and its covariance
-    is too thin.
+    not the function of the mean: the EKF's prediction misses the term
+    $\tfrac12\tr(\nabla^2g\,\Sigma)$, the leading one, and its covariance
+    can be much too small in some directions.
   \item When the uncertainty is small the EKF is accurate, honest and
-    cheap. After a very uncertain start it is over-confident: the
+    cheap. After a very uncertain start it is typically over-confident: the
     Jacobians are computed at the wrong place.
   \item The EKF update is one Gauss--Newton step on a least-squares cost;
-    iterating it (the iterated EKF), when it converges, gets closer to the
-    posterior mode.
+    iterating it (the iterated EKF), when it converges, leads to a stationary
+    point of this cost, in good cases the posterior mode.
   \item With unidentified landmarks the EKF must choose one association
-    per measurement. A wrong choice is reinforced by the update, and the
+    per measurement. A wrong choice can be reinforced by the update, and the
     filter can lose the robot for good.
 \end{enumerate}
 
@@ -843,7 +924,8 @@ $e^{-x/2}$, so the $99\%$ quantile is the $x$ with $e^{-x/2}=0.01$:
   x=-2\log0.01=2\log100=9.21 .
 \]
 The gate rejects the correct measurements whose distance exceeds $9.21$:
-$1\%$ of them.
+$1\%$ of them (up to the error of the linearisation, which makes the
+innovation of an EKF only approximately Gaussian).
 
 \emph{An $S$ ten times too small.} The filter computes the distance with
 $S$, but the true innovation covariance is $10S$. Then $\y=\sqrt{10}\,

@@ -168,7 +168,7 @@ cost per step & $O(n^3)$ & $O(n^3)$ & $O(n^3)$, $2n+1$ points &
 \begin{inwords}
 Use the EKF when the belief is roughly Gaussian and the models are smooth;
 check its Jacobians by finite differences. Use the UKF when the
-uncertainty is large compared with the curvature of the models, or when
+models bend over the region where the state probably is, or when
 the Jacobians are painful. Use the particle filter when the belief can be
 multimodal (global localisation, ambiguous or unidentified landmarks,
 kidnapping) and the state is low-dimensional. Whatever the filter,
