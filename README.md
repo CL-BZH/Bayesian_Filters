@@ -67,7 +67,7 @@ with the non-linearity, and the particle filter when the belief can be multimoda
 ```bash
 pip install -r requirements.txt
 jupyter lab notebooks/          # the notebooks add the repo root to sys.path themselves
-python -m pytest                # 21 tests: Jacobians, unscented transform, filter accuracy and consistency
+python -m pytest                # 22 tests: Jacobians, unscented transform, filter accuracy and consistency
 make book                       # compiles book/main.pdf (needs a TeX Live install with latexmk)
 make essentials                 # compiles book/essentials.pdf, the summary volume
 ```

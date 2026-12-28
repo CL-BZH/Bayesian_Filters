@@ -46,8 +46,9 @@ class GridFilter(Filter):
         if heading is not None:
             self.heading = heading
         step, h = u[0], self.heading
-        # shift (in cells; rows are y, columns are x); mass leaving the lawn is lost
-        shifted = ndimage.shift(self.belief, (step * np.sin(h) / self.cell, step * np.cos(h) / self.cell), order=1, mode="constant")
+        # shift (in cells; rows are y, columns are x); mass leaving the lawn is lost.  "grid-constant" shares the
+        # mass of a border cell like that of any other cell; "constant" would empty the border cells
+        shifted = ndimage.shift(self.belief, (step * np.sin(h) / self.cell, step * np.cos(h) / self.cell), order=1, mode="grid-constant")
         # blur: along-track step noise + across-track compass noise, isotropic approximation
         sigma = np.hypot(self.sigma_step, step * self.sigma_compass) / self.cell
         blurred = ndimage.gaussian_filter(shifted, sigma=max(sigma, 0.3), mode="constant")

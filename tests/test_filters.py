@@ -1,5 +1,6 @@
 import numpy as np
 import pytest
+from scipy import ndimage
 
 from bayesian_filters import (
     EKF,
@@ -150,6 +151,20 @@ def test_systematic_resampling_counts():
     idx = systematic_resample(np.repeat(w, 250) / 250, rng)
     counts = np.bincount(idx // 250, minlength=4)
     assert np.all(np.abs(counts - 1000 * w) <= 1)
+
+
+def test_grid_shift_shares_the_mass_of_border_cells(world):
+    """A move of 0.7 cell to the right leaves 0.3 of its mass in every cell, also in the first column."""
+    g = GridFilter(world, cell=4.0)
+    g.belief = np.zeros_like(g.belief)
+    row = g.belief.shape[0] // 2
+    g.belief[row, 0] = 1.0
+    g.predict(np.array([2.8, 0.0]), heading=0.0)
+    expected = np.zeros_like(g.belief)
+    expected[row, 0], expected[row, 1] = 0.3, 0.7
+    sigma = max(np.hypot(g.sigma_step, 2.8 * g.sigma_compass) / g.cell, 0.3)
+    expected = ndimage.gaussian_filter(expected, sigma=sigma, mode="constant")
+    np.testing.assert_allclose(g.belief, expected / expected.sum(), atol=1e-12)
 
 
 def test_grid_filter_localises(world, run):
