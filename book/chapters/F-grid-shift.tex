@@ -114,11 +114,9 @@ $j-k$ and $f$ of the mass of the cell $j-k-1$,
   b'_j=(1-f)\,b_{j-k}+f\,b_{j-k-1}.
 \]
 (This is what is called linear interpolation; the code calls
-\code{scipy.ndimage.shift} with \code{order=1}.) Below, the whole number
-$k$ plays no role, since moving by whole cells changes neither the
-spread nor the displacement beyond the whole $k$ cells, so the examples take
-$k=0$.
-
+\code{scipy.ndimage.shift} with \code{order=1}.) Moving by the $k$ whole
+cells only adds $k$ to every position; it spreads nothing. The rest of this
+section is about the fraction $f$, so the examples take $k=0$.
 
 \emph{The mean is right.} Follow the mass of one cell $i$, with $k=0$.
 After the sharing it sits at the cell $i$, with the probability $1-f$,
@@ -345,9 +343,13 @@ variance $f_x(1-f_x)$\,cell$^2$ along $x$. In the same way, along $y$,
 the bottom row receives
 $(1-f_x)(1-f_y)+f_x(1-f_y)=1-f_y$, a strip of width $1$ and height
 $1-f_y$ (\cref{fig:gs2d}c), the top row receives $f_y$, and the sharing
-adds the variance $f_y(1-f_y)$\,cell$^2$ along $y$. Each share is the product
-of its share along $x$ and its share along $y$, so the two coins $S_x$ and
-$S_y$ are independent: the sharing adds no covariance between $x$ and $y$.
+adds the variance $f_y(1-f_y)$\,cell$^2$ along $y$.
+
+In place of the coin $S$ of \cref{sec:gs-1d} there are now two: $S_x$, for a
+move to the right column, and $S_y$, for a move to the top row. By the table,
+the probability of each pair of values is a product, for example
+$\Pr(S_x=1,S_y=1)=f_xf_y=\Pr(S_x=1)\Pr(S_y=1)$; therefore the two coins are
+independent, and the sharing adds no covariance between $x$ and $y$.
 
 \emph{The example of \cref{sec:gs-problem}.} For the step at $30^\circ$,
 $f_x=0.87$ and $f_y=0.5$, and each prediction adds the variances
@@ -525,4 +527,6 @@ negative by $0.13$ per step: the belief is ahead of the robot. At step 4
 it would be ahead by more than half a cell if it moved, so the nearest
 whole number of $0.48$ is $0$: the belief waits, and the leftover becomes
 positive. Since the belief always moves by whole cells, its mass is never
-shared, and the sharing adds no spread.
+shared, and the sharing adds no spread. The price is the leftover: at each step
+the belief is misplaced by up to half a cell along each axis, whereas with
+sharing its mean is right. The grid filter of the package uses sharing.
