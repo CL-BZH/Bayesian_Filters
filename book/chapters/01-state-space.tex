@@ -1259,26 +1259,36 @@ $b$ to $a$ (orange): $-0.063$\,rad, a small clockwise turn.}
 \end{figure}
 
 \begin{lemma}{Angle differences}{wrap}
-For angles $a,b$, $\wrap(a-b)$ is the signed rotation of smallest
-magnitude that takes $b$ to $a$ (for opposite directions $\pi$ and $-\pi$
-tie, and $\wrap$ gives $-\pi$), and
-$\wrap(a-b)=\wrap(\wrap(a)-\wrap(b))$. The plain difference $a-b$ of two
-wrapped angles differs from $\wrap(a-b)$ by $0$, $2\pi$ or $-2\pi$, and all
-three cases occur.
+Let $a$ and $b$ be angles.
+\begin{enumerate}[label=(\roman*),nosep]
+  \item $\wrap(a-b)$ is the signed rotation of smallest magnitude that
+    takes $b$ to $a$. (For opposite directions the rotations $\pi$ and
+    $-\pi$ tie, and $\wrap$ gives $-\pi$.)
+  \item $\wrap(a-b)=\wrap(\wrap(a)-\wrap(b))$.
+  \item If $a$ and $b$ are already wrapped, the plain difference $a-b$
+    differs from $\wrap(a-b)$ by $0$, $2\pi$ or $-2\pi$, and all three
+    cases occur.
+\end{enumerate}
 \end{lemma}
 
 \begin{proof}
-The rotations taking $b$ to $a$ are $a-b+2\pi k$, $k\in\mathbb{Z}$; exactly
-one lies in $[-\pi,\pi)$, and it has the smallest magnitude (up to the tie
-at $\pm\pi$): every other one differs from it by a non-zero multiple of
-$2\pi$, so its magnitude is at least $2\pi-\pi=\pi$. Since $\wrap(a)-a$ and
-$\wrap(b)-b$ are multiples of $2\pi$,
-so is their difference, which $\wrap$ removes. For the last claim, let
-$a,b\in[-\pi,\pi)$. Then $-2\pi<a-b<2\pi$ and $-\pi\le\wrap(a-b)<\pi$, so
-$(a-b)-\wrap(a-b)$ is a multiple of $2\pi$ strictly between $-3\pi$ and
-$3\pi$: it is $-2\pi$, $0$ or $2\pi$. The value $0$ occurs for $a=b$. For
-$a=3.10$ and $b=-3.12$, $a-b=6.22$ whereas $\wrap(a-b)=-0.063$, a
-difference of $2\pi$; exchanging $a$ and $b$ gives $-2\pi$.
+(i) The rotations that take $b$ to $a$ are $a-b+2\pi k$ with
+$k\in\mathbb{Z}$. Exactly one of them lies in $[-\pi,\pi)$, namely
+$\wrap(a-b)$; its magnitude is at most $\pi$. Every other one differs from
+it by a non-zero multiple of $2\pi$, so has a magnitude of at least
+$2\pi-\pi=\pi$. Equality needs the two rotations $-\pi$ and $\pi$: this is
+the tie.
+
+(ii) Both $\wrap(a)-a$ and $\wrap(b)-b$ are multiples of $2\pi$, so
+$\wrap(a)-\wrap(b)$ and $a-b$ differ by a multiple of $2\pi$. Two numbers
+that differ by a multiple of $2\pi$ have the same $\wrap$.
+
+(iii) Since $a,b\in[-\pi,\pi)$, we have $-2\pi<a-b<2\pi$. Moreover
+$-\pi\le\wrap(a-b)<\pi$. Subtracting, $(a-b)-\wrap(a-b)$ is strictly
+between $-3\pi$ and $3\pi$; it is a multiple of $2\pi$, so it is $-2\pi$,
+$0$ or $2\pi$. The value $0$ occurs for $a=b$. For $a=3.10$ and $b=-3.12$,
+$a-b=6.22$ whereas $\wrap(a-b)=-0.063$, a difference of $2\pi$; exchanging
+$a$ and $b$ gives $-2\pi$.
 \end{proof}
 
 \paragraph{The direction of a vector: atan2.} The second function goes the
@@ -1292,34 +1302,11 @@ $\theta\in(-\pi,\pi]$ such that
   x=r\cos\theta,\qquad y=r\sin\theta,\qquad r=\sqrt{x^2+y^2}.
 \]
 It is the angle from the positive $x$-axis to the vector $(x,y)$, counted
-anticlockwise. Note the order of the arguments: $y$ first.
+anticlockwise (negative when the vector points below the axis). Note the
+order of the arguments: $y$ first.
 \end{definition}
 
-\begin{lemma}{atan2 is well defined}{atan2}
-For $(x,y)\neq(0,0)$ there is exactly one $\theta\in(-\pi,\pi]$ with
-$x=r\cos\theta$ and $y=r\sin\theta$, and it is given by the five cases of
-\eqref{eq:atan2cases} below.
-\end{lemma}
-
-\begin{proof}
-The point $(x/r,y/r)$ lies on the unit circle, since
-$(x/r)^2+(y/r)^2=1$. The map $\theta\mapsto(\cos\theta,\sin\theta)$ sends
-$(-\pi,\pi]$ one to one onto the unit circle: it covers the circle, and two
-angles with the same cosine and sine differ by a multiple of $2\pi$, which
-in an interval of length $2\pi$ open at one end forces them to be equal. So
-exactly one $\theta$ works. It remains to check that each case of
-\eqref{eq:atan2cases} gives an angle in $(-\pi,\pi]$ with the right cosine
-and sine. Write $\alpha=\arctan(y/x)\in(-\pi/2,\pi/2)$ when $x\neq0$; then
-$\cos\alpha>0$ and $\tan\alpha=y/x$, so $(\cos\alpha,\sin\alpha)$ is
-$(x,y)/r$ if $x>0$ and $-(x,y)/r$ if $x<0$ (two unit vectors with the slope
-$y/x$, the one with a positive first coordinate). If $x>0$, $\theta=\alpha$
-works. If $x<0$, adding or subtracting $\pi$ changes the signs of the
-cosine and the sine, so $\alpha\pm\pi$ has the cosine and sine of
-$(x,y)/r$. For $y\ge0$, $\alpha=\arctan(y/x)\in(-\pi/2,0]$ and
-$\alpha+\pi\in(\pi/2,\pi]$; for $y<0$, $\alpha\in(0,\pi/2)$ and
-$\alpha-\pi\in(-\pi,-\pi/2)$: both in $(-\pi,\pi]$. If $x=0$, then
-$y=\pm r$, and $\theta=\pm\pi/2$ gives $\cos\theta=0$ and $\sin\theta=\pm1$.
-\end{proof}
+That there is exactly one such angle is proved in \cref{lem:atan2} below.
 
 Why not simply $\arctan(y/x)$? Because the quotient forgets too much. The
 vectors $(x,y)$ and $(-x,-y)$ point in opposite directions but have the
@@ -1373,6 +1360,44 @@ answer by $\pi$.}
 \label{fig:atan2}
 \end{figure}
 
+\begin{lemma}{atan2 is well defined}{atan2}
+For $(x,y)\neq(0,0)$ and $r=\sqrt{x^2+y^2}$ there is exactly one
+$\theta\in(-\pi,\pi]$ with $x=r\cos\theta$ and $y=r\sin\theta$, and it is
+given by the five cases of \eqref{eq:atan2cases}.
+\end{lemma}
+
+\begin{proof}
+\emph{Exactly one angle.} The point $(x/r,y/r)$ lies on the unit circle,
+since $(x/r)^2+(y/r)^2=1$. Every point of the unit circle is
+$(\cos\theta,\sin\theta)$ for some angle $\theta$, and two angles have the
+same cosine and the same sine exactly when they differ by a multiple of
+$2\pi$. Among the angles that differ by multiples of $2\pi$, exactly one
+lies in $(-\pi,\pi]$, an interval of length $2\pi$ with one of its ends.
+Hence exactly one $\theta\in(-\pi,\pi]$ works.
+
+It remains to see that each case of \eqref{eq:atan2cases} gives an angle of
+$(-\pi,\pi]$ with the cosine $x/r$ and the sine $y/r$.
+
+\emph{The cases $x\neq0$.} Let
+$\alpha=\arctan(y/x)\in(-\pi/2,\pi/2)$. Then $\cos\alpha>0$ and
+$\tan\alpha=y/x$, so $(\cos\alpha,\sin\alpha)$ is the unit vector of slope
+$y/x$ whose first coordinate is positive.
+\begin{itemize}[nosep]
+  \item If $x>0$, this vector is $(x/r,y/r)$: $\theta=\alpha$ works.
+  \item If $x<0$, it is $(-x/r,-y/r)$. Adding $\pi$ to an angle, or
+    subtracting $\pi$ from it, changes the signs of its cosine and of its
+    sine, so $\alpha+\pi$ and $\alpha-\pi$ both have the cosine $x/r$ and
+    the sine $y/r$. The one in $(-\pi,\pi]$ depends on the sign of $y$. If
+    $y\ge0$, then $y/x\le0$, $\alpha\in(-\pi/2,0]$ and
+    $\alpha+\pi\in(\pi/2,\pi]$. If $y<0$, then $y/x>0$,
+    $\alpha\in(0,\pi/2)$ and $\alpha-\pi\in(-\pi,-\pi/2)$.
+\end{itemize}
+
+\emph{The cases $x=0$.} Then $r=\abs y$, and $\theta=\pi/2$ (if $y>0$) or
+$\theta=-\pi/2$ (if $y<0$) gives $\cos\theta=0=x/r$ and
+$\sin\theta=\pm1=y/r$.
+\end{proof}
+
 The value of $\operatorname{atan2}$ lies in $(-\pi,\pi]$ and that of
 $\wrap$ in $[-\pi,\pi)$. The two intervals differ only at the single
 direction pointing along the negative $x$-axis, and the sensor model below
@@ -1380,7 +1405,6 @@ applies $\wrap$ to the result, which settles it.
 
 \subsection{Averaging angles: the circular mean}
 \label{sec:circular}
-
 
 A filter often needs the average of several angles: the mean heading of
 a cloud of particles (\cref{ch:particle}), or of the sigma points of the
@@ -1401,23 +1425,11 @@ and its direction is the \emph{circular mean}
 \[
   \bar\theta=\operatorname{atan2}(S,C),
 \]
-defined when $(C,S)\neq(0,0)$ (\cref{def:atan2}).
-
-The length $\varrho=\sqrt{C^2+S^2}$ of the sum says how much the circular
-mean can be trusted, when the weights are non-negative and not all zero.
-The sum of the vectors is at most as long as the sum of their lengths, so,
-the unit vectors having the lengths $w_j\ge0$ once weighted,
-$\varrho\le\sum_jw_j$, with equality only when all the angles with
-a positive weight are the same direction. The ratio
-$\varrho/\sum_jw_j$, between $0$ and $1$, therefore measures how
-concentrated the angles are. Near $1$ they point nearly the same way, and
-the circular mean summarises them well. Near $0$ the vectors largely
-cancel, and the mean is the direction of a short vector, which a small
-change of the angles can turn completely. At $0$ the mean is not
-defined. This happens even with non-negative weights: two equal weights
-at the opposite headings $0$ and $\pi$ give $C=\tfrac12(1-1)=0$ and
-$S=0$, and so do equal weights at headings spread evenly over the circle
-(Exercise~\ref{ex:circmean}).
+defined when $(C,S)\neq(0,0)$ (\cref{def:atan2}). For the headings $3.1$ and
+$-3.1$ with the weights $\tfrac12$, $C=\cos3.1=-0.999$ and
+$S=\tfrac12(\sin3.1-\sin3.1)=0$: the circular mean is
+$\operatorname{atan2}(0,-0.999)=\pi$, the direction between the two
+headings.
 
 \begin{figure}[ht]
 \centering
@@ -1443,6 +1455,27 @@ opposite way (red). Adding the two unit vectors and taking the direction
 of the sum gives the circular mean (green), between the two headings.}
 \label{fig:circmean}
 \end{figure}
+
+\emph{How much the circular mean can be trusted.} Let the weights be
+non-negative and not all zero. The length $\varrho=\sqrt{C^2+S^2}$ of the
+sum answers the question. The weighted vectors
+$w_j(\cos\theta_j,\sin\theta_j)$ have the lengths $w_j$, and a sum of
+vectors is at most as long as the sum of their lengths (triangle
+inequality). So $\varrho\le\sum_jw_j$, with equality only when all the
+angles with a positive weight are the same direction. The ratio
+$\varrho/\sum_jw_j$, between $0$ and $1$, therefore measures how
+concentrated the angles are.
+\begin{itemize}[nosep]
+  \item Near $1$, they point nearly the same way, and the circular mean
+    summarises them well. For $3.1$ and $-3.1$ above, the ratio is $0.999$.
+  \item Near $0$, the vectors largely cancel, and the mean is the direction
+    of a short vector, which a small change of the angles can turn
+    completely.
+  \item At $0$, the mean is not defined. Two equal weights at the opposite
+    headings $0$ and $\pi$ give $C=\tfrac12(1-1)=0$ and $S=0$, and so do
+    equal weights at headings spread evenly over the circle
+    (Exercise~\ref{ex:circmean}).
+\end{itemize}
 
 \emph{Why this deserves the name of a mean.} The ordinary weighted mean
 of numbers $\theta_j$, with weights of positive sum, is the number $m$ that
@@ -1635,11 +1668,16 @@ a noise $\vv_{t,j}$ with standard deviations $\sigma_r$ on the range and
 $\sigma_\phi$ on the bearing; the subscript of $R_1$ recalls that it is the
 covariance of the reading of \emph{one} landmark. In the simulations
 $\sigma_r=5$ and $\sigma_\phi=0.05$\,rad (about $3^\circ$).
-Strictly, a wrapped Gaussian error $e\in[-\pi,\pi)$ has the density
-$\sum_{k\in\mathbb Z}\Normal(e+2\pi k;0,\sigma_\phi^2)$. The filters keep
-only the term $k=0$: in the others $\abs{e+2\pi k}\ge\pi$, so with
-$\sigma_\phi=0.05$ each has an exponent of at most
-$-\pi^2/(2\sigma_\phi^2)\approx-1974$.
+
+\Needspace{9\baselineskip}
+\begin{example}{One reading}{onereading}
+The robot is at $\p=(2,1)$ with heading $\theta=\pi/6$ ($30^\circ$), and a
+landmark stands at $\bell=(5,5)$. Then $\vect d=(3,4)$, so the range is
+$\norm{\vect d}=\sqrt{9+16}=5$. The landmark lies in the direction
+$\operatorname{atan2}(4,3)=0.927$\,rad ($53.1^\circ$) on the lawn, so its
+bearing is $0.9273-0.5236=0.404$\,rad ($23.1^\circ$): the robot sees it
+$23^\circ$ to its left. Without noise the sensor returns $(5,\,0.404)$.
+\end{example}
 
 \paragraph{The same $R_1$ for every landmark.} The covariance $R_1$ depends
 neither on the landmark nor on the pose: every range is read with the same
@@ -1648,10 +1686,7 @@ $\sigma_\phi$, whatever the distance. This is a choice of the model, made
 to keep it simple. It is close to a lidar, which times a light pulse and
 whose range error changes little with the distance. For other sensors (a
 stereo camera, for example) the range error grows with the distance, and
-$R_1$ would become a function of the pose. The Gaussian range error is an
-approximation too, good when the landmark is many $\sigma_r$ away: from a
-landmark at a distance of one or two $\sigma_r$ the model sometimes returns
-a negative range, which no real sensor does.
+$R_1$ would become a function of the pose.
 
 A constant $R_1$ does not mean that all landmarks are equally informative,
 because $R_1$ is constant in the coordinates (range, bearing), not on the
@@ -1711,15 +1746,23 @@ for the far landmark $\bell_2$.}
 \label{fig:rbgeom}
 \end{figure}
 
-\Needspace{9\baselineskip}
-\begin{example}{One reading}{onereading}
-The robot is at $\p=(2,1)$ with heading $\theta=\pi/6$ ($30^\circ$), and a
-landmark stands at $\bell=(5,5)$. Then $\vect d=(3,4)$, so the range is
-$\norm{\vect d}=\sqrt{9+16}=5$. The landmark lies in the direction
-$\operatorname{atan2}(4,3)=0.927$\,rad ($53.1^\circ$) on the lawn, so its
-bearing is $0.9273-0.5236=0.404$\,rad ($23.1^\circ$): the robot sees it
-$23^\circ$ to its left. Without noise the sensor returns $(5,\,0.404)$.
-\end{example}
+\paragraph{Where the Gaussian noise is itself an approximation.} There are
+two such places, one for each component of the reading.
+\begin{itemize}[nosep]
+  \item \emph{The range.} A distance is never negative, but a Gaussian error
+    can make it so. From a landmark at a distance of one or two $\sigma_r$
+    the model sometimes returns a negative range, which no real sensor
+    does. The model is good when the landmark is many $\sigma_r$ away.
+  \item \emph{The bearing.} The reading is wrapped, so an error
+    $e\in[-\pi,\pi)$ is observed when the Gaussian error was $e$, but also
+    when it was $e+2\pi$, $e-2\pi$, and so on. The density of the wrapped
+    error is therefore the sum
+    $\sum_{k\in\mathbb Z}\Normal(e+2\pi k;0,\sigma_\phi^2)$. The filters
+    keep only the term $k=0$. The others need a Gaussian error of at least
+    half a turn, $\abs{e+2\pi k}\ge\pi$: with $\sigma_\phi=0.05$ this is
+    more than $62$ standard deviations, and the exponential in these terms
+    is at most $e^{-\pi^2/(2\sigma_\phi^2)}\approx e^{-1974}$.
+\end{itemize}
 
 \subsection{Other sensors, and which landmark is which}
 \label{sec:othersensors}
@@ -1728,7 +1771,9 @@ Two simpler sensors are used in Chapters~\ref{ch:bayes}
 and~\ref{ch:kalman}: a \emph{GPS-like position fix}
 $\z_t=\p_t+\vv_t$, $\vv_t\sim\Normal(\vect0,\sigma_{\mathrm{gps}}^2I)$, and
 a \emph{compass} $c_t=\wrap(\theta_t+\nu_t)$,
-$\nu_t\sim\Normal(0,\sigma_c^2)$.
+$\nu_t\sim\Normal(0,\sigma_c^2)$. In the simulations
+$\sigma_{\mathrm{gps}}=8$ on each coordinate and $\sigma_c=0.02$\,rad
+(about $1^\circ$).
 
 A last question is whether the sensor says \emph{which} landmark it saw.
 When it does (\emph{known data association}) the measurement is the
