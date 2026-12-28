@@ -17,7 +17,7 @@ solving that problem for the whole trajectory is the basis of modern SLAM.}
 The book's simulation runs each scenario over several seeds, with the
 range--bearing sensor for the EKF, the UKF and the particle filter. A
 filter is \emph{lost} when its median position error over the last 50
-steps exceeds 10 units; RMSE and NEES are measured after step 20.
+steps exceeds 10 units; RMSE and NEES are measured from step 20 on.
 \begin{tight}
   \item In \emph{tracking with identified landmarks}, the RMSE is
         $\cnum{sdekftrackrmse}$ for the EKF, $\cnum{sdukftrackrmse}$ for
@@ -50,8 +50,8 @@ results of a few runs in one world, not guarantees.
 \midrule
 needs & linear models & Jacobians & model evaluations &
   a likelihood to evaluate\\
-tracking & good & good, cheapest & good & good, about
-  $\cnum{sdpfcost}\times$ the cost\\
+tracking & good & good, cheaper than UKF and PF & good & good, about
+  $\cnum{sdpfcost}\times$ the cost of the EKF\\
 uncertain start & --- & converges, over-confident at first &
   converges, NEES close to $3$ after a few updates & no guess needed; slower,
   sometimes stuck for a while on a wrong spot\\

@@ -137,6 +137,10 @@ for name in ("KF", "EKF", "UKF", "PF"):
     for c, col in enumerate(("rmse", "nees", "ms"), start=1):
         SPECS.append((f"sd{name.lower()}track{col}", "06",
                       r"\n" + name + r"\s+" + NUM + r"\s+" + NUM + r"\s+" + NUM + r"\s+" + NUM + r"\s*\n", c))
+    # the notebook prints the fraction of the ten runs that are lost
+    SPECS.append((f"sd{name.lower()}tracklost", "06",
+                  r"\n" + name + r"\s+" + NUM + r"\s+" + NUM + r"\s+" + NUM + r"\s+" + NUM + r"\s*\n",
+                  lambda m: f"{10 * float(m.group(4)):.0f}"))
 SPECS += [
     ("sdukfcost", "06", r"relative to the EKF \(median over the runs\): UKF " + NUM, lambda m: f"{round((float(m.group(1)) - 1) * 10) * 10:.0f}"),
     ("sdukfratio", "06", r"relative to the EKF \(median over the runs\): UKF " + NUM, 1),
@@ -147,6 +151,9 @@ for name in ("EKF", "UKF", "PF"):
     for c, col in enumerate(("rmse", "nees"), start=1):
         SPECS.append((f"sd{name.lower()}unc{col}", "06",
                       r"\n" + name + r"\s+" + NUM + r"\s+" + NUM + r"\s+" + NUM + r"\s*(?:\n|$)", c))
+    SPECS.append((f"sd{name.lower()}unclost", "06",
+                  r"\n" + name + r"\s+" + NUM + r"\s+" + NUM + r"\s+" + NUM + r"\s*(?:\n|$)",
+                  lambda m: f"{10 * float(m.group(3)):.0f}"))
 _PFNEES = r"PF mean NEES \(after step 20\), run by run:((?:\s+" + NUM + r")+)"
 
 
@@ -183,10 +190,10 @@ for row, key in (("uncertain start", "unc"), ("kidnapped", "kid")):
     SPECS += [(f"sdassoc{key}ekf", "06", pat, 1), (f"sdassoc{key}pf", "06", pat, 3)]
 # notebook 07: the closed-loop table
 for name, key in (("dead reckoning", "dr"), ("KF", "kf"), ("EKF", "ekf"), ("UKF", "ukf"), ("PF", "pf")):
-    pat = r"(?:^|\n)" + name + r"\s+" + NUM + r"\s+" + NUM + r"\s+" + NUM + r"\s+\d+/10"
+    pat = r"(?:^|\n)" + name + r"\s+" + NUM + r"\s+" + NUM + r"\s+" + NUM + r"\s+(\d+)/10"
     one = ("{:.1f}",) if key == "dr" else ()
     SPECS += [(f"cl{key}ct", "07", pat, 1, *one), (f"cl{key}max", "07", pat, 2, "{:.1f}"),
-              (f"cl{key}rmse", "07", pat, 3, *one)]
+              (f"cl{key}rmse", "07", pat, 3, *one), (f"cl{key}left", "07", pat, 4)]
 SPECS += [
     ("clpath", "07", r"path length " + NUM + " units", 1),
     ("clsteps", "07", NUM + r" steps, distance to the path: RMS " + NUM + ", largest " + NUM, 1),

@@ -18,7 +18,7 @@ numbers measure a different sensor suite. The grid filter is left out: a grid
 over the full pose is costly (\cref{sec:gridcost}). In the first two tables,
 the RMSE and the mean NEES are averages over ten runs, each started from an
 initial estimate drawn at random around the truth. They
-are computed over the steps after step 20, so
+are computed from step 20 on, so
 that the initial transient does not dominate them. They therefore
 differ slightly from those quoted in the previous chapters, which were
 for the single standard run: for the EKF, $\cnum{sdekftrackrmse}$ here
@@ -36,13 +36,13 @@ runs:
 & RMSE & mean NEES & ms/step & lost\\
 \midrule
 KF (compass + GPS) & \cnum{sdkftrackrmse} & \cnum{sdkftracknees} ($n=2$)
-  & \cnum{sdkftrackms} & 0/10\\
+  & \cnum{sdkftrackms} & \cnum{sdkftracklost}/10\\
 EKF & \cnum{sdekftrackrmse} & \cnum{sdekftracknees} & \cnum{sdekftrackms}
-  & 0/10\\
+  & \cnum{sdekftracklost}/10\\
 UKF & \cnum{sdukftrackrmse} & \cnum{sdukftracknees} & \cnum{sdukftrackms}
-  & 0/10\\
+  & \cnum{sdukftracklost}/10\\
 PF ($N=1000$) & \cnum{sdpftrackrmse} & \cnum{sdpftracknees}
-  & \cnum{sdpftrackms} & 0/10\\
+  & \cnum{sdpftrackms} & \cnum{sdpftracklost}/10\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -63,10 +63,12 @@ over the lawn and needs no guess at all:
 \toprule
 & RMSE & mean NEES & lost\\
 \midrule
-EKF & \cnum{sdekfuncrmse} & \cnum{sdekfuncnees} & 0/10\\
-UKF & \cnum{sdukfuncrmse} & \cnum{sdukfuncnees} & 0/10\\
+EKF & \cnum{sdekfuncrmse} & \cnum{sdekfuncnees}
+  & \cnum{sdekfunclost}/10\\
+UKF & \cnum{sdukfuncrmse} & \cnum{sdukfuncnees}
+  & \cnum{sdukfunclost}/10\\
 PF ($N=5000$, uniform prior) & \cnum{sdpfuncrmse} & \cnum{sdpfuncnees}
-  & 0/10\\
+  & \cnum{sdpfunclost}/10\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -74,14 +76,15 @@ In these ten runs every filter converges. The EKF's over-confident transient
 dies out by about step \cnum{nbneesbelowhi} (on the twenty runs of
 \cref{fig:ekftransient}), and the
 NEES of the
-table, averaged over the steps after 20, hardly shows it. The particle
+table, averaged from step 20 on, hardly shows it. The particle
 filter, starting from nothing, takes longer to settle. Its mean NEES of
 $\cnum{sdpfuncnees}$ (against $3$) comes from two of the ten runs, in which
 the first update left the cloud on a wrong spot,
 $\cnum{sdrunsixstart}$ and $\cnum{sdruneightstart}$ units away, the sample
-impoverishment of \cref{fig:global}: their errors stay above 10 until
-steps $\cnum{sdrunsixten}$ and $\cnum{sdruneightten}$, and above 5 until
-steps $\cnum{sdrunsixfive}$ and $\cnum{sdruneightfive}$. In the other
+impoverishment of \cref{fig:global}: their errors are below 10 for good only
+from
+steps $\cnum{sdrunsixten}$ and $\cnum{sdruneightten}$ on, and below 5 from
+steps $\cnum{sdrunsixfive}$ and $\cnum{sdruneightfive}$ on. In the other
 eight runs it is between $\cnum{sdpfneesmin}$ and $\cnum{sdpfneesmax}$
 (the notebook lists the ten values and the errors of the two runs).
 
@@ -96,7 +99,8 @@ error stays below 10:
 \midrule
 EKF & \cnum{sdkidekfmedian} & \cnum{sdkidekfall}\\
 UKF & \cnum{sdkidukfmedian} & \cnum{sdkidukfall}\\
-PF (augmented MCL) & \cnum{sdkidpfmedian} & \cnum{sdkidpfall}\\
+PF ($N=3000$, augmented MCL) & \cnum{sdkidpfmedian}
+  & \cnum{sdkidpfall}\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -120,7 +124,8 @@ at home. (One is not enough: a single range and bearing leave a whole circle
 of possible poses around the landmark.)
 
 \paragraph{Unknown data association.} The EKF uses nearest-neighbour
-association (\cref{sec:ekf-association}); the particle filter, the
+association (\cref{sec:ekf-association}); the particle filter
+($N=3000$), the
 mixture likelihood with augmented MCL (\cref{sec:pf-association,sec:amcl}),
 started from the uniform prior in both cases. The EKF starts from an estimate
 drawn with $\sigma_{xy}=80$ and $\sigma_\theta=\pi$ (uncertain start) or from
@@ -146,9 +151,10 @@ never commits to an association and, with random injection, found the
 robot again after each of the eight kidnappings.
 
 \begin{practice}[\nb{06\_showdown.ipynb}]
-The notebook runs the filters of each table above, prints the
-tables of this chapter and plots the error curves of the kidnapping and
-unknown-association runs. \code{run\_filter} drives any filter of the
+The notebook runs the filters of each table above, prints these
+tables and plots error curves: the median of the ten uncertain starts, one
+run with a kidnapping, and one run of each case with unknown association.
+\code{run\_filter} drives any filter of the
 package over a \code{Run} and records its means, covariances and timing,
 so a new filter only needs \code{predict}, \code{update}, \code{mean} and
 \code{cov} to join the comparison.
@@ -171,8 +177,8 @@ measurements of a fixed size.
 \midrule
 needs & linear models & Jacobians & model evaluations &
   a likelihood to evaluate\\
-tracking & good & good, cheapest & good & good, about
-  $\cnum{sdpfcost}\times$ the cost\\
+tracking & good & good, cheaper than UKF and PF & good & good, about
+  $\cnum{sdpfcost}\times$ the cost of the EKF\\
 uncertain start & --- & converges, over-confident at first &
   converges, NEES close to $3$ after a few updates & no guess needed; slower,
   sometimes stuck for a while on a wrong spot\\
@@ -250,12 +256,13 @@ latest compass reading.
 \caption{The filter in the loop, on a mowing pattern (seed 1): parallel
 stripes 40 units apart, followed by a controller that aims 12 units ahead
 of the estimated position (dashed rectangle: the edge of the lawn; stars:
-the landmarks). Grey: the planned stripes. Colour: where the robot
-believes it is. Black: where it
+the landmarks). Grey: the planned stripes. Orange (left) and blue (right):
+where the robot believes it is. Black: where it
 really is. Left: with dead reckoning the believed path lies on the plan
 (up to the corners, which the controller cuts by up to
 $\cnum{clfreemax}$ units), while the
-true robot drifts and leaves the lawn. Right: with the
+true robot drifts and leaves the lawn (its last steps are outside the
+drawing). Right: with the
 EKF the estimate follows the truth, so correcting the estimate corrects
 the robot.}
 \label{fig:closedloop}
@@ -267,7 +274,8 @@ estimate is by construction where the controller wants it: the robot
 believes that it follows the stripes perfectly, and nothing tells it that
 it does not. With a filter in the loop, an error of the true position
 shows up in the measurements, then in the estimate, and the controller
-reduces it. Over 10 runs (notebook~07):
+reduces it. Over 10 runs (notebook~07; the RMS values are taken over all the
+steps of the ten runs, and ``max'' is the largest deviation in them):
 \begin{center}
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
@@ -275,12 +283,16 @@ reduces it. Over 10 runs (notebook~07):
 \cmidrule(lr){2-3}
 filter in the loop & RMS & max & RMSE & the lawn\\
 \midrule
-dead reckoning & \cnum{cldrct} & \cnum{cldrmax} & \cnum{cldrrmse} & 10/10\\
+dead reckoning & \cnum{cldrct} & \cnum{cldrmax} & \cnum{cldrrmse}
+  & \cnum{cldrleft}/10\\
 KF (compass + GPS) & \cnum{clkfct} & \cnum{clkfmax} & \cnum{clkfrmse}
-  & 0/10\\
-EKF & \cnum{clekfct} & \cnum{clekfmax} & \cnum{clekfrmse} & 0/10\\
-UKF & \cnum{clukfct} & \cnum{clukfmax} & \cnum{clukfrmse} & 0/10\\
-PF ($N=1000$) & \cnum{clpfct} & \cnum{clpfmax} & \cnum{clpfrmse} & 0/10\\
+  & \cnum{clkfleft}/10\\
+EKF & \cnum{clekfct} & \cnum{clekfmax} & \cnum{clekfrmse}
+  & \cnum{clekfleft}/10\\
+UKF & \cnum{clukfct} & \cnum{clukfmax} & \cnum{clukfrmse}
+  & \cnum{clukfleft}/10\\
+PF ($N=1000$) & \cnum{clpfct} & \cnum{clpfmax} & \cnum{clpfrmse}
+  & \cnum{clpfleft}/10\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -585,6 +597,10 @@ $\bar P_\infty=3.28$ (\cref{prop:steady} and Solution~3.3), and
   \frac1{P^{\mathrm s}}=\frac1{3.12}+\frac1{3.28}=0.3205+0.3049=0.6254,
   \qquad P^{\mathrm s}=1.60 .
 \]
+The measurement at $t+1$ alone, $z_{t+1}=x_t+w_t+v_{t+1}$, measures $x_t$ with
+the variance $q+r$, so its precision is only $1/(q+r)=1/64.16=0.0156$; the whole
+future adds $0.3049$, about twenty times as much.
+
 Here the smoother almost halves the variance, because the future tells
 almost as much about $x_t$ as the past and the present together:
 $\bar P_\infty$ is close to $P_\infty$, since $q$ is small. In general
@@ -610,9 +626,12 @@ belief is still a single Gaussian.
 with a few iterations of weighted $k$-means ($k=2$), and call it unimodal
 when the lighter cluster carries little weight (say under $1\%$) or the
 distance between the two cluster means is less than about three standard
-deviations of a cluster ($k$-means also cuts a single Gaussian cloud into two
-halves; the distance between their means is $2.6$ standard deviations of a
-half, in the direction of the cut). If
+deviations of a cluster, measured along the line that joins the two means.
+(On a single Gaussian cloud $k$-means also finds two clusters, its two halves.
+For $x\sim\Normal(0,1)$ cut at $0$, the half $x>0$ has the mean
+$\sqrt{2/\pi}=0.798$ and the variance $1-2/\pi=0.363$, so the two means are
+$1.596$ apart, that is $1.596/\sqrt{0.363}=2.65$ standard deviations of a half:
+below three.) If
 that holds for several consecutive steps, initialise the EKF with the
 cloud's mean and covariance and stop the particle filter. When the EKF's NIS
 exceeds its band for
@@ -622,7 +641,8 @@ globally or from a wide Gaussian around the EKF's estimate.
 One natural statistic does not work: the average squared
 Mahalanobis distance of the particles from their mean, measured with the
 cloud's own covariance $\Sigma$, is $\tr(\Sigma^{-1}\Sigma)=n$ for every
-cloud, with one mode or two. (In one dimension, with narrow modes at $-a$ and
+cloud, with one mode or two. (In one dimension, with two very narrow modes of
+equal weight at $-a$ and
 $+a$, the mean is
 $0$ and the variance $a^2$, so every particle is at the squared distance
 $a^2/a^2=1$.) The covariance itself says something in one direction only. If
