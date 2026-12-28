@@ -425,9 +425,17 @@ hence $\Cov(\x)-\E[\Cov(\x\mid\z)]=\Cov(\m(\z))\succeq0$, which is the
 inequality.
 \end{proof}
 
-In the example, let $x=1$ on the path and $x=0$ on the grass: a variable that
-is $1$ with probability $p$ has the variance $p(1-p)$. Before the reading it
-is $0.26\times0.74=0.192$. After ``rough'' it is $0.484\times0.516=0.250$,
+In the filter, everything is conditioned on the data received before the
+reading: $\Cov(\x)$ is the covariance of the predicted belief $\belbar$, and
+$\Cov(\x\mid\z)$ that of the new belief $\bel$ after the reading $\z$. The sign
+$\preceq$ compares two symmetric matrices: $A\preceq B$ means that $B-A$ is
+positive semi-definite. For covariances, it says that the variance along every
+direction is at most as large on the left as on the right.
+
+In \cref{ex:grassgravel}, let $x=1$ on the path and $x=0$ on the grass: a
+variable that is $1$ with probability $p$ has the variance $p(1-p)$. Before the
+reading it is $0.26\times0.74=0.192$. After ``rough'' it is
+$0.484\times0.516=0.250$,
 larger; after ``smooth'' the path has the probability $0.052/0.57=0.091$, and
 the variance is $0.091\times0.909=0.083$. The average over the two readings
 is $0.43\times0.250+0.57\times0.083=0.155$, smaller than $0.192$. (In the
@@ -502,6 +510,17 @@ $\z_{s+1},\z_{s+2},\dots$, all after $\z_t$; the given variables,
 $\z_{1:t-1}$ and $\uu_{0:t-1}$, contain none of them, nor $\x_{s+1}$.
 So every path is blocked, and \cref{thm:dsep} gives the independence.
 
+\emph{The same without the graph.} Take the joint distribution
+\eqref{eq:joint} and integrate over the last measurement $\z_T$, then over the
+last pose $\x_T$, then over $\z_{T-1}$, and so on down to $\x_{t+1}$. At each
+move only one factor contains the variable, and this factor is a distribution
+of it, so it integrates to $1$. What remains is the product up to step $t$,
+whose last control is $\uu_{t-1}$. Integrating it over the poses shows that
+$p(\z_{1:t}\mid\uu_{0:T-1})$ does not depend on the later controls
+$\uu_{t:T-1}$; nor does $p(\z_{1:t-1}\mid\uu_{0:T-1})$, for the same reason.
+Their quotient is the factor of $\z_t$; therefore this factor does not
+depend on the later controls either.
+
 \emph{Step 3: conclude.} Each factor is therefore
 $p(\z_t\mid\z_{1:t-1},\uu_{0:t-1})=\eta_t^{-1}$, so
 $p(\z_{1:T}\mid\uu_{0:T-1})=\prod_{t=1}^T\eta_t^{-1}$, and taking the
@@ -550,9 +569,9 @@ keep the grid two-dimensional, the robot is given a compass
 $1^\circ$), so the heading is taken from its reading and treated as known,
 and only the position is uncertain. The state is then the position
 $\p_t$ alone, and the compass readings are part of the data: in this section
-$\z_{1:t}$ contains them. This is an approximation; the small error of the
-compass is put back into the motion as a sideways noise (\cref{sec:linmower}
-does the computation).
+$\z_{1:t}$ contains them. Treating the heading as known is an approximation;
+the small error of the compass is put back into the motion as a sideways noise
+(\cref{sec:linmower} does the computation).
 
 \begin{definition}{Grid belief}{grid}
 Partition the lawn into $n$ square cells $C_1,\dots,C_n$, with centres
@@ -560,7 +579,13 @@ $\vect{c}_1,\dots,\vect{c}_n$. The \emph{grid belief} is the vector
 $b_i\approx\Pr(\p_t\in C_i\mid\z_{1:t},\uu_{0:t-1})$, with $\sum_ib_i=1$.
 \end{definition}
 
-The \emph{convolution} of two functions on the plane is
+How does the prediction change this table? With a known heading, the commanded
+displacement is the same wherever the robot is: the whole belief moves by it.
+Then the motion noise spreads the belief around. The operation that spreads a
+function in this way is the convolution. It is studied first, on its own;
+\cref{prop:conv} then says that the prediction is one.
+
+The \emph{convolution} of two functions $a$ and $g$ on the plane is
 \[
   (a\ast g)(\p)=\int a(\p-\vect q)\,g(\vect q)\,\mathrm d\vect q .
 \]
@@ -724,13 +749,18 @@ W_j]=0\times0=0$. Hence $\Cov(X,W)=0$, and
 \[
   \Cov(X+W)=\Cov X+\Cov W .
 \]
-Only $\Cov(X,W)=0$ was used, which is weaker than independence. The
-convolution itself needs the independence. For example, let $X$ be a standard
+
+\emph{Uncorrelated is not enough for the density.} Consequence~2 used only
+$\Cov(X,W)=0$, which is weaker than independence. That $X+W$ has the density
+$a\ast g$ does need the independence. For example, let $X$ be a standard
 Gaussian on the line and $W=SX$, with a sign $S=\pm1$ drawn by a fair coin
-independently of $X$. Then $W$ is a standard Gaussian too, and
-$\Cov(X,W)=\E[S]\,\E[X^2]=0$, so the variances add: $\Var(X+W)=2$. But
-$X+W=(1+S)X$ is $0$ with probability $1/2$: it is not Gaussian and has no
-density, whereas $a\ast g$ is the density of $\Normal(0,2)$.
+independently of $X$. Since $X$ and $-X$ have the same distribution, $W$ is a
+standard Gaussian too. The means are $0$, so
+$\Cov(X,W)=\E[SX^2]=\E[S]\,\E[X^2]=0$, and the variances add: $\Var(X+W)=2$.
+But $X+W=(1+S)X$ is exactly $0$ whenever $S=-1$, that is with probability
+$1/2$; therefore $X+W$ has no density. The convolution of the two densities, on
+the other hand, is a density, that of $\Normal(0,2)$: it is not the
+distribution of $X+W$.
 
 \emph{Consequence 3: blurring widens, in every direction.} Take a unit
 vector $\vect\omega$. The coordinate of a random vector $Y$ along
@@ -887,41 +917,52 @@ $\vect q'$.
 
 The same position-only model, with its noise covariance $\Sigma_t$
 worked out, is the one the Kalman filter will use in
-\cref{sec:linmower}. That covariance is invertible when $s_t\neq0$; for
-$s_t=0$ the compass error moves nothing sideways, $\Sigma_t$ is singular and
-$\Normal(\vect0,\Sigma_t)$ has no density. The prediction is then the average
-of the shifted belief over the noise,
-$\belbar(\p)=\E[\bel(\p-\vect d_t-\w_t)]$, which is the convolution when
-$\w_t$ has a density.
+\cref{sec:linmower}. The distance error gives $\Sigma_t$ the standard deviation
+$\sigma_s$ along the heading, and the compass error, over a step of length
+$s_t$, the standard deviation $\abs{s_t}\sigma_c$ across it. So $\Sigma_t$ is
+invertible when $s_t\neq0$. For $s_t=0$ the compass error moves nothing
+sideways: the noise acts along the heading only, $\Sigma_t$ is singular and
+$\Normal(\vect0,\Sigma_t)$ has no density to convolve with. The prediction is
+then the average of the shifted belief over the noise,
+$\belbar(\p)=\E[\bel(\p-\vect d_t-\w_t)]$. When $\w_t$ has a density $g$,
+this average is the integral $\int\bel(\p-\vect d_t-\w)\,g(\w)\,\mathrm d\w$,
+the convolution again.
 
-On the grid, the prediction of \cref{prop:conv} is done in two moves:
-shift the table by $\vect d_t$, then blur it with a discrete Gaussian
-filter. The shift is rarely a whole number of cells, so it is done by
+\paragraph{The prediction on the grid.} The two moves of \cref{prop:conv} are
+made on the table: shift it by $\vect d_t$, then blur it, that is, replace the
+value of each cell by a weighted average of the values around it.
+
+\emph{The shift} is rarely a whole number of cells, so it is done by
 interpolation: a shift by a fraction $f$ of a cell sends the fraction
-$1-f$ of the mass of each cell to one cell and $f$ to its neighbour. That
-is a blur of its own, of up to half a cell, whereas the motion noise, with
-a standard deviation of about $0.4$ units, is a tenth of a cell 4 units
-wide. So the predicted belief spreads faster than the noise warrants. The
-blur itself is simplified too: the code uses a round kernel, with the
-combined standard deviation $\sqrt{\sigma_s^2+(s\sigma_c)^2}$
-($\cnum{nbkernelunits}$ units, $\cnum{nbkernelcell}$ cell) instead of the
-elongated $\Sigma_t$, and raises it to $0.3$ cell ($1.2$ units): the
-kernel of the code is cut at four standard deviations, rounded to whole
-cells, so below $0.125$ cell, as here, it would leave every cell
-unchanged, and $0.3$ cell is the floor chosen above that; sampled on
-the cells, that kernel has a standard deviation of only
-$\cnum{nbkernelsampled}$ units.
-So the density of the transition is not evaluated as it is: the shares of the
-shift and the weights of the round kernel take its place. The size of the
-cells has a price that can be measured. On the run of
-\cref{fig:gridbimodal}, carried on for $400$ steps, the median position error
-after step 20 is $\cnum{gridmedfour}$ units with cells of 4 units,
-$\cnum{gridmedtwo}$ with cells of 2 units and $\cnum{gridmedone}$ with cells
-of 1 unit, for $4$ and $16$ times as many cells. \Cref{app:gridshift} explains
-this sharing with figures, and notebook~01 shows the code of the
-prediction and measures how fast a grid belief spreads.
+$1-f$ of the mass of each cell to one cell and $f$ to its neighbour
+(\cref{app:gridshift} explains this sharing with figures). Mass that was in
+one cell is now in two, so the shift is a blur of its own, of up to half a
+cell.
 
-The update \eqref{eq:update},
+\emph{The blur} is simplified. In place of the elongated $\Sigma_t$, with
+$\sigma_s=0.4$ along the heading and $s\sigma_c=4\times0.02=0.08$ across
+it, the code uses a round Gaussian kernel with the combined standard deviation
+$\sqrt{\sigma_s^2+(s\sigma_c)^2}=\cnum{nbkernelunits}$ units. That is only
+$\cnum{nbkernelcell}$ of a cell 4 units wide, too narrow for the function that
+computes the blur: it cuts the kernel at four standard deviations, rounded to
+whole cells, so a standard deviation below $0.125$ cell leaves the table
+unchanged. The code therefore never uses less than $0.3$ cell ($1.2$ units).
+Its weights are the values of the Gaussian at the centres of the cells, divided
+by their sum; computed from these weights, the standard deviation is only
+$\cnum{nbkernelsampled}$ units.
+
+\emph{The price of the cells.} So the grid does not evaluate the density of the
+transition as it is: the shares of the shift and the weights of the round
+kernel take its place. The blur of the shift, up to half a cell, is larger than
+the motion noise, a tenth of a cell; hence the predicted belief spreads faster
+than the noise warrants, and the estimate is less accurate. Smaller cells reduce
+this loss. On the run of \cref{fig:gridbimodal}, carried on for $400$ steps, the
+median position error after step 20 is $\cnum{gridmedfour}$ units with cells of
+4 units, $\cnum{gridmedtwo}$ with cells of 2 units and $\cnum{gridmedone}$ with
+cells of 1 unit, for $4$ and $16$ times as many cells. Notebook~01 shows the
+code of the prediction and measures how fast a grid belief spreads.
+
+\paragraph{The update on the grid.} The update \eqref{eq:update},
 $\bel(\p)=\eta\,p(\z\mid\p)\,\belbar(\p)$, multiplies the predicted
 density by the likelihood and renormalises. On the grid, write $\bar b_i$ for
 the
@@ -950,6 +991,50 @@ the result, and the code scales the likelihood so that its largest value is
 $1$. (Its sum is then not $\eta^{-1}$; to read the normaliser as in
 \cref{prop:evidence}, that factor must be kept.)
 
+\begin{example}{One cycle on a row of cells}{gridrow}
+The robot moves along a line cut into six cells $4$ units wide, with the centres
+$2,6,\dots,22$. A landmark stands at $0$, so the range of a position is the
+position itself. The belief is $0.6$ on the cell with centre $10$ and $0.2$ on
+each of its neighbours. The robot is told to advance by $4$ units, exactly one
+cell.
+
+\emph{Shift.} Every value moves one cell to the right.
+
+\emph{Blur.} Take the weights $\frac14,\frac12,\frac14$ for a cell and its two
+neighbours. The cell $14$, for example, gets
+$\frac14\times0.2+\frac12\times0.6+\frac14\times0.2=0.40$, and the cell $18$
+gets $\frac14\times0.6+\frac12\times0.2=0.25$.
+
+\emph{Update.} The sensor reads the range $18$; here its noise has the standard
+deviation $4$. The likelihood at the centre $c$ is proportional to
+$e^{-(18-c)^2/(2\times4^2)}$: $1$ at $c=18$, $e^{-1/2}=0.6065$ one cell away,
+$e^{-2}=0.1353$ two cells away. Multiply cell by cell, add up, and divide by the
+sum, $0.5573$.
+\begin{center}
+\small
+\begin{tabular}{@{}lccccccc@{}}
+  \toprule
+  centre of the cell & $2$ & $6$ & $10$ & $14$ & $18$ & $22$ & sum\\
+  \midrule
+  belief & $0$ & $0.2$ & $0.6$ & $0.2$ & $0$ & $0$ & $1$\\
+  shifted & $0$ & $0$ & $0.2$ & $0.6$ & $0.2$ & $0$ & $1$\\
+  blurred: predicted belief & $0$ & $0.05$ & $0.25$ & $0.40$ & $0.25$ & $0.05$
+    & $1$\\
+  \midrule
+  likelihood (scaled) & $0.0003$ & $0.0111$ & $0.1353$ & $0.6065$ & $1$
+    & $0.6065$ & \\
+  product & $0$ & $0.0006$ & $0.0338$ & $0.2426$ & $0.2500$ & $0.0303$
+    & $0.5573$\\
+  new belief & $0$ & $0.001$ & $0.061$ & $0.435$ & $0.449$ & $0.054$ & $1$\\
+  \bottomrule
+\end{tabular}
+\end{center}
+The prediction alone put the robot at $14$, the reading alone at $18$. The new
+belief has the mean $16.0$, between the two. Its variance, in cells squared, is
+$0.49$: the blur had raised it from $0.40$ to $0.90$, by the variance
+$\frac14+\frac14=\frac12$ of its weights, and the update has reduced it.
+\end{example}
+
 \paragraph{A lawn of any shape.} Nothing in the grid filter needs a
 square lawn. A lawn of any shape, with a tree or a flower bed in it, is
 covered by the grid of a rectangle that contains it, and each cell is
@@ -959,7 +1044,9 @@ centre, or weighted by the fraction of its area on the lawn. The filter
 then does three things: it starts with a belief spread over the lawn
 cells only; after each prediction it sets the belief of the other cells
 to zero and renormalises (\cref{fig:potato}, right); and it updates as
-before. The step after the prediction is an update in disguise. Knowing
+before.
+
+The step after the prediction is an update in disguise. Knowing
 that the robot is on the lawn is an observation whose likelihood is $1$
 on the lawn and $0$ elsewhere, and multiplying by it and renormalising is
 Bayes' rule. It is exact for a robot that moves as if there were no
@@ -967,19 +1054,20 @@ edge and is then known to be on the lawn. A real mower, which a boundary
 wire or a geofence (see the box below) stops or turns back near the
 edge, moves differently there, so for it the mask is an approximation,
 good when little of the belief is near the edge
-(Exercise~\ref{ex:potato}). Near
-the edge, the convolution of \cref{prop:conv} is therefore no longer the
+(Exercise~\ref{ex:potato}).
+
+Near the edge, the convolution of \cref{prop:conv} is therefore no longer the
 whole prediction: the blur puts probability where the robot cannot be,
 and the mask removes it. Away from the edge it is exact, as before. The
 grid filter of the package works on the square lawn of the simulations,
 whose cells are all on the lawn: the probability that leaves the table is
 dropped and the rest renormalised, the simplest case of this mask. (The
-package implements only the square; the potato lawn below is drawn by the
-figure script.)
+package implements only the square; \cref{fig:potato} is drawn by the figure
+script.)
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{figures/ch02_potato.pdf}
+\includegraphics[width=0.94\linewidth]{figures/ch02_potato.pdf}
 \caption{A potato-shaped lawn with a tree. (a) The mask on a grid of
 16-unit cells (the filter uses 4-unit cells): cells entirely on the lawn
 (dark), cells cut by the edge or by the tree (light), the others (white).
@@ -1182,15 +1270,19 @@ a smaller value than the right one, and after renormalisation the wrong bump
 would have lost mass to the right one. With noisy ranges, a single update can
 go the other way; what happens then is computed below.
 
-Neither step works alone. Without motion, or with a motion parallel to
-the axis, a belief that is $\mathcal M$-invariant stays so (the shift by a
-displacement parallel to the axis commutes with $\mathcal M$, and the blur
-keeps the symmetry because $\Sigma_t$, whose axes are along and across
-the heading, is itself symmetric about the axis; the edge of the lawn
-breaks the symmetry a little, as the caption of
-\cref{fig:gridbimodal} says) and, by
-\cref{prop:mirror}, no update can favour one of the two bumps. Without
-the likelihood, the prediction only moves and blurs the bumps.
+Neither step works alone. Without the likelihood, the prediction only moves and
+blurs the bumps. Without motion, or with a motion parallel to the axis, a belief
+that is $\mathcal M$-invariant stays so:
+\begin{itemize}[nosep]
+  \item a shift parallel to the axis moves a point and its mirror image to two
+        points that are again mirror images of each other;
+  \item the blur treats both sides alike, because the axes of $\Sigma_t$, along
+        and across the heading, are then parallel and perpendicular to the axis
+        of $\mathcal M$;
+  \item the update keeps the symmetry, by \cref{prop:mirror}.
+\end{itemize}
+So nothing can favour one of the two bumps. (On the lawn the edge breaks the
+symmetry a little, as the caption of \cref{fig:gridbimodal} says.)
 
 \emph{Why it takes several steps.} Write $\rho_j(\vect x)=
 \norm{\bell_j-\vect x}$ for the distance from a point $\vect x$ to the
@@ -1240,13 +1332,62 @@ $\sum_je_j^2\sigma_r^2/\sigma_r^4=\sum_je_j^2/\sigma_r^2$, that is the
 standard deviation $\sqrt{\sum_je_j^2}/\sigma_r$: it grows only like the
 errors themselves.
 
-With $D=\sum_je_j^2/\sigma_r^2$, the exponent is thus a Gaussian variable of
-mean $-D/2$ and standard deviation $\sqrt D$. The update favours the wrong
-bump when the exponent is positive, that is, with the probability
-$\Phi\bigl(-\tfrac12\sqrt D\bigr)$, where $\Phi$ is the distribution function
-of the standard Gaussian; and in half of the cases the factor is below
-$e^{-D/2}$, its median. When both range errors have the same size $e$,
-$D=2e^2/\sigma_r^2$:
+So one number decides: $D=\sum_je_j^2/\sigma_r^2$, the squared range errors
+counted in units of the noise variance. A combination of independent Gaussian
+variables with fixed coefficients is Gaussian, so the exponent is
+\[
+  -\tfrac12D+\sqrt D\,Z,\qquad Z\sim\Normal(0,1).
+\]
+The update favours the wrong bump when the exponent is positive, that is when
+$Z>\tfrac12\sqrt D$ (\cref{fig:wrongodds}). Write $\Phi$ for the distribution
+function of the standard Gaussian. Since its density is symmetric about $0$,
+\[
+  \Pr\bigl(Z>\tfrac12\sqrt D\bigr)
+  =\Pr\bigl(Z<-\tfrac12\sqrt D\bigr)=\Phi\bigl(-\tfrac12\sqrt D\bigr).
+\]
+\begin{figure}[ht]
+\noindent
+\begin{tikzpicture}[x=2.85mm,y=1cm,>=Stealth]
+  \def\hh{2.0}
+  \fill[red!55] plot[domain=0:3,samples=30] (\x,{\hh*exp(-(\x+1.0)^2/4)})
+    -- (3,0) -- (0,0) -- cycle;
+  \draw[thick,blue!70!black] plot[domain=-21:3,samples=120]
+    (\x,{\hh*exp(-(\x+1.0)^2/4)});
+  \draw[->,black!60] (-21.5,0) -- (4,0);
+  \draw[black!70] (0,-0.08) -- (0,2.35);
+  \node[below,font=\small] at (0,-0.05) {$0$};
+  \draw[black!60] (-1,0.08) -- (-1,-0.08) 
+    node[below left=0pt and -2pt,font=\small,black]
+    {$-1$};
+  \node[anchor=west,font=\small] at (-21,2.1) {range errors $\sigma_r$: $D=2$};
+  \node[font=\small,red!65!black,anchor=west] at (0.2,1.55) {$0.24$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[x=2.85mm,y=1cm,>=Stealth]
+  \def\hh{2.0/3}
+  \fill[red!55] plot[domain=0:3,samples=30] (\x,{\hh*exp(-(\x+9.0)^2/36)})
+    -- (3,0) -- (0,0) -- cycle;
+  \draw[thick,blue!70!black] plot[domain=-21:3,samples=120]
+    (\x,{\hh*exp(-(\x+9.0)^2/36)});
+  \draw[->,black!60] (-21.5,0) -- (4,0);
+  \draw[black!70] (0,-0.08) -- (0,2.35);
+  \node[below,font=\small] at (0,-0.05) {$0$};
+  \draw[black!60] (-9,0.08) -- (-9,-0.08) node[below,font=\small,black]
+    {$-9$};
+  \node[anchor=west,font=\small] at (-21,2.1)
+    {range errors $3\sigma_r$: $D=18$};
+  \node[font=\small,red!65!black,anchor=west] at (0.2,0.45) {$0.02$};
+\end{tikzpicture}
+\caption{The density of the exponent $-\frac12D+\sqrt D\,Z$ when both range
+errors have the size $\sigma_r$ (left) and $3\sigma_r$ (right), on the same
+scales. When the errors are multiplied by $3$, the mean $-D/2$ moves $9$ times
+further from $0$, whereas the standard deviation $\sqrt D$ is only multiplied by
+$3$. The red area, right of $0$, is the probability that the update favours the
+wrong bump.}
+\label{fig:wrongodds}
+\end{figure}
+
+And $Z<0$ in half of the cases: then the factor is below $e^{-D/2}$, which is
+its median. When both range errors have the same size $e$, $D=2e^2/\sigma_r^2$:
 \begin{center}
 \begin{tabular}{lccc}
   \toprule
@@ -1336,7 +1477,8 @@ Three phases appear.
         factor is $1$, since the wrong track starts at the mirror image of the
         robot. The factor of the grid is above $1$ because the line through
         the landmarks does not cut the lawn into equal parts: before the
-        update, the wrong side has less than half of the uniform belief.)
+        update, the wrong side has less than half of the uniform belief, and
+        the update brings the two sides level.)
   \item \emph{Measurements 2 to 5.} The gap grows by about $4$ to $5$
         units per step, but the range errors do not exceed
         about $\sigma_r=5$, so the update factors stay within a factor of
@@ -1409,6 +1551,7 @@ the axis and the ambiguity disappears), use all four landmarks, or enlarge
 the cells.
 \end{practice}
 
+\needspace{9\baselineskip}
 \begin{mower}
 A mower that wakes up in the morning does not know where it was left. The
 first measurements are rarely enough to pin it down, especially with
@@ -1454,13 +1597,16 @@ must be able to carry several hypotheses until the motion resolves them.
   then with $\Normal(\vect0,\Sigma_2)$ is the same as blurring once with
   $\Normal(\vect0,\Sigma_1+\Sigma_2)$. What does it say about the width of
   a belief after $t$ predictions without updates, when the heading is known?
+  (Hint: a blur is the addition of an independent noise.)
 \item\label{ex:nomotion} Suppose the robot is parked at a point $\p$ off the
   line through two landmarks (so the prediction is the identity), and keeps
   receiving ranges to these two landmarks only. The start belief is symmetric
   about that line. Show that each side of the line keeps the probability $1/2$
   for ever; and that, if the start belief has a density that is continuous
   and positive at $\p$, the belief concentrates around the two points $\p$ and
-  $\mathcal M(\p)$: it never settles on one of them.
+  $\mathcal M(\p)$: it never settles on one of them. (Hint: write the belief
+  after $k$ readings as one product, and look first at the readings of one
+  landmark, through their mean.)
 \item\label{ex:gridcost} A robot localises on a $30\times30$\,m lawn with a
   pose grid of $5$\,cm and $1^\circ$. How many cells is that, and how many
   bytes in single precision? How many floating-point operations does one
@@ -1607,21 +1753,21 @@ $\Normal(\vect0,\Sigma)$. The shifts only move the belief, and a shift
 commutes with a blur: in
 terms of random vectors, the position after the predictions is
 $X+\sum_k\vect d_k+\sum_kW_k$, so the shifts add up to one shift and the
-independent noises to one noise $\Normal\bigl(\vect0,\sum_k\Sigma_k\bigr)$,
-here $t\Sigma$ for a constant $\Sigma$. The result merges two blurs into one;
-each merge removes one blur, so
-$t-1$ merges turn the $t$ blurs into one. Step by step: the first two
+independent noises to one noise. By the result above, the first two
 blurs are one blur with $\Normal(\vect0,2\Sigma)$, merged with the third
-they give $\Normal(\vect0,3\Sigma)$, and after the $(t-1)$-th merge, which
-brings in the last blur, one blur with $\Normal(\vect0,t\Sigma)$. Along a
-direction
-$\vect\omega$, the standard deviation of that blur is
+they give $\Normal(\vect0,3\Sigma)$, and after $t-1$ merges the $t$ blurs are
+one blur with $\Normal(\vect0,t\Sigma)$.
+
+\emph{The width.} Along a direction $\vect\omega$, the standard deviation of
+that blur is
 $\sqrt{t\,\vect\omega\T\Sigma\vect\omega}=\sqrt
 t\,\sqrt{\vect\omega\T\Sigma\vect\omega}$. With $P$ the covariance of the
 belief at the start, the standard deviation of the belief along $\vect\omega$
 is $\sqrt{\vect\omega\T P\vect\omega+t\,\vect\omega\T\Sigma\vect\omega}$, since
 the covariances add. For large $t$ the first term no longer counts, and the
-width of the belief grows like $\sqrt t$. On a grid, a belief that moves by
+width of the belief grows like $\sqrt t$.
+
+\emph{Where this stops being true.} On a grid, a belief that moves by
 the same fraction of a cell at every step widens faster than this, still like
 $\sqrt t$: sharing the mass between cells adds a blur of its own at each
 prediction (\cref{app:gridshift}), and notebook~01 measures it. All this
@@ -1706,26 +1852,52 @@ the two mean readings. The computation above, for both landmarks, gives
   \exp\Bigl(-\frac{k}{2\sigma_r^2}\,
   \norm{\bar{\vect r}-\vect\rho(\vect x)}^2\Bigr),
 \]
-with $C_k$ independent of $\vect x$.
-Let $U$ be the union of two discs, as small as we like, centred at $\p$ and
-$\mathcal M(\p)$. The function
-$\vect x\mapsto\norm{\vect\rho(\p)-\vect\rho(\vect x)}$ is continuous, tends to
-infinity far away, and is $0$ only at $\p$ and $\mathcal M(\p)$; hence it is
-at least some $c>0$ outside $U$, and at most $c/4$ in a small enough disc
-$V\subset U$ centred at $\p$. By the law of large numbers
-$\bar{\vect r}\to\vect\rho(\p)$ with probability one, so
-$\norm{\bar{\vect r}-\vect\rho(\p)}\le c/4$ for all large $k$. By the triangle
-inequality, $\norm{\bar{\vect r}-\vect\rho(\vect x)}$ is then at least $3c/4$
-outside $U$ and at most $c/2$ in $V$. Since the integral of $\bel_0$ is $1$,
-\[
-  \frac{\Pr(\text{outside }U)}{\Pr(V)}
-  \le\frac{e^{-9kc^2/(32\sigma_r^2)}}
-          {e^{-4kc^2/(32\sigma_r^2)}\int_V\bel_0(\vect x)\,\mathrm d\vect x}
-  =\frac{e^{-5kc^2/(32\sigma_r^2)}}{\int_V\bel_0(\vect x)\,\mathrm d\vect x}
-  \longrightarrow0 ,
-\]
-where the last integral is positive because $\bel_0$ is continuous and
-positive at $\p$. Therefore the mass outside $U$ tends to $0$: the belief
+with $C_k$ independent of $\vect x$. The mean readings $\bar{\vect r}$ come
+close to the true ranges $\vect\rho(\p)$, so the exponential is much smaller far
+from $\p$ and $\mathcal M(\p)$ than near $\p$. This is made precise in four
+steps.
+\begin{enumerate}[nosep]
+  \item \emph{Far from the two points.} Let $U$ be the union of two open discs
+        of the same radius, as small as we like, centred at $\p$ and
+        $\mathcal M(\p)$. The
+        function $\vect x\mapsto\norm{\vect\rho(\p)-\vect\rho(\vect x)}$ is
+        continuous, tends to infinity far away, and is $0$ only at $\p$ and
+        $\mathcal M(\p)$. Hence outside $U$ it has a smallest value $c$, and
+        $c>0$.
+  \item \emph{Near $\p$.} By continuity, the same function is at most $c/4$ in
+        a small enough disc $V\subset U$ centred at $\p$.
+  \item \emph{The mean readings.} By the law of large numbers,
+        $\bar{\vect r}\to\vect\rho(\p)$ with probability one; therefore
+        $\norm{\bar{\vect r}-\vect\rho(\p)}\le c/4$ for all large $k$. By the
+        triangle inequality, for these $k$,
+        \begin{align*}
+          \norm{\bar{\vect r}-\vect\rho(\vect x)}
+          &\ge\norm{\vect\rho(\p)-\vect\rho(\vect x)}
+           -\norm{\bar{\vect r}-\vect\rho(\p)}
+           \ge c-\tfrac c4=\tfrac{3c}4 &&\text{outside }U,\\
+          \norm{\bar{\vect r}-\vect\rho(\vect x)}
+          &\le\norm{\vect\rho(\p)-\vect\rho(\vect x)}
+           +\norm{\bar{\vect r}-\vect\rho(\p)}
+           \le\tfrac c4+\tfrac c4=\tfrac c2 &&\text{in }V.
+        \end{align*}
+  \item \emph{The two masses.} Put these bounds in the exponential and
+        integrate. The square of $3c/4$ is $9c^2/16$, that of $c/2$ is $c^2/4$,
+        and the integral of $\bel_0$ is $1$, so
+        \[
+          \Pr(\text{outside }U)\le C_k\,e^{-9kc^2/(32\sigma_r^2)},\qquad
+          \Pr(V)\ge C_k\,e^{-4kc^2/(32\sigma_r^2)}
+          \int_V\bel_0(\vect x)\,\mathrm d\vect x .
+        \]
+        The last integral is positive, because $\bel_0$ is continuous and
+        positive at $\p$. Dividing, $C_k$ cancels:
+        \[
+          \frac{\Pr(\text{outside }U)}{\Pr(V)}
+          \le\frac{e^{-5kc^2/(32\sigma_r^2)}}
+                  {\int_V\bel_0(\vect x)\,\mathrm d\vect x}
+          \longrightarrow0\qquad(k\to\infty).
+        \]
+\end{enumerate}
+Since $\Pr(V)\le1$, the mass outside $U$ tends to $0$. Therefore the belief
 concentrates around $\p$ and $\mathcal M(\p)$, with the mass $1/2$ on each
 side. With ranges alone, only a motion that is not parallel to the axis, or
 the range to a third landmark off the axis, can break the tie
