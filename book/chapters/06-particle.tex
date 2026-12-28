@@ -137,10 +137,14 @@ the weights are $0$. Then, for every $N\ge1$,
 \end{proposition}
 
 \begin{proof}
+The estimate is a quotient of two plain averages. The proof expresses its error
+by the errors of the numerator and of the denominator, whose variances are easy
+to compute.
+
 Write $\mu=\E_\pi[\varphi]$, and let
 $A=\frac1N\sum_i\tilde w(X^{(i)})\varphi(X^{(i)})$ and
-$B=\frac1N\sum_i\tilde w(X^{(i)})$ be the numerator and the denominator, so that
-$\hat\varphi_NB=A$ (also when $B=0$, since then $A=0$). By the proof of
+$B=\frac1N\sum_i\tilde w(X^{(i)})$ be the numerator and the denominator, so
+that $\hat\varphi_NB=A$ (also when $B=0$, since then $A=0$). By the proof of
 \cref{prop:isconsistent}, $\E[A]=\mu$ and $\E[B]=1$.
 
 \emph{The error as two errors.} Since $A=\hat\varphi_NB$,
@@ -170,20 +174,29 @@ $\sqrt{4\norm\varphi_\infty^2\rho/N}\,\sqrt{\rho/N}
 =2\norm\varphi_\infty\,\rho/N$.
 \end{proof}
 
-The typical error is thus of order $1/\sqrt N$, and the bias, of order $1/N$, is
-small compared with it (Doucet and Johansen, Section~3.2, in the references,
-state the same orders). Both hypotheses on the proposal matter.
+The typical error is thus of order $1/\sqrt N$, and the bias, of order $1/N$,
+is small compared with it (Doucet and Johansen, Section~3.2, in the references,
+state the same orders).
+
+In \cref{ex:istwo}, $\rho=\tfrac12(0.4^2+1.6^2)=1.36$ and
+$\norm\varphi_\infty=10$. For $N=1000$ the root mean square error is at most
+$2\times10\times\sqrt{1.36/1000}=0.74$. Its exact value, summed over all the
+possible numbers of draws of $b$, is $0.10$: the bound has the right order in
+$N$, but it is not sharp.
+
+Both hypotheses on the proposal matter.
 \begin{itemize}[nosep]
   \item \emph{The support.} In \cref{ex:istwo}, a proposal that never gives $b$
-    violates $\pi\ll q$. The estimate is then $0$ for every $N$, instead of $8$.
+    violates $\pi\ll q$. The estimate is then $0$ for every $N$, instead of
+    $8$.
   \item \emph{The tails.} For the target $\Normal(0,4)$ and the proposal
     $\Normal(0,1)$, $\tilde w(x)=\tfrac12e^{3x^2/8}$, and
     $\tilde w(x)^2$ times the density of $q$ is a multiple of $e^{x^2/4}$: so
     $\rho=\infty$. The estimate still converges
     (\cref{prop:isconsistent}), but from time to time one huge weight dominates
-    the sum, and the bounds above say nothing. With the two Gaussians exchanged,
-    $\tilde w(x)=2e^{-3x^2/8}\le2$ and $\rho$ is finite. A proposal must be wide
-    rather than narrow.
+    the sum, and the bounds above say nothing. With the two Gaussians
+    exchanged, $\tilde w(x)=2e^{-3x^2/8}\le2$ and $\rho$ is finite. A proposal
+    must be wide rather than narrow.
 \end{itemize}
 
 \section{From the Bayes filter to particles}
@@ -231,8 +244,11 @@ For the precise argument, leave resampling aside (it is added in
 \cref{def:pf}) and take the target to be the posterior over the whole path,
 $\varpi_t(\x_{0:t})=p(\x_{0:t}\mid\z_{1:t},\uu_{0:t-1})$; the belief
 $\bel(\x_t)$ is its marginal on the last pose, so a weighted cloud of paths
-represents the belief by its last poses, with the same weights. The target
-is proportional to the joint distribution of \cref{prop:joint},
+represents the belief by its last poses, with the same weights. Why paths? The
+belief at $t+1$ is an integral over all the poses at $t$, which a single
+particle cannot compute; the posterior of the path, up to its constant,
+contains no integral. The target is proportional to the joint distribution of
+\cref{prop:joint},
 \[
   p(\x_{0:t},\z_{1:t}\mid\uu_{0:t-1})=p(\x_0)\prod_{s=0}^{t-1}
   p(\x_{s+1}\mid\x_s,\uu_s)\,p(\z_{s+1}\mid\x_{s+1}),
@@ -305,100 +321,103 @@ With resampling at every step, this is the \emph{bootstrap filter} of
 Gordon, Salmond and Smith (in the references; S\"arkk\"a and Svensson,
 Section~11.5, Algorithm~11.9).
 
-In what sense does the cloud approach the belief when $N$ grows? The
-particles are not independent after a resampling, so
-\cref{prop:isconsistent,prop:iserror} do not apply as they stand. The next
-theorem follows the error through one cycle. In it,
-$\bel_t(\varphi)=\int\varphi(\x_t)\,\bel(\x_t)\,\mathrm d\x_t$ is the
-average of $\varphi$ under the belief at time $t$, and $\belbar_t(\varphi)$ its
-average under the predicted belief.
+\begin{example}[unbreakable]{One cycle by hand}{pfhand}
+A robot moves along a rail. Five particles, with the weights $\tfrac15$,
+represent the belief on its position (first row of the table). The command is
+to advance by $2$; the motion noise has the standard deviation $0.4$. A sensor
+measures the position with a noise of variance $\tfrac12$, and reads $z=5$.
+\begin{center}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+particle $i$ & 1 & 2 & 3 & 4 & 5\\
+\midrule
+position at $t$ & $0.2$ & $1.4$ & $1.9$ & $3.1$ & $4.5$\\
+noise drawn & $-0.2$ & $-0.4$ & $0.1$ & $-0.1$ & $-0.5$\\
+position at $t+1$ & $2$ & $3$ & $4$ & $5$ & $6$\\
+\midrule
+$e^{-(5-x^{(i)})^2}$ & $0.0001$ & $0.0183$ & $0.3679$ & $1$ & $0.3679$\\
+weight $w^{(i)}$ & $0.0001$ & $0.0104$ & $0.2097$ & $0.5701$ & $0.2097$\\
+\midrule
+copies & $0$ & $0$ & $1$ & $3$ & $1$\\
+\bottomrule
+\end{tabular}
+\end{center}
 
-\begin{theorem}[unbreakable]%
-  {The bootstrap filter converges to the belief}{pfconv}
-(Crisan and Doucet, in the references, Theorem~2.) Take the filter of
-\cref{def:pf} with a resampling by $N$ independent draws at every step. Let the
-controls and the measurements $\z_{1:t}$ be fixed, and suppose that the
-likelihoods $g_s(\x)=p(\z_s\mid\x)$ are bounded and the normalisers
-$\eta_s^{-1}=\belbar_s(g_s)$ positive. If the likelihoods of all the particles
-are $0$, let the weights stay equal. Then for every $t$ there is a constant
-$c_t$, which depends neither on $N$ nor on $\varphi$, such that for every
-bounded function $\varphi$ of the pose
+\emph{Predict.} Each particle advances by $2$ plus its own noise. The first one
+goes to $0.2+2-0.2=2$.
+
+\emph{Weight.} With the variance $\tfrac12$ the likelihood of a particle at $x$
+is $e^{-(z-x)^2}/\sqrt\pi$, and the factor
+$1/\sqrt\pi$, the same for all, disappears in the normalisation. The five
+exponentials add up to $1.7542$, and the weights are their quotients by this
+sum. The estimate is the weighted mean,
 \[
-  \E\Bigl[\Bigl(\frac1N\sum_{i=1}^N\varphi(\x_t^{(i)})-\bel_t(\varphi)\Bigr)^2
-  \Bigr]^{1/2}\le\frac{c_t\,\norm\varphi_\infty}{\sqrt N} .
+  \hat x=0.0001\times2+0.0104\times3+0.2097\times4+0.5701\times5
+  +0.2097\times6=4.98 .
 \]
-The expectation is over the random draws of the filter.
-\end{theorem}
 
-\begin{proof}
-The proof goes by induction on $t$, and follows the error through the three
-operations of one cycle. Write $\abs Z_2=\E[Z^2]^{1/2}$ for a random number
-$Z$; the triangle inequality $\abs{Y+Z}_2\le\abs Y_2+\abs Z_2$ holds.
-
-\emph{Start.} The $N$ draws from $p(\x_0)$ are independent, and the variance of
-$\varphi(\x_0^{(i)})$ is at most $\norm\varphi_\infty^2$; therefore the claim
-holds for $t=0$ with $c_0=1$.
-
-\emph{Predict.} Suppose that the claim holds for $t$. Let
-$K\varphi(\x)=\E[\varphi(f(\x,\uu_t+\bepsilon))]$ be the average of $\varphi$
-after one noisy step from $\x$; then $\norm{K\varphi}_\infty\le
-\norm\varphi_\infty$, and $\belbar_{t+1}(\varphi)=\bel_t(K\varphi)$ by the
-prediction step of \cref{thm:bayes}. Call $\bx^{(i)}$ the moved particles. Given
-the particles $\x_t^{(i)}$, the numbers $\varphi(\bx^{(i)})$ are independent,
-with the means $K\varphi(\x_t^{(i)})$ and variances at most
-$\norm\varphi_\infty^2$. So
-\begin{align*}
-  \Bigl\lvert\frac1N\sum_i\varphi(\bx^{(i)})-\belbar_{t+1}(\varphi)
-  \Bigr\rvert_2
-  &\le\Bigl\lvert\frac1N\sum_i\bigl(\varphi(\bx^{(i)})
-  -K\varphi(\x_t^{(i)})\bigr)\Bigr\rvert_2
-  +\Bigl\lvert\frac1N\sum_iK\varphi(\x_t^{(i)})-\bel_t(K\varphi)
-  \Bigr\rvert_2\\
-  &\le\frac{\norm\varphi_\infty}{\sqrt N}
-  +\frac{c_t\,\norm\varphi_\infty}{\sqrt N}
-  =\frac{(1+c_t)\norm\varphi_\infty}{\sqrt N},
-\end{align*}
-where the claim for $t$ was used for the function $K\varphi$.
-
-\emph{Weight.} Write $g=g_{t+1}$ and $\eta=\eta_{t+1}$, so that
-$\bel_{t+1}(\varphi)=\belbar_{t+1}(\eta g\varphi)$ and
-$\belbar_{t+1}(\eta g)=1$ (\cref{thm:bayes}). Let
-$A=\frac1N\sum_i\eta g(\bx^{(i)})\varphi(\bx^{(i)})$,
-$B=\frac1N\sum_i\eta g(\bx^{(i)})$, and let $\hat\varphi$ be the weighted
-average of the $\varphi(\bx^{(i)})$. As in the proof of \cref{prop:iserror},
-$\hat\varphi B=A$ (when all the likelihoods are $0$, both sides are $0$) and
+\emph{Is a resampling needed?} The effective sample size, explained in the next
+section, is
 \[
-  \hat\varphi-\bel_{t+1}(\varphi)
-  =\bigl(A-\belbar_{t+1}(\eta g\varphi)\bigr)
-  +\hat\varphi\,\bigl(\belbar_{t+1}(\eta g)-B\bigr).
+  \ESS=\frac1{\sum_i(w^{(i)})^2}
+  =\frac1{0.0001+0.0440+0.3250+0.0440}=2.42
 \]
-The two brackets are errors of the predicted cloud, for the functions
-$\eta g\varphi$ and $\eta g$, which are bounded by
-$\eta\norm g_\infty\norm\varphi_\infty$ and $\eta\norm g_\infty$; and
-$\abs{\hat\varphi}\le\norm\varphi_\infty$. Hence
-$\abs{\hat\varphi-\bel_{t+1}(\varphi)}_2\le
-2(1+c_t)\,\eta\norm g_\infty\norm\varphi_\infty/\sqrt N$.
+(the first square is negligible). This is below $N/2=2.5$: yes, with this
+threshold.
 
-\emph{Resample.} Given the weighted cloud, the $N$ new particles are
-independent draws from it. So their average of $\varphi$ has the mean
-$\hat\varphi$ and a variance of at most $\norm\varphi_\infty^2/N$, which adds an
-error of at most $\norm\varphi_\infty/\sqrt N$. Therefore the claim holds for
-$t+1$, with $c_{t+1}=1+2(1+c_t)\,\eta_{t+1}\norm{g_{t+1}}_\infty$.
-\end{proof}
+\emph{Resample.} The method of this book, explained in \cref{sec:resampling},
+lays the weights end to end on $[0,1)$. The five intervals end at $0.0001$,
+$0.0105$, $0.2202$, $0.7903$ and $1$. One uniform number is drawn, here
+$U=0.6$, and the five points $(U+k)/5$ are $0.12$, $0.32$, $0.52$, $0.72$ and
+$0.92$. The first falls in the interval of particle 3, the next three in that
+of particle 4, the last in that of particle 5. The new cloud is $4$, $5$, $5$,
+$5$, $6$, with equal weights (\cref{fig:pfhand}). Its mean is $5$ instead of
+$4.98$: this difference is the noise of the resampling.
+\end{example}
 
-The theorem is about a fixed time $t$ and a number of particles that tends to
-infinity. It does not say how many particles are enough. The constant contains
-the factor $\eta\norm g_\infty$, the largest likelihood divided by the average
-likelihood over the predicted belief, which is enormous when a precise sensor
-meets a wide cloud (\cref{sec:global}). And this $c_t$ grows with $t$: a bound
-valid for all times needs a model that forgets its past (Crisan and
-Doucet, Section~V). The proof used the
-independence of the draws in the resampling; \cref{ex:syststruct} shows that
-this is not a detail.
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.55cm,y=1cm,>=Stealth,font=\small]
+  \foreach \y in {4.3,3.25,1.6,0}{
+    \draw[->,black!60] (-0.2,\y) -- (7.0,\y) node[right] {$x$};}
+  \foreach \k in {0,...,6}{
+    \foreach \y in {4.3,3.25,1.6,0}
+      \draw[black!50] (\k,\y+0.05) -- (\k,\y-0.05);
+    \node[below,font=\scriptsize,black!70] at (\k,-0.05) {$\k$};}
+  \foreach \a/\b/\i in {0.2/2/1,1.4/3/2,1.9/4/3,3.1/5/4,4.5/6/5}{
+    \draw[->,black!55] (\a,4.18) -- (\b,3.39);
+    \fill[black!60] (\a,4.3) circle (2.2pt);
+    \node[above=2pt,font=\scriptsize] at (\a,4.3) {\i};
+    \fill[blue!70!black] (\b,3.25) circle (2.2pt);}
+  \draw[thick,orange!85!black,dashed,samples=80,domain=2.4:6.9,variable=\t]
+    plot ({\t},{1.6+1.05*exp(-(\t-5)^2)});
+  \node[orange!70!black,anchor=west] at (5.85,2.4) {likelihood};
+  \foreach \b/\r in {2/0.012,3/0.031,4/0.137,5/0.227,6/0.137}
+    \fill[blue!70!black] (\b,1.6) circle (\r cm);
+  \foreach \b/\y in {4/0,5/0,5/0.2,5/0.4,6/0}
+    \fill[green!45!black] (\b,\y+0.1) circle (2.6pt);
+  \node[anchor=east] at (-0.35,4.3) {at $t$};
+  \node[anchor=east] at (-0.35,3.25) {moved};
+  \node[anchor=east] at (-0.35,1.6) {weighted};
+  \node[anchor=east] at (-0.35,0) {resampled};
+\end{tikzpicture}
+\caption{The cycle of \cref{ex:pfhand}. The five particles (grey, numbered)
+move by $2$ plus their own noise (blue). They are weighted by the likelihood of
+the reading $5$ (dashed); the area of a dot is proportional to its weight, and
+the dots of particles 1 and 2 are almost invisible. After the resampling
+(green) the particle at $5$ is there three times, and the first two have
+disappeared.}
+\label{fig:pfhand}
+\end{figure}
 
-The implementation departs from this definition in three ways, all common
-in practice. It propagates the particles with a motion noise inflated by
-$1.5$ in standard deviation (covariance $2.25M$, option
+What remains to be explained is the third step: why it is needed
+(\cref{sec:degeneracy}), and how the copies are drawn (\cref{sec:resampling}).
+\Cref{sec:pfconv} then shows in what sense the cloud approaches the belief when
+$N$ grows.
+
+\paragraph{The implementation.} The code departs from \cref{def:pf} in three
+ways, all common in practice. It propagates the particles with a motion noise
+inflated by $1.5$ in standard deviation (covariance $2.25M$, option
 \code{motion\_inflation}), which keeps the cloud from becoming too
 narrow; it gives the likelihood $0$ to a particle more than 5 units
 outside the lawn; and if every particle gets the likelihood $0$, it
@@ -406,9 +425,9 @@ restarts from particles drawn uniformly over the lawn and every heading,
 with equal weights. With the inflation the filter no longer samples the
 exact transition: however large $N$ is, its cloud represents the belief of a
 model with a larger motion noise, usually somewhat wider than the true belief.
-The estimate of a step is computed at the end of the cycle, after the resampling
-when there is one: it then contains a little resampling noise, which the
-weighted mean taken just before would not.
+The estimate of a step is computed at the end of the cycle, after the
+resampling when there is one: it then contains a little resampling noise, which
+the weighted mean taken just before would not.
 All the particle-filter results of this book use these settings.
 
 \begin{inwords}
@@ -448,33 +467,43 @@ weight. One number summarises how uneven they are.
 For normalised weights, $\ESS=1/\sum_i(w^{(i)})^2\in[1,N]$.
 \end{definition}
 
-$\ESS=N$ when all the weights are equal and $\ESS=1$ when one particle
-carries all the weight (Exercise~\ref{ex:ess}). It approximates the number
-of independent samples drawn directly from the target that would give the
-same variance (Kong, Liu and Wong, in the references; Doucet, Godsill
-and Andrieu, Section~III, equations (34) and (35); Owen, Section~9.3,
-equations (9.13) to (9.15), whose end notes attribute the delta-method
-derivation to Kong, 1992; S\"arkk\"a and Svensson, Section~11.5,
-equation (11.31), and Murphy, Section~13.2.5, use the same quantity to
-decide when to resample):
-a first-order expansion of the ratio that defines $\hat\varphi_N$ (the
-delta method), together with the further approximation that, under $\pi$, the
-weights
-are uncorrelated with $(\varphi-\E_\pi\varphi)^2$, gives
-$\Var(\hat\varphi_N)\approx\Var_\pi(\varphi)\,(1+\mathrm{cv}^2)/N$, where
-$\mathrm{cv}$ is the coefficient of
-variation of the unnormalised weights (their standard deviation divided
-by their mean), and $N/(1+\mathrm{cv}^2)$ is
-estimated by the ESS. Indeed $\tilde w$ has the mean $1$, so
-$\mathrm{cv}^2=\E_q[\tilde w^2]-1=\rho-1$, and by the law of large numbers, for
-independent draws from $q$ and $\rho<\infty$,
+If $k$ particles share the weight equally and the others have none, the sum is
+$k\times1/k^2$ and $\ESS=k$. The ESS counts, in this sense, the particles that
+carry the weight: it is $N$ when all the weights are equal and $1$ when one
+particle carries everything (Exercise~\ref{ex:ess}). In \cref{ex:pfhand} it is
+$2.42$, for five particles.
+
+\paragraph{Why this number?} There are other ways to measure unevenness. This
+one is tied to the error of the estimate. By \cref{prop:iserror} the squared
+error of $N$ weighted draws is at most $4\norm\varphi_\infty^2$ divided by
+$N/\rho$, so $N$ uneven draws are worth $N/\rho$ even ones. The ESS estimates
+this number: for independent draws from $q$ and $\rho<\infty$, since $\tilde w$
+has the mean $1$ and $\tilde w^2$ the mean $\rho$, the law of large numbers
+gives
 \[
   \frac{\ESS}N=\frac{\bigl(\frac1N\sum_i\tilde w(X^{(i)})\bigr)^2}
   {\frac1N\sum_i\tilde w(X^{(i)})^2}\longrightarrow\frac1\rho
-  =\frac1{1+\mathrm{cv}^2}\quad\text{a.s.}
+  \quad\text{a.s.}
 \]
-The bound of \cref{prop:iserror} says the same without approximation: the
-squared error is at most $4\norm\varphi_\infty^2$ divided by $N/\rho$.
+
+\paragraph{The usual argument.} The literature reaches the same number by an
+approximation of the variance. Let $\mathrm{cv}$ be the coefficient of
+variation of the unnormalised weights, their standard deviation divided by
+their mean. Since $\tilde w$ has the mean $1$, $\mathrm{cv}^2=\E_q[\tilde
+w^2]-1=\rho-1$, and $N/\rho=N/(1+\mathrm{cv}^2)$. A first-order expansion of
+the ratio that defines $\hat\varphi_N$ (the delta method), together with the
+further approximation that, under $\pi$, the weights are uncorrelated with
+$(\varphi-\E_\pi\varphi)^2$, gives
+\[
+  \Var(\hat\varphi_N)\approx\frac{\Var_\pi(\varphi)}{N/(1+\mathrm{cv}^2)} ,
+\]
+the variance of an average of $N/(1+\mathrm{cv}^2)$ independent draws from the
+target itself. The derivation is due to Kong, 1992, according to the end notes
+of Owen, who gives it in Section~9.3, equations (9.13) to (9.15); see also
+Kong, Liu and Wong, and Doucet, Godsill and Andrieu, Section~III, equations
+(34) and (35), all in the references. S\"arkk\"a and Svensson, Section~11.5,
+equation (11.31), and Murphy, Section~13.2.5, use the ESS to decide when to
+resample.
 
 \begin{pitfall}
 A large ESS does not prove that the cloud is good. The ESS sees the weights
@@ -492,6 +521,10 @@ carries almost all the weight, the other 999 are wasted computation, and the
 estimate drifts away
 with that single survivor. This is not an accident of the run: the number
 $\rho$ that measures how uneven the weights are can only grow on average.
+
+The reason is short. Each step multiplies the weight of a particle by a factor
+whose mean is $1$. The mean of its square is then at least $1$, and $\rho$ is
+the mean of the square of the weight.
 
 \begin{proposition}{Without resampling the weights become more uneven on
   average}{weightgrowth}
@@ -511,21 +544,46 @@ By the recursion for $\varpi_{t+1}$, with its constant
   \tilde w_{t+1}=\tilde w_t\,\Lambda,\qquad
   \Lambda=\frac{p(\z_{t+1}\mid\x_{t+1})}{p(\z_{t+1}\mid\z_{1:t},\uu_{0:t})} .
 \]
-Fix the path $\x_{0:t}$. The pose $\x_{t+1}$ is drawn from the transition, and
-$\z_{t+1}$, independently of it, from the density in the
-denominator. For each value of $\x_{t+1}$ this denominator cancels in the
-average over $\z_{t+1}$, which is
-$\int p(\z\mid\x_{t+1})\,\mathrm d\z=1$; so $\E[\Lambda\mid\x_{0:t}]=1$, and
-$\E[\Lambda^2\mid\x_{0:t}]\ge\E[\Lambda\mid\x_{0:t}]^2=1$. Averaging
-$\tilde w_{t+1}^2=\tilde w_t^2\Lambda^2$ over $\x_{t+1}$ and $\z_{t+1}$, then
-over $\x_{0:t}$ drawn from $q_t$, gives
-$\E[\rho_{t+1}\mid\z_{1:t}]=\E_{q_t}\bigl[\tilde w_t^2\,
-\E[\Lambda^2\mid\x_{0:t}]\bigr]\ge\rho_t$.
+
+\emph{The factor $\Lambda$ has the mean $1$.} Fix the path $\x_{0:t}$. The pose
+$\x_{t+1}$ is drawn from the transition, and $\z_{t+1}$, independently of it,
+from the density in the denominator. For each value of $\x_{t+1}$ this
+denominator cancels in the average over $\z_{t+1}$, which is
+$\int p(\z\mid\x_{t+1})\,\mathrm d\z=1$; therefore $\E[\Lambda\mid\x_{0:t}]=1$.
+
+\emph{Its square has a mean of at least $1$.} A second moment is at least the
+square of the mean, so $\E[\Lambda^2\mid\x_{0:t}]\ge1$.
+
+\emph{Conclusion.} Average $\tilde w_{t+1}^2=\tilde w_t^2\Lambda^2$ over
+$\x_{t+1}$ and $\z_{t+1}$, then over $\x_{0:t}$ drawn from $q_t$:
+\[
+  \E[\rho_{t+1}\mid\z_{1:t}]=\E_{q_t}\bigl[\tilde w_t^2\,
+  \E[\Lambda^2\mid\x_{0:t}]\bigr]\ge\E_{q_t}[\tilde w_t^2]=\rho_t .
+\]
 \end{proof}
 
-The increase is an average over the measurements: in a given run, a
-measurement can also make the weights more even.
-Resampling is what makes the method work over many steps.
+\begin{example}{The weights on two surfaces}{weightgrowth}
+Take the vibration sensor of \cref{ex:grassgravel} and a robot that stands
+still, on the grass with probability $0.74$ or on the gravel with probability
+$0.26$. All the weights are $1$ at first, so $\rho_0=1$.
+
+\emph{One reading.} ``Rough'' has the likelihoods $0.3$ (grass) and $0.8$
+(gravel) and the probability $0.43$. The weights become $0.3/0.43=0.698$ and
+$0.8/0.43=1.860$, and
+$\rho_1=0.74\times0.698^2+0.26\times1.860^2=1.26$. ``Smooth'' has the
+likelihoods $0.7$ and $0.2$ and the probability $0.57$. The weights are $1.228$
+and $0.351$, and $\rho_1=1.15$. The average is
+$0.43\times1.26+0.57\times1.15=1.20\ge1$.
+
+\emph{A second reading can undo the first.} After ``rough'', let the sensor say
+``smooth''. The weights are proportional to $0.3\times0.7=0.21$ and
+$0.8\times0.2=0.16$: nearly equal again, with $\rho_2=1.01$, less than
+$\rho_1=1.26$.
+\end{example}
+
+The increase is thus an average over the measurements, and in a given run
+$\rho_t$ can also decrease. In \cref{fig:ess} the growth wins within a few
+steps. Resampling is what makes the method work over many steps.
 
 \begin{figure}[!htb]
 \centering
@@ -542,6 +600,7 @@ the corresponding position errors.}
 \end{figure}
 
 \section{Resampling}
+\label{sec:resampling}
 
 Resampling replaces the weighted cloud by an unweighted one that
 represents, on average, the same belief: it draws $N$ new particles from the
@@ -577,31 +636,44 @@ variance than $\zeta_i(1-\zeta_i)$.
 \end{proposition}
 
 \begin{proof}
-Multinomial: each draw selects $i$ with probability $w^{(i)}$,
-independently, so $N_i$ counts the successes of $N$ independent trials of
-probability $w^{(i)}$. Systematic: particle $i$ owns an interval $I_i$ of
-length $w^{(i)}$ in $[0,1)$, and the points $(U+k)/N$ form a lattice of
-spacing $1/N$ with a uniformly random offset. Write
-$I_i=[a,a+w^{(i)})$. The point $(U+k)/N$ lies in $I_i$ if and only if
-$Na-U\le k<Na-U+Nw^{(i)}$, and every integer of that interval is one of
-the indices $0,\dots,N-1$ ($a\ge0$ and $U<1$ give $Na-U>-1$; $a+w^{(i)}
-\le1$ and $U\ge0$ give $Na-U+Nw^{(i)}\le N$), so $N_i$ is the number of
-integers in a
-half-open interval of length $Nw^{(i)}$. Such an interval $[b,b+L)$
-contains the integers $\lceil b\rceil,\dots,\lceil b+L\rceil-1$, that is
-$\lceil b+L\rceil-\lceil b\rceil$ of them, and
-$L-1<\lceil b+L\rceil-\lceil b\rceil<L+1$ (each ceiling exceeds its
-argument by less than $1$); the only integers in that range are
-$\lfloor L\rfloor$ and $\lceil L\rceil$ (a single value when $L$ is a
-whole number). For the
-mean: the point $(U+k)/N$ is uniform on $[k/N,(k+1)/N)$, so it falls in
-$I_i$ with probability $N\,\abs{I_i\cap[k/N,(k+1)/N)}$; summing over $k$,
-$\E[N_i]=N\abs{I_i}=Nw^{(i)}$. A variable
-taking the values $m$ and $m+1$ with mean $m+\zeta_i$ takes $m+1$ with
-probability $\zeta_i$, hence the variance $\zeta_i(1-\zeta_i)$. This variance is
-the smallest possible: for every integer $k$, $(k-m)(k-m-1)\ge0$, since
-no integer lies strictly between $m$ and $m+1$. So an integer variable $N_i$ of
-mean $m+\zeta_i$ satisfies $\E[(N_i-m)^2]\ge\E[N_i-m]=\zeta_i$, and
+\emph{Multinomial.} Each draw selects $i$ with probability $w^{(i)}$,
+independently; therefore $N_i$ counts the successes of $N$ independent trials
+of probability $w^{(i)}$, and has the binomial distribution, with its mean and
+variance.
+
+\emph{Systematic: $N_i$ counts integers in an interval.} Particle $i$ owns an
+interval $I_i=[a,a+w^{(i)})$ in $[0,1)$. The point $(U+k)/N$ lies in $I_i$ if
+and only if
+\[
+  Na-U\le k<Na-U+Nw^{(i)} .
+\]
+Every integer $k$ of that interval is one of the indices $0,\dots,N-1$: $a\ge0$
+and $U<1$ give $Na-U>-1$, and $a+w^{(i)}\le1$ and $U\ge0$ give
+$Na-U+Nw^{(i)}\le N$. So $N_i$ is the number of integers in a half-open
+interval of length $L=Nw^{(i)}$.
+
+\emph{Systematic: this number is $\lfloor L\rfloor$ or $\lceil L\rceil$.} An
+interval $[b,b+L)$ contains the integers $\lceil b\rceil,\dots,
+\lceil b+L\rceil-1$, that is $\lceil b+L\rceil-\lceil b\rceil$ of them. Each
+ceiling exceeds its argument by less than $1$, so
+$L-1<\lceil b+L\rceil-\lceil b\rceil<L+1$. The only integers in that range are
+$\lfloor L\rfloor$ and $\lceil L\rceil$ (a single value when $L$ is a whole
+number).
+
+\emph{Systematic: the mean.} The point $(U+k)/N$ is uniform on
+$[k/N,(k+1)/N)$, so it falls in $I_i$ with probability
+$N\,\abs{I_i\cap[k/N,(k+1)/N)}$. Summing over $k$,
+$\E[N_i]=N\abs{I_i}=Nw^{(i)}$.
+
+\emph{Systematic: the variance.} Write $m=\lfloor L\rfloor$, so that
+$L=m+\zeta_i$. The number $N_i-m$ is $0$ or $1$ and has the mean $\zeta_i$: it
+is $1$ with probability $\zeta_i$, and its variance is $\zeta_i(1-\zeta_i)$, at
+most $\tfrac14$.
+
+\emph{No smaller variance is possible.} Let $N_i$ now be any integer variable
+of mean $m+\zeta_i$. For every integer $k$, $(k-m)(k-m-1)\ge0$, since no
+integer lies strictly between $m$ and $m+1$; that is, $(k-m)^2\ge k-m$. Hence
+$\E[(N_i-m)^2]\ge\E[N_i-m]=\zeta_i$, and
 $\Var(N_i)=\E[(N_i-m)^2]-\zeta_i^2\ge\zeta_i-\zeta_i^2$.
 \end{proof}
 
@@ -666,8 +738,9 @@ Usually their fluctuations cancel. They can also add up.
   {syststruct}
 Take $N=5$ particles with the weights $0.1$, $0.1$, $0.1$, $0.1$ and $0.6$, in
 this order, and a function $\varphi$ with the values $1$, $-1$, $1$, $-1$ and
-$0$: the weighted average is $0$. The pointers $(U+k)/5$ have the spacing $0.2$,
-which is also the length of a pair of light particles. If $U<\tfrac12$, the
+$0$: the weighted average is $0$. The pointers $(U+k)/5$ have the spacing
+$0.2$, which is also the length of a pair of light particles
+(\cref{fig:syststruct}). If $U<\tfrac12$, the
 first two pointers fall on particles 1 and 3; if $U\ge\tfrac12$, on particles 2
 and 4. The three others fall on particle 5. The average after resampling is
 therefore $+\tfrac25$ or $-\tfrac25$, each with probability $\tfrac12$, and has
@@ -675,23 +748,49 @@ the variance $0.16$. In multinomial resampling each draw gives a value of
 $\varphi$ with mean $0$ and variance $4\times0.1=0.4$, and the average of
 five independent draws has the variance $0.4/5=0.08$, half as much.
 
-With $k$ such pairs, that is $2k$ particles of weight $1/(2N)$ and one that
-carries the rest, $N=2k+1$, the variances are $k^2/N^2$ and $k/N^2$. The first
-tends to $\tfrac14$ when $N$ grows: the error of systematic resampling
+With $r$ such pairs, that is $2r$ particles of weight $1/(2N)$ and one that
+carries the rest, $N=2r+1$. The average after a systematic resampling is
+$\pm r/N$, with the variance $r^2/N^2$; a multinomial draw of $\varphi$ has the
+variance $2r/(2N)=r/N$, and the average of $N$ draws has $r/N^2$. The first
+variance tends to $\tfrac14$ when $N$ grows: the error of systematic resampling
 does not even vanish.
 \end{example}
 
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=11cm,y=1cm,>=Stealth]
+  \foreach \a/\b/\c/\i/\v in {0/0.1/green!30/1/$1$,0.1/0.2/orange!35/2/$-1$,
+    0.2/0.3/green!30/3/$1$,0.3/0.4/orange!35/4/$-1$,0.4/1/black!10/5/$0$}{
+    \fill[\c] (\a,0) rectangle (\b,0.55);
+    \draw[black!60] (\a,0) rectangle (\b,0.55);
+    \node[font=\scriptsize] at ({(\a+\b)/2},0.275) {\i: \v};}
+  \foreach \k in {0,...,4}{
+    \draw[->,thick,green!45!black] ({(0.25+\k)/5},1.2) -- ({(0.25+\k)/5},0.6);
+    \draw[->,thick,orange!85!black,dashed] ({(0.75+\k)/5},-0.65) --
+      ({(0.75+\k)/5},-0.05);}
+  \node[anchor=east,font=\small,green!45!black] at (-0.01,0.95) {$U=0.25$};
+  \node[anchor=east,font=\small,orange!70!black] at (-0.01,-0.4) {$U=0.75$};
+\end{tikzpicture}
+\caption{The weights of \cref{ex:syststruct} laid end to end; in each interval,
+the number of the particle and the value of $\varphi$. The spacing of the
+pointers is the length of two light particles. If the first pointer falls on a
+particle of value $1$ (green, solid), so does the second; if it falls on a
+value $-1$ (orange, dashed), so does the second too. The two errors never
+cancel.}
+\label{fig:syststruct}
+\end{figure}
+
 The accident needs an order of the particles that is in step with the pointers.
 Shuffling the particles before the draw prevents it, and
-stratified resampling (Exercise~\ref{ex:stratified}) never has a larger variance
-than multinomial resampling (S\"arkk\"a and Svensson, Section~11.4). In
-a localisation filter there is no reason for the particles to come in such an
-order.
+stratified resampling (Exercise~\ref{ex:stratified}) never has a larger
+variance than multinomial resampling (S\"arkk\"a and Svensson, Section~11.4).
+In a localisation filter there is no reason for the particles to come in such
+an order.
 
 Each resampling destroys diversity: duplicated particles are identical
 until the motion noise separates them. When the weights are still nearly equal,
-a resampling thus costs more than it brings. The filter here resamples only when
-$\ESS<N/2$. With four precise landmarks that is still
+a resampling thus costs more than it brings. The filter here resamples only
+when $\ESS<N/2$. With four precise landmarks that is still
 $\cnum{nbresamp}\%$ of the steps (notebook~05),
 because each measurement is very informative compared with one step of
 motion noise.
@@ -703,6 +802,115 @@ at several times the cost per step: about $\cnum{sdpfratio}$ times in
 the comparison of \cref{ch:choosing} (the exact ratio depends on the
 machine). When
 the belief is close to a Gaussian, the particle filter has nothing to add.
+
+\section{How close is the cloud to the belief?}
+\label{sec:pfconv}
+
+In what sense does the cloud approach the belief when $N$ grows? For one step
+of importance sampling, \cref{prop:isconsistent,prop:iserror} answer. In a
+filter the particles are not independent after a resampling, and these results
+do not apply as they stand. The next theorem follows the error from step to
+step. In it,
+$\bel_t(\varphi)=\int\varphi(\x_t)\,\bel(\x_t)\,\mathrm d\x_t$ is the
+average of $\varphi$ under the belief at time $t$, and $\belbar_t(\varphi)$ its
+average under the predicted belief.
+
+\begin{theorem}[unbreakable]%
+  {The bootstrap filter converges to the belief}{pfconv}
+(Crisan and Doucet, in the references, Theorem~2.) Take the filter of
+\cref{def:pf} with a resampling by $N$ independent draws at every step. Let the
+controls and the measurements $\z_{1:t}$ be fixed, and suppose that the
+likelihoods $g_s(\x)=p(\z_s\mid\x)$ are bounded and the normalisers
+$\eta_s^{-1}=\belbar_s(g_s)$ positive. If the likelihoods of all the particles
+are $0$, let the weights stay equal. Then for every $t$ there is a constant
+$c_t$, which depends neither on $N$ nor on $\varphi$, such that for every
+bounded function $\varphi$ of the pose
+\[
+  \E\Bigl[\Bigl(\frac1N\sum_{i=1}^N\varphi(\x_t^{(i)})-\bel_t(\varphi)\Bigr)^2
+  \Bigr]^{1/2}\le\frac{c_t\,\norm\varphi_\infty}{\sqrt N} .
+\]
+The expectation is over the random draws of the filter.
+\end{theorem}
+
+\begin{proof}
+The proof goes by induction on $t$, and follows the error through the three
+operations of one cycle. Moving and resampling are random draws: each adds an
+error of order $1/\sqrt N$. The weighting draws nothing, but it multiplies the
+error that it receives. Write $\abs Z_2=\E[Z^2]^{1/2}$ for a random number
+$Z$; the triangle inequality $\abs{Y+Z}_2\le\abs Y_2+\abs Z_2$ holds.
+
+\emph{Start.} The $N$ draws from $p(\x_0)$ are independent, and the variance of
+$\varphi(\x_0^{(i)})$ is at most $\norm\varphi_\infty^2$; therefore the claim
+holds for $t=0$ with $c_0=1$.
+
+\emph{Predict.} Suppose that the claim holds for $t$. Let
+$K\varphi(\x)=\E[\varphi(f(\x,\uu_t+\bepsilon))]$ be the average of $\varphi$
+after one noisy step from $\x$; then $\norm{K\varphi}_\infty\le
+\norm\varphi_\infty$, and $\belbar_{t+1}(\varphi)=\bel_t(K\varphi)$ by the
+prediction step of \cref{thm:bayes}. Call $\bx^{(i)}$ the moved particles.
+Given the particles $\x_t^{(i)}$, the numbers $\varphi(\bx^{(i)})$ are
+independent, with the means $K\varphi(\x_t^{(i)})$ and variances at most
+$\norm\varphi_\infty^2$. So
+\begin{align*}
+  \Bigl\lvert\frac1N\sum_i\varphi(\bx^{(i)})-\belbar_{t+1}(\varphi)
+  \Bigr\rvert_2
+  &\le\Bigl\lvert\frac1N\sum_i\bigl(\varphi(\bx^{(i)})
+  -K\varphi(\x_t^{(i)})\bigr)\Bigr\rvert_2
+  +\Bigl\lvert\frac1N\sum_iK\varphi(\x_t^{(i)})-\bel_t(K\varphi)
+  \Bigr\rvert_2\\
+  &\le\frac{\norm\varphi_\infty}{\sqrt N}
+  +\frac{c_t\,\norm\varphi_\infty}{\sqrt N}
+  =\frac{(1+c_t)\norm\varphi_\infty}{\sqrt N},
+\end{align*}
+where the claim for $t$ was used for the function $K\varphi$.
+
+\emph{Weight.} Write $g=g_{t+1}$ and $\eta=\eta_{t+1}$, so that
+$\bel_{t+1}(\varphi)=\belbar_{t+1}(\eta g\varphi)$ and
+$\belbar_{t+1}(\eta g)=1$ (\cref{thm:bayes}). Let
+$A=\frac1N\sum_i\eta g(\bx^{(i)})\varphi(\bx^{(i)})$,
+$B=\frac1N\sum_i\eta g(\bx^{(i)})$, and let $\hat\varphi$ be the weighted
+average of the $\varphi(\bx^{(i)})$. As in the proof of \cref{prop:iserror},
+$\hat\varphi B=A$ (when all the likelihoods are $0$, both sides are $0$) and
+\[
+  \hat\varphi-\bel_{t+1}(\varphi)
+  =\bigl(A-\belbar_{t+1}(\eta g\varphi)\bigr)
+  +\hat\varphi\,\bigl(\belbar_{t+1}(\eta g)-B\bigr).
+\]
+The two brackets are errors of the predicted cloud, for the functions
+$\eta g\varphi$ and $\eta g$, which are bounded by
+$\eta\norm g_\infty\norm\varphi_\infty$ and $\eta\norm g_\infty$; and
+$\abs{\hat\varphi}\le\norm\varphi_\infty$. Hence
+$\abs{\hat\varphi-\bel_{t+1}(\varphi)}_2\le
+2(1+c_t)\,\eta\norm g_\infty\norm\varphi_\infty/\sqrt N$.
+
+\emph{Resample.} Given the weighted cloud, the $N$ new particles are
+independent draws from it. So their average of $\varphi$ has the mean
+$\hat\varphi$ and a variance of at most $\norm\varphi_\infty^2/N$, which adds
+an error of at most $\norm\varphi_\infty/\sqrt N$. Therefore the claim holds
+for $t+1$, with $c_{t+1}=1+2(1+c_t)\,\eta_{t+1}\norm{g_{t+1}}_\infty$.
+\end{proof}
+
+\emph{How large is the constant?} Take the numbers of \cref{ex:scalarkf}: the
+predicted belief $\Normal(0,4)$, the noise variance $1$ and the reading $2$.
+The largest likelihood is $1/\sqrt{2\pi}=0.399$, and the average likelihood
+over the predicted belief is the density of $\Normal(0,5)$ at $2$, which is
+$0.120$. So $\eta\norm g_\infty=0.399/0.120=3.3$, and
+$c_1=1+2\times(1+1)\times3.3=14$. With $N=10\,000$ particles the error is at
+most $0.14\,\norm\varphi_\infty$. If the next step has the same ratio,
+$c_2=1+2\times(1+14)\times3.3=100$: the bound grows quickly with $t$. It is a
+bound, and the error itself can be much smaller.
+
+\emph{What the theorem does not say.} It is about a fixed time $t$ and a number
+of particles that tends to infinity, and does not say how many particles are
+enough. The factor $\eta\norm g_\infty$, the largest likelihood divided by the
+average likelihood over the predicted belief, is enormous when a precise sensor
+meets a wide cloud: this is the subject of \cref{sec:global}. And a bound valid
+for all times needs a model that forgets its past (Crisan and Doucet,
+Section~V).
+
+\emph{Where the resampling enters.} The proof used the independence of the
+draws in the resampling, and \cref{ex:syststruct} shows that this is not a
+detail: the theorem does not cover systematic resampling.
 
 \section{Global localisation and sample impoverishment}
 \label{sec:global}
@@ -724,23 +932,27 @@ onto the robot (panels: the uniform prior, then the cloud after steps 1,
 
 After the first measurement the ESS is $\cnum{nbessglobal}$ out of
 $5\,000$
-(\cref{fig:global}). The reason is a matter of volumes. The prior covers
-$320\times320\times2\pi\approx6.4\times10^5$ units of
-pose space. After
-four ranges and four bearings the posterior has standard deviations of
-about $\cnum{nbpostsdone}$ and $\cnum{nbpostsdtwo}$ in position and
-$\cnum{nbpostsdth}$\,rad in heading (the
-information form of \cref{prop:information}, evaluated at the start
-pose; notebook~05 computes them): a box of volume
+(\cref{fig:global}). The reason is a matter of volumes.
+
+\emph{The two volumes.} The prior covers
+$320\times320\times2\pi\approx6.4\times10^5$ units of pose space. After four
+ranges and four bearings the posterior has standard deviations of about
+$\cnum{nbpostsdone}$ and $\cnum{nbpostsdtwo}$ in position and
+$\cnum{nbpostsdth}$\,rad in heading (the information form of
+\cref{prop:information}, evaluated at the start pose; notebook~05 computes
+them): a box of volume
 $\cnum{nbpostsdone}\times\cnum{nbpostsdtwo}\times\cnum{nbpostsdth}
-\approx\cnum{nbboxvol}$, with one standard deviation for each side. A uniform
-particle falls in that box
-with probability $\cnum{nbboxvol}/(6.4\times10^5)\approx
+\approx\cnum{nbboxvol}$, with one standard deviation for each side.
+
+\emph{How many particles fall in the small one?} A uniform particle falls in
+that box with probability $\cnum{nbboxvol}/(6.4\times10^5)\approx
 \cnum{nbboxprob}\times10^{-7}$ (computed from the unrounded values), so the
 expected number of particles inside it is $\cnum{nbboxprob}\times10^{-7}N$:
 for $N=5000$, $\cnum{nbboxexpected}$, far below one. Even the box of
 plus or minus two standard deviations, $4^3=64$ times larger, receives one
-particle on average only when $N$ is close to $10^5$. In \cref{fig:global} the
+particle on average only when $N$ is close to $10^5$.
+
+\emph{The consequence.} In \cref{fig:global} the
 best particle after the first step is $\cnum{globalbest}$ units from the robot,
 and the filter must then crawl to it through the motion noise.
 This is \emph{sample impoverishment}: the posterior is much narrower than the
@@ -754,18 +966,22 @@ higher dimensions the volume ratio usually explodes, which is the particle
 filter's real weakness.
 \end{inwords}
 
-How fast it explodes can be computed in a simple case. Let the target and the
+\paragraph{The growth with the dimension.} How fast the ratio explodes can be
+computed in a simple case. Let the target and the
 proposal be products over $d$ independent coordinates, with the same pair of
 distributions in each. Then $\tilde w$ is the product of the $d$ weights of the
 coordinates, and the mean of a product of independent factors is the product of
 their means: $\rho=\rho_1^d$, where $\rho_1$ is the value for one coordinate.
 Since $N/\rho$ counts the useful particles, keeping their number takes an $N$
-multiplied by $\rho_1$ for each new coordinate. With $\rho_1=4$, the three
-coordinates
-of a pose cost a factor of $64$, and ten coordinates a factor of $4^{10}\approx
-10^6$.
+multiplied by $\rho_1$ for each new coordinate.
 
-The remedies all widen the effective likelihood or move particles
+For example, let $q$ be uniform on an interval and the target uniform on a
+quarter of it. The weight is $4$ on the quarter and $0$ elsewhere, so
+$\rho_1=\tfrac14\times4^2=4$. In three dimensions, those of a pose, the factor
+is $4^3=64$: a cube whose side is a quarter of the box fills $1/64$ of its
+volume. In ten dimensions it is $4^{10}\approx10^6$.
+
+\paragraph{Remedies.} They all widen the effective likelihood or move particles
 towards it: \emph{roughening}, a small random jitter added to every
 particle after resampling (option \code{roughening}: a roughening of
 $0.5$ adds Gaussian noise of standard deviation $0.5$ to each position
@@ -868,29 +1084,37 @@ $0\le m_t\le1$, so dominated convergence gives $\E[m_\tau]=m_0$. Since
 $m_\tau\in\{0,1\}$, $\E[m_\tau]=\Pr(m_\tau=1)$, which is therefore $m_0$.
 \end{proof}
 
+With $N=4$ particles, one of them in $A$, the next resampling empties $A$ with
+probability $(3/4)^4=0.32$. It leaves one particle there with probability
+$4\times\tfrac14\times(\tfrac34)^3=0.42$, and more than one with probability
+$0.26$. The expected number stays $1$, but one time in three the mode is lost
+at once.
+
 \begin{inwords}
 This is the neutral Wright--Fisher model of population genetics: genetic
 drift. Without any evidence favouring one mode, the particle population
 still ``chooses'' one at random, and the filter ends up claiming a
-certainty that the data do not support. The proposition isolates the
-noise of resampling. In \cref{fig:modes} the drift is much faster than
-the resampling noise alone would give (Exercise~\ref{ex:fixation}
-predicts about $1\,400$ resamplings to halve
-the spread of a $50/50$ split with $N=2000$, against one mode left by step
-30 in the runs above). The weighting step adds a Monte Carlo noise of its
-own: the likelihoods of the particles of one mode differ, so the total
-weight that a mode receives at an update is itself random, and its
-fluctuations add to those of resampling (this observation is not
-quantified here). Systematic resampling reduces the resampling noise:
-in the idealised situation there would be none left, since equal weights
-$1/N$ give each particle exactly one copy. The weighting noise stays, so in
-\cref{fig:modes}, with systematic resampling, the masses drift. More particles
+certainty that the data do not support. More particles
 slow the drift down (the variance per step is $\propto1/N$) but do not stop it;
 that takes another algorithm, for instance one that resamples inside each mode
 separately. The weighted
 mean is meaningless here; a multimodal belief should be reported by its
 modes.
 \end{inwords}
+
+\paragraph{Why the drift of the figure is faster.} The proposition isolates the
+noise of resampling. In \cref{fig:modes} the drift is much faster than the
+resampling noise alone would give: Exercise~\ref{ex:fixation} predicts about
+$1\,400$ resamplings to halve the spread of a $50/50$ split with $N=2000$,
+against one mode left by step 30 in the runs above. Another noise is at work.
+The likelihoods of the particles of one mode differ, so the total weight that a
+mode receives at an update is itself random, and its fluctuations add to those
+of resampling (this observation is not quantified here).
+
+Systematic resampling removes only the first noise. In the idealised situation
+there would be none left, since equal weights $1/N$ give each particle exactly
+one copy. The noise of the weights stays, so in \cref{fig:modes}, with
+systematic resampling, the masses drift.
 
 \section{The kidnapped robot}
 \label{sec:amcl}
@@ -933,6 +1157,11 @@ hypothesis, $\hat\ell_{t+1}$ converges to the average of $\varphi$ under
 $\belbar$, which is $\eta_{t+1}^{-1}$ by \cref{prop:evidence}.
 \end{proof}
 
+In \cref{ex:pfhand}, $\hat\ell=\tfrac15\times1.7542/\sqrt\pi=0.20$. If the
+robot had been carried away and the sensor read $12$ instead of $5$, the
+nearest particle, at $6$, would have the likelihood $e^{-36}/\sqrt\pi$, and
+$\hat\ell$ would be about $3\times10^{-17}$: the surprise shows at once.
+
 For the bootstrap filter the hypothesis holds in mean square: it is the step
 ``predict'' of the proof of \cref{thm:pfconv}. The Gaussian likelihoods of this
 book, and their mixtures, are bounded. (Doucet and Johansen, Section~3.6,
@@ -965,56 +1194,60 @@ resample and replace each particle, with probability $p_{\mathrm{inj}}$, by a
 pose drawn uniformly over the lawn, with a uniform heading.
 \end{definition}
 
-This is the method of Thrun, Burgard and Fox (in the references,
-Section~8.3.5, Table~8.3, with the injection probability of their
-equation~(8.5)), stated in their notation, whose averages are written
-$w_{\mathrm{slow}}$ and
-$w_{\mathrm{fast}}$ although they are not particle weights. It is a heuristic,
-as these authors say, and not a consequence of the Bayes filter. A motion model
-in which a kidnapping has a small fixed probability would justify the injection
-of a fixed fraction of random particles; here the fraction depends on the
-measurements, so \cref{thm:pfconv} does not cover the steps with an injection.
-
 When the measurements suddenly become hard to explain, the fast average
 drops below the slow one, and a fraction of the particles is scattered
 over the lawn. When some of them land near the new pose, the next updates
-quickly amplify them. In the runs of this chapter, $w_{\mathrm{fast}}$ stays
-above $w_{\mathrm{slow}}$ before the kidnapping and nothing is injected,
-but only because both start from the first value of $\hat\ell$, after the
-global start, and $w_{\mathrm{slow}}$ still remembers those low values (in
-\cref{fig:amcl}, $w_{\mathrm{fast}}$ is about $\cnum{amclratio}$ times
-above). In a long run the two averages meet, after a few times
-$1/\alpha_{\mathrm{slow}}$ steps; the noisier fast average then dips
-below the slow one from time to time, and a few random particles are
-injected even while tracking: the price of the method. \Cref{fig:amcl} shows
-the mechanism on one
-kidnapping.
+quickly amplify them. \Cref{fig:amcl} shows this on one kidnapping. Before it,
+$w_{\mathrm{fast}}$ is about $\cnum{amclratio}$ times $w_{\mathrm{slow}}$.
+After it, $\hat\ell$ is almost $0$: $w_{\mathrm{fast}}$ loses a tenth of its
+value at each step, and $w_{\mathrm{slow}}$ hardly changes. The two are equal
+after about $17$ steps, since $\cnum{amclratio}\times0.9^{17}\approx1$, and the
+injection starts.
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=0.8\linewidth]{figures/ch06_amcl.pdf}
+\includegraphics[width=0.72\linewidth]{figures/ch06_amcl.pdf}
 \caption{Augmented MCL around a kidnapping: at step $200$ (dotted) the
 robot is carried to another part of the lawn (unknown landmark
 identities, $N=3000$, seed 7; the same run as in \cref{fig:kidnap}
 below). Top: after the kidnapping the measurement likelihood is
 close to zero, so the fast average decays by the factor
-$1-\alpha_{\mathrm{fast}}=0.9$ per step; the slow one barely moves. Middle: once
-$w_{\mathrm{fast}}<w_{\mathrm{slow}}$ (step $\cnum{amclinject}$), random
+$1-\alpha_{\mathrm{fast}}=0.9$ per step; the slow one barely moves. Middle:
+once $w_{\mathrm{fast}}<w_{\mathrm{slow}}$ (step $\cnum{amclinject}$), random
 particles are
 injected. Bottom: some of them land near the new pose, and the position
 error drops back to a few units.}
 \label{fig:amcl}
 \end{figure}
 
-The implementation averages the \emph{per-landmark} likelihood (the
-geometric mean over the $n_v$ visible landmarks, $\hat\ell_t^{1/n_v}$),
-so that
+\paragraph{Before the kidnapping.} In the runs of this chapter,
+$w_{\mathrm{fast}}$ stays above $w_{\mathrm{slow}}$ before the kidnapping and
+nothing is injected, but only because both start from the first value of
+$\hat\ell$, after the global start, and $w_{\mathrm{slow}}$ still remembers
+those low values. In a long run the two averages meet, after a few times
+$1/\alpha_{\mathrm{slow}}$ steps; the noisier fast average then dips
+below the slow one from time to time, and a few random particles are
+injected even while tracking: the price of the method.
+
+\paragraph{Where the method comes from.} This is the method of Thrun, Burgard
+and Fox (in the references, Section~8.3.5, Table~8.3, with the injection
+probability of their equation~(8.5)), stated in their notation, whose averages
+are written $w_{\mathrm{slow}}$ and
+$w_{\mathrm{fast}}$ although they are not particle weights. It is a heuristic,
+as these authors say, and not a consequence of the Bayes filter. A motion model
+in which a kidnapping has a small fixed probability would justify the injection
+of a fixed fraction of random particles; here the fraction depends on the
+measurements, so \cref{thm:pfconv} does not cover the steps with an injection.
+
+\paragraph{In the package.} The implementation averages the \emph{per-landmark}
+likelihood (the geometric mean over the $n_v$ visible landmarks,
+$\hat\ell_t^{1/n_v}$), so that
 the scale of $\hat\ell$ does not jump when the number of visible landmarks
 changes.
 
-\begin{figure}[ht]
+\begin{figure}[!ht]
 \centering
-\includegraphics[width=0.75\linewidth]{figures/ch06_kidnap.pdf}
+\includegraphics[width=0.65\linewidth]{figures/ch06_kidnap.pdf}
 \caption{Kidnapped at step 200 (dotted line), unknown landmark identities,
 $N=3000$, seed 7. Without injection the filter does not find the robot
 again: its error dips briefly to $\cnum{kidnapplainmin}$ at step
@@ -1145,8 +1378,8 @@ so $\E[\hat\varphi_1]=\E_q[X]=0$, while the quantity to estimate is
 $\E_\pi[X]=1$. The estimate is biased: dividing by the sum of the weights
 removed the very correction that the weight was meant to make. In general
 the self-normalised estimate is a ratio of two unbiased estimates, and such a
-ratio is not unbiased; for a bounded $\varphi$ and $\rho<\infty$, its bias is at
-most of order $1/N$ (\cref{prop:iserror}).
+ratio is not unbiased; for a bounded $\varphi$ and $\rho<\infty$, its bias is
+at most of order $1/N$ (\cref{prop:iserror}).
 
 \solution{6.3} \emph{One pointer.} Particle $i$ owns the interval $I_i$ of
 length $w^{(i)}$ in $[0,1)$. The pointer $U_k$ is uniform on
