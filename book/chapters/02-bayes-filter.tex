@@ -985,7 +985,8 @@ figure script.)
 (dark), cells cut by the edge or by the tree (light), the others (white).
 (b) A predicted belief next to the edge, with 4-unit cells, after masking:
 the dashed circles are its $1\sigma$ and $2\sigma$ levels before masking
-(a Gaussian of standard deviation $14$ units); the
+(a Gaussian of standard deviation $14$ units, which reaches beyond the square
+of the grid); the
 $\cnum{potatolost}\%$ of it that falls off the lawn is set to zero, and
 the rest is renormalised.}
 \label{fig:potato}
@@ -1054,7 +1055,7 @@ them apart.
   \fill[green!50!black] (\xi,\yi) circle (2.6pt)
     node[above=3pt,black] {$\p$};
   \fill[green!50!black] (\xi,-\yi) circle (2.6pt)
-    node[below=3pt,black] {$\mathcal M(\p)$};
+    node[below=14pt,black] {$\mathcal M(\p)$};
   \draw[<->,densely dotted,black!60] (\xi,\yi-0.15) -- (\xi,-\yi+0.15);
 \end{tikzpicture}
 \caption{Two ranges $r_1$, $r_2$ to two landmarks define two circles,
@@ -1115,18 +1116,21 @@ same at $\p$ and $\mathcal M(\p)$.
   \node[star,star points=5,fill=black!70,inner sep=1.6pt] at (A) {};
   \node[star,star points=5,fill=black!70,inner sep=1.6pt] at (B) {};
   \node[below left] at (A) {$\bell_1$};
-  \node[below right] at (B) {$\bell_2$};
+  \node[below left] at (B) {$\bell_2$};
   % the robot moves by d
   \draw[->,very thick,blue!70!black] (\xi,\yi) -- (\xn,\yn)
-    node[pos=0.45,above left=-1pt,font=\small] {$\vect d$};
-  \fill[green!50!black] (\xi,\yi) circle (2.4pt) node[left=3pt,black] {$\p$};
+    node[pos=0.45,above left=1pt,font=\small,fill=white,inner sep=1pt]
+    {$\vect d$};
+  \fill[green!50!black] (\xi,\yi) circle (2.4pt)
+    node[left=1pt,black,inner sep=2pt] {$\p$};
   \fill[green!50!black] (\xn,\yn) circle (2.4pt);
   \draw[lead] (\xn,\yn) -- (6.8,2.9) node[lab] {robot after the step};
   % its mirror image moves by sigma(d)
   \draw[->,thick,black!55] (\xi,-\yi) -- (\xn,-\yn)
-    node[pos=0.5,below left=-1pt,font=\small,black] {$\mathcal M(\vect d)$};
-  \fill[black!55] (\xi,-\yi) circle (2.4pt) node[left=3pt,black] {$\mathcal
-  M(\p)$};
+    node[pos=0.5,below left=1pt,font=\small,black,fill=white,inner sep=1pt]
+    {$\mathcal M(\vect d)$};
+  \fill[black!55] (\xi,-\yi) circle (2.4pt)
+    node[left=3pt,black,fill=white,inner sep=1pt] {$\mathcal M(\p)$};
   \fill[black!55] (\xn,-\yn) circle (2.4pt);
   \draw[lead] (\xn,-\yn) -- (6.8,-2.9) node[lab] {mirror image of the robot};
   % the wrong hypothesis is moved by d
@@ -1277,8 +1281,9 @@ one (at measurement 5, $\cnum{tb5c8}$ of the mass on the wrong side of the
 line, the rest on the true side; notebook~01 prints these masses for the first
 ten
 measurements). As
-the robot drives on, the wrong bump stops agreeing with the ranges: by
-measurement 8 it has disappeared, and the belief then follows the robot.}
+the robot drives on, the wrong bump stops agreeing with the ranges: at
+measurement 8 only $\cnum{tb8c8}$ of the mass is left on its side (a faint
+trace), and the belief then follows the robot.}
 \label{fig:gridbimodal}
 \end{figure}
 
@@ -1327,10 +1332,14 @@ $\cnum{tb10c5}$ & $\cnum{tb10c6}$ & $\cnum{tb10c7}$ & $\cnum{tb10c8}$\\
 Three phases appear.
 \begin{itemize}[nosep]
   \item \emph{Measurement 1.} The first update turns the uniform belief
-        into two mirror bumps, with half of the mass each.
+        into two mirror bumps, with half of the mass each. (The two-point
+        factor is $1$, since the wrong track starts at the mirror image of the
+        robot. The factor of the grid is above $1$ because the line through
+        the landmarks does not cut the lawn into equal parts: before the
+        update, the wrong side has less than half of the uniform belief.)
   \item \emph{Measurements 2 to 5.} The gap grows by about $4$ to $5$
-        units per step, but the range errors stay at or below
-        $\sigma_r=5$, so the update factors stay within a factor of
+        units per step, but the range errors do not exceed
+        about $\sigma_r=5$, so the update factors stay within a factor of
         about $2$ of $1$ and the noise decides their direction. At
         measurements 4 and 5 it favours the wrong bump: the range noises
         on $\bell_2$ were $v_2=\cnum{tb4c5}$ and $\cnum{tb5c5}$ (the
@@ -1341,8 +1350,8 @@ Three phases appear.
         $\cnum{tb5c8}$ of the mass.
   \item \emph{Measurements 6 to 10.} The range errors exceed $\sigma_r$,
         the first term dominates, and the factors drop to $\cnum{tb6c6}$,
-        $\cnum{tb7c6}$, then about $\cnum{tb9c6}$ and below: the wrong bump
-        is gone by measurement 8.
+        $\cnum{tb7c6}$, then $\cnum{tb8c6}$ and below: after measurement 8
+        the wrong side holds only $\cnum{tb8c8}$ of the mass.
 \end{itemize}
 For the bumps as a whole the factors are not the ratio of the
 likelihoods at two points: each bump is spread over many cells, and it is

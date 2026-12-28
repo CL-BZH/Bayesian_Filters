@@ -165,13 +165,17 @@ def fig_potato():
     pred /= pred.sum()
     lawn = on_potato_lawn(X, Y)
     kept = pred * lawn
-    lost = 1 - kept.sum()
     post = kept / kept.sum()
+    # the share of the whole Gaussian that falls off the lawn: it reaches beyond the square drawn
+    wide = np.arange(-240 + c4 / 2, 240, c4)
+    Xw, Yw = np.meshgrid(wide, wide)
+    whole = np.exp(-((Xw - mu[0]) ** 2 + (Yw - mu[1]) ** 2) / (2 * sd**2))
+    lost = 1 - (whole * on_potato_lawn(Xw, Yw)).sum() / whole.sum()
     ax = axes[1]
     ax.imshow(np.ma.masked_where(post == 0, post), origin="lower", extent=[-half, half, -half, half],
               cmap=viz.SEQ_CMAP, interpolation="nearest", norm=PowerNorm(0.6, vmin=0, vmax=post.max()))
-    ax.contour(X, Y, pred, levels=[pred.max() * np.exp(-2), pred.max() * np.exp(-0.5)],
-               colors=[viz.INK_2], linestyles="--", linewidths=0.8)
+    for k in (1, 2):
+        ax.add_patch(Circle(mu, k * sd, fc="none", ec=viz.INK_2, ls="--", lw=0.8))
     ax.plot(*edge, color=viz.INK, lw=1.2)
     ax.add_patch(Circle(TREE[0], TREE[1], fc="none", ec=viz.INK, lw=1.0))
     ax.set_title("(b) a predicted belief at the edge, masked", fontsize=8)
@@ -419,9 +423,9 @@ def fig_quadtree_predict():
     c, mu, sig = np.array([1.5, 1.5]), np.array([3.1, 2.5]), 0.45
     ax.plot(*c, "o", color=blue, ms=3.5); ax.text(c[0] - 0.08, c[1] - 0.1, "$\\mathbf{c}_\\ell$", ha="right", va="top", fontsize=8)
     ax.text(1.06, 1.94, "$\\ell$", ha="left", va="top", fontsize=8.5, color=blue)
-    ax.text(3.94, 2.94, "$\\ell'$", ha="right", va="top", fontsize=8.5, color=orange)
+    ax.text(3.76, 2.5, "$\\ell'$", ha="center", va="center", fontsize=8.5, color=orange)
     ax.annotate("", mu, c, arrowprops=dict(arrowstyle="->", color=ink, lw=1.0))
-    ax.text(2.2, 2.15, "$\\mathbf{d}_t$", fontsize=8)
+    ax.text(2.2, 1.78, "$\\mathbf{d}_t$", ha="left", va="top", fontsize=8)
     ax.plot(*mu, "+", color=ink, ms=7, mew=1.3); ax.text(mu[0] + 0.07, mu[1] + 0.08, "$\\boldsymbol{\\mu}$", fontsize=8)
     for k in (1, 2):
         ax.add_patch(Circle(mu, k * sig, fc="none", ec=ink, lw=0.7, ls="--"))
