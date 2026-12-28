@@ -33,9 +33,9 @@ the end.
   \node[font=\small] at (\x/2:1.15) {$x$};
   \fill (P) circle (1.5pt) node[below left] {$\p$};
   \fill (A) circle (1.5pt) node[below right] {$\p'$};
-  \fill (Q) circle (1.5pt) node[above left] {$\bm r$};
-  \fill (T) circle (1.5pt) node[right] {$\bm t$};
-  \draw[decorate,decoration={brace,amplitude=4pt,raise=2pt}]
+  \fill (Q) circle (1.5pt) node[above=2pt] {$\bm r$};
+  \fill (T) circle (1.5pt) node[above right] {$\bm t$};
+  \draw[decorate,decoration={brace,mirror,amplitude=4pt,raise=2pt}]
     (A) -- (T) node[midway,right=7pt,font=\small] {$s\tan x$};
   \node[font=\small,anchor=west] at (4.1,2.0)
     {\tikz\fill[green!40] (0,0) rectangle (0.3,0.2); triangle $\p\,\p'\bm r$:
