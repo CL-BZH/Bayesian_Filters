@@ -59,8 +59,11 @@ def fig_transition():
     ax.plot(nominal[:, 0], nominal[:, 1], color=viz.INK, ls="--", lw=1.0, label="commanded path")
     for t, c in clouds.items():
         ax.scatter(c[:, 0], c[:, 1], s=2, alpha=0.35, color=viz.COLORS["EKF"], lw=0)
-        ax.annotate(f"after {t} steps", c[:, :2].mean(0), xytext=(12, -12), textcoords="offset points", color=viz.INK_2)
-    ax.set_aspect("equal"); ax.set_xlabel("$x$"); ax.set_ylabel("$y$"); ax.legend(loc="upper left")
+        offset = {5: (12, -12), 15: (12, 6), 25: (12, 8)}[t]   # clear of the clouds
+        ax.annotate(f"after {t} steps", c[:, :2].mean(0), xytext=offset, textcoords="offset points", color=viz.INK_2)
+    ax.set_xlim(-5, 105)
+    ax.set_aspect("equal"); ax.set_xlabel("$x$"); ax.set_ylabel("$y$")
+    ax.legend(loc="upper left", bbox_to_anchor=(0.0, 0.8))
     save(fig, "ch01_transition")
 
 
@@ -73,7 +76,7 @@ def fig_dead_reckoning():
     dr = np.array(dr)
     err = position_error(dr, run.truth)
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(W, W * 0.42), gridspec_kw=dict(width_ratios=[1, 1.3]))
-    viz.plot_world(a1, world)
+    viz.plot_world(a1, world, label_landmarks=False)
     viz.plot_path(a1, run.truth, "truth", label="true path")
     a1.plot(dr[:, 0], dr[:, 1], color=viz.COLORS["UKF"], lw=1.4, label="dead reckoning")
     a1.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=3, fontsize=7.5)

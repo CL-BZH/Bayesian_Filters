@@ -682,7 +682,7 @@ thing with many sampled steps.
     \node[\pos=1pt,font=\small] at (\ang:\d) {$\q_{\name}$};
   }
   \draw[->,black!70] (1.5,0) arc[start angle=0,end angle=30,radius=1.5];
-  \node[font=\small] at (15:1.85) {$\varphi_2$};
+  \node[font=\small] at (21:1.85) {$\varphi_2$};
   \fill (P) circle (1.6pt) node[below left,font=\small] {$\p$};
 \end{tikzpicture}
 \caption{Three possible outcomes of one step from $\p$. Blue: the path
@@ -938,9 +938,8 @@ straight path with the real noise: the heading still varies
 systematically across the cloud, with some mixing. (c) Sideways error
 against heading error, each divided by its standard deviation, for the
 $20\,000$ robots of notebook~00, with the real noise in both cases: in
-orange, on a line after one step (correlation \cnum{nbcorrone}; exactly $1$ to
-first
-order), in blue, an elongated cloud after 25 steps (correlation
+orange, almost on a line after one step (correlation \cnum{nbcorrone};
+exactly $1$ to first order), in blue, an elongated cloud after 25 steps (correlation
 \cnum{nbcorrtwentyfive}).}
 \label{fig:coupling}
 \end{figure}
@@ -992,13 +991,13 @@ pushing poses and noise through $f$.
   \item The particle filter moves each particle by
     $f(\x^{(i)},\uu+\bepsilon^{(i)})$, with its own draw of the noise. The
     unscented filter does the same with a few chosen values.
-  \item The Kalman-type filters move the mean by $f$ and the covariance
-    $P$ of the pose by $P\mapsto FPF\T+Q_t$, where $F$ is the Jacobian of
-    $f$ with respect to the pose (Chapter~\ref{ch:ekf}) and
+  \item The extended Kalman filter moves the mean by $f$ and the
+    covariance $P$ of the pose by $P\mapsto FPF\T+Q_t$, where $F$ is the
+    Jacobian of $f$ with respect to the pose (Chapter~\ref{ch:ekf}) and
     $Q_t=VMV\T$. This $Q_t$ has rank $2$ and
     cannot be inverted, but it never is: it is only added to $FPF\T$, and
     the sum is invertible ($\det F=1$ and $P\succ0$ give $FPF\T\succ0$,
-    and $Q_t\succeq0$). For this the filters are started with
+    and $Q_t\succeq0$). For this the filter is started with
     $P\succ0$: from an exactly known pose, $P=\vect0$, the first sum would
     be $Q_t$ itself.
 \end{itemize}
@@ -1169,7 +1168,7 @@ $\wrap(-0.1)=-0.1$ and $\wrap(6.22)=-0.063$ (\cref{fig:wrap}).
   % the long way round
   \draw[->,thick,red!70!black,densely dashed] (-165:0.55) arc[
     start angle=-165,end angle=165,radius=0.55];
-  \node[font=\small,red!70!black,anchor=west] at (0.6,0.42) {$a-b=6.22$};
+  \node[font=\small,red!70!black,anchor=west] at (0.92,0.5) {$a-b=6.22$};
 \end{tikzpicture}
 \caption{Two headings on either side of the cut at $\pm\pi$ (the angles
 are exaggerated). The plain difference $a-b=6.22$ goes almost all the way
@@ -1441,7 +1440,7 @@ for $\abs \alpha=0.2$ the two bounds differ by $1\%$.
   \fill (A) circle (0.8pt) node[left=2pt,font=\small] {$A=(\cos a,\sin a)$};
   \fill (M) circle (0.8pt) node[right=2pt,font=\small] {$M=(\cos m,\sin m)$};
   \fill (O) circle (0.6pt) node[below left,font=\small] {$O$};
-  \node[font=\small,blue!70!black,anchor=north west] at (0.66,0.66)
+  \node[font=\small,blue!70!black,anchor=north west] at (0.87,0.66)
     {chord $2\sin(\abs \alpha/2)$};
   \node[font=\small,orange!85!black,anchor=south] at (90:1.02) {arc $\abs
   \alpha$};
@@ -2090,17 +2089,19 @@ $\cnum{nbdrside}$ and \eqref{eq:drshort} a shortfall of $\cnum{nbdrshort}$.
 Notebook~00 simulates 20\,000 robots driving these 100 steps and finds
 $\cnum{nbdrsidemc}$ and $\cnum{nbdrshortmc}$: the first-order formulas
 are a few per cent high here, since after 100 steps the heading error
-has the standard deviation $0.3$\,rad, no longer very small. On the
-figure-eight path of the
-simulations the loops partly cancel
-the error (rotating a closed loop about its start leaves its end in
-place): over 200 runs, the median error after 100 steps is
+has the standard deviation $0.3$\,rad, no longer very small.
+
+The path of the simulations is a \emph{figure eight}: loops of 100 steps,
+each step turning by $\pi/50$, to the left in one loop and to the right in
+the next. There the loops partly cancel the error (rotating a closed loop
+about its start leaves its end in place): over 200 runs, the median error after 100 steps is
 $\cnum{nbdrmedone}$ (notebook~00 again). It still grows: the median is
 $\cnum{nbdrmedtwo}$, $\cnum{nbdrmedfour}$ and $\cnum{nbdrmedeight}$ after
 200, 400 and 800 steps (\cref{fig:deadreckoning} shows one run). That
 run is the \emph{standard run} of the book: the default world, 400 steps
-of the figure-eight commands from the pose $(0,0,0)$, with the random
-seed~1; most figures of the following chapters use it.
+of the figure-eight commands from the pose $(0,0,0)$, corrected near the
+edges of the lawn by the pilot described below, with the random seed~1;
+most figures of the following chapters use it.
 
 \begin{figure}[ht]
 \centering
