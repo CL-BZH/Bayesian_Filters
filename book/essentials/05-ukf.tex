@@ -6,8 +6,9 @@ odd central moments, so the transformed mean is exact for cubic
 polynomials and catches the curvature term the EKF misses. The UKF uses
 the transform in both steps; its update is a Kalman update for the best
 regression line through the points, with the measurement noise inflated
-by what the line cannot explain. It needs no Jacobian and costs about as
-much as the EKF.}
+by what the line cannot explain at the points. It needs no Jacobian; in the
+experiments of the book a step costs about $\cnum{sdukfcost}\%$ more than one
+of the EKF.}
 
 \esssection{The unscented transform}
 
@@ -43,9 +44,9 @@ the weighted points is zero: the points come in symmetric pairs.
 \begin{essthm}[3]{The unscented mean is exact up to third order}{thm:utorder}
 Let $X\sim\Normal(\bmu,\Sigma)$. If every component of $g$ is a
 polynomial of degree at most $3$, then $\hat\bmu_Y=\E[g(X)]$. For a
-smooth $g$ with bounded fourth derivatives,
+$C^4$ function $g$ with bounded fourth derivatives and fixed parameters,
 $\hat\bmu_Y-\E[g(X)]=O(\norm\Sigma^2)$, while the linearised mean
-$g(\bmu)$ is off by a term of order $\norm\Sigma$. The covariance is
+$g(\bmu)$ is in general off by a term of order $\norm\Sigma$. The covariance is
 exact only for polynomials of degree one; $\beta$ adds information about
 the fourth moment (S\"arkk\"a and Svensson, Section~8.7).
 \esswords{a few evaluations of the model at well-placed points capture
@@ -68,6 +69,13 @@ $\tfrac12(\cos(-0.3)+\cos1.3)=0.611$. The true mean is
 $e^{-0.32}\cos0.5=0.637$, and the linearised one $\cos0.5=0.878$: the
 error falls from $0.241$ to $0.026$.
 \end{essex}
+
+\begin{essthm}[2]{When the unscented covariance is positive semi-definite}%
+{prop:utpsd}
+$\hat\Sigma_Y$ is positive semi-definite for every function $g$ if and only if
+$\alpha^2\kappa+\beta n\ge0$. Non-negative weights are sufficient, not
+necessary.
+\end{essthm}
 
 \essfig[0.5\linewidth]{figures/ch05_arc.pdf}{The arc of the EKF chapter
 (forty units with a $45^\circ$ heading uncertainty; grey: samples, with
@@ -93,13 +101,14 @@ compute $Z_j=h(\chi_j)$ and
   P_{xz}=\sum_jW^{(c)}_j(\chi_j-\bx)(Z_j-\hat\z)\T,\\
   K=P_{xz}S^{-1},\qquad\hx=\bx+K(\z-\hat\z),\qquad P=\bar P-KSK\T .
 \end{gather*}
-Headings and bearings are averaged with the circular mean, and every
-residual is wrapped.
+Angles are averaged with the circular mean, and their differences wrapped.
+No visible landmark, no update.
 \end{essdef}
 
 \begin{essthm}[3]{The UKF update is a Kalman update with an inflated $R$}%
 {thm:slr}
-In the UKF update above, assume all $W^{(c)}_j\ge0$. Let
+In the UKF update above, assume $\bar P\succ0$, $R\succ0$ and all
+$W^{(c)}_j\ge0$. Let
 $\tilde H=P_{xz}\T\bar P^{-1}$ (the statistically linearised measurement
 matrix) and $\vect\zeta_j=Z_j-\hat\z-\tilde H(\chi_j-\bx)$. Then
 $P_{xz}=\bar P\tilde H\T$ and $S=\tilde H\bar P\tilde H\T+R+\Omega$ with
@@ -107,9 +116,11 @@ $\Omega=\sum_jW^{(c)}_j\vect\zeta_j\vect\zeta_j\T\succeq0$: the update is
 the Kalman update for $\z=\hat\z+\tilde H(\x-\bx)+\vv'$ with noise
 covariance $R+\Omega\succeq R$ (Lefebvre et al.; S\"arkk\"a and Svensson,
 Sections~9.5--9.6).
-\esswords{the UKF fits the best straight line to $h$ over the points,
-and adds what the line cannot explain to the measurement noise: it
-trusts the measurement less exactly where the EKF trusted it too much.
+\esswords{the UKF fits a straight line to $h$ over the points,
+and adds what the line cannot explain there to the measurement noise: where
+$h$ bends, it usually trusts the measurement less than the EKF. It can still
+be over-confident: the points of $\Normal(0,1)$ take $h(x)=x^3$ for the line
+$z=x$, with $\Omega=0$ (book, Example~\bk{ex:utcube}).
 For a linear $h$ the points lie on the line, $\Omega=0$, and the update is
 exactly the Kalman update.}
 \end{essthm}
@@ -124,16 +135,20 @@ Figure~\bk{fig:regression}).}
 \begin{essthm}[1]{Where the UKF earns its keep}{sec:ukfkeep}
 With identified landmarks and a good start, the UKF and the EKF are equally
 accurate; the UKF costs about $\cnum{sdukfcost}\%$ more per step. After an
-uncertain start the UKF is consistent within a few steps, where the EKF
-stays over-confident (book, Figure~\bk{fig:ukftransient}).
+uncertain start the average NEES of the UKF is close to its expected value
+within a few steps, where the EKF stays over-confident much longer (book,
+Figure~\bk{fig:ukftransient}).
 \end{essthm}
 
 \begin{esspitfall}
 \begin{tight}
-  \item A negative centre weight (for instance $\lambda=3-n$ with $n>3$)
-        can make $\hat\Sigma_Y$ indefinite (\exr{ex:negative}).
+  \item A negative centre weight (for instance $\lambda=3-n$ with $n>3$ and
+        $\beta=0$) can make $\hat\Sigma_Y$ indefinite (\exr{ex:negative}).
   \item The angle components of sigma points are averaged as numbers,
         or the residuals are left unwrapped.
+  \item A start with an almost unknown heading ($\sigma_\theta>1.4$\,rad):
+        the sigma points wrap around the circle, and the predicted heading
+        becomes too certain.
   \item The UKF is still Gaussian: it cannot represent several bumps.
 \end{tight}
 \end{esspitfall}

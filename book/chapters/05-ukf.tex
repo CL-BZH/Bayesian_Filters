@@ -6,9 +6,10 @@ the Gaussian exactly through that approximation. The unscented Kalman
 filter (UKF) does the opposite: it keeps the function exact and
 approximates the \emph{distribution} by a handful of deterministically
 chosen points, the \emph{sigma points}, then fits a Gaussian to where they
-land. No Jacobian is needed, the mean is correct to one order higher, and,
-as this chapter proves, the update automatically accounts for the
-linearisation error that made the EKF over-confident.
+land. No Jacobian is needed, and the mean is correct to one order higher.
+The update, as this chapter proves, adds to the measurement noise the part
+of the curvature that its points see: this removes most of the
+over-confidence of the EKF, but not all of it.
 
 \section{The unscented transform}
 
@@ -65,9 +66,11 @@ ellipse; dashed: $2\sigma$.}
 \end{figure}
 
 \Cref{fig:sigmapoints} shows the points for $n=2$. The columns $L_i$ of
-the Cholesky factor play the role of $\sigma$ in one dimension: each is
-one standard deviation of the Gaussian in one of $n$ independent
-directions.
+the Cholesky factor play the role of $\sigma$ in one dimension. Indeed
+$\bmu+\sum_iu_iL_i=\bmu+L\vect u$, with independent
+$u_i\sim\Normal(0,1)$, has the distribution $\Normal(\bmu,LL\T)=
+\Normal(\bmu,\Sigma)$ (\cref{lem:affine}): $L_i$ is the displacement caused
+by one standard deviation of the $i$-th of $n$ independent errors.
 
 \begin{example}{The mean of a cosine}{utcos}
 Take the example of \cref{fig:linearisation}: $\theta\sim\Normal(0.5,
@@ -125,9 +128,11 @@ columns, $LL\T=\sum_iL_iL_i\T$.
 
 \begin{theorem}{The unscented mean is exact up to third order}{utorder}
 Let $X\sim\Normal(\bmu,\Sigma)$. If every component of $g$ is a
-polynomial of degree at most $3$, then $\hat\bmu_Y=\E[g(X)]$. For a smooth
-$g$ with bounded fourth derivatives, $\hat\bmu_Y-\E[g(X)]=O(\norm\Sigma^2)$,
-whereas the linearised mean $g(\bmu)$ has an error of order
+polynomial of degree at most $3$, then $\hat\bmu_Y=\E[g(X)]$. For a $g$
+that is four times continuously differentiable with bounded fourth
+derivatives, and with the parameters $\alpha$ and $\kappa$ fixed,
+$\hat\bmu_Y-\E[g(X)]=O(\norm\Sigma^2)$,
+whereas the linearised mean $g(\bmu)$ has in general an error of order
 $\norm\Sigma$ (\cref{prop:secondorder}).
 \end{theorem}
 
@@ -168,8 +173,8 @@ C(n+\lambda)^2\norm\Sigma^2$ at each sigma point, since
 $\norm{L_i}^2=\norm{L\vect\omega_i}^2\le\norm L^2$ for the $i$-th basis
 vector $\vect\omega_i$, and $\norm L^2=\max_{\norm{\vect v}=1}\vect v\T
 L\T L\vect v=\norm{L\T L}=\norm{LL\T}=\norm\Sigma$ ($L\T L$ and $LL\T$ have
-the same non-zero eigenvalues: if $L\T L\vect v=\lambda\vect v$ with
-$\lambda\neq0$, then $LL\T(L\vect v)=\lambda L\vect v$ and $L\vect v\neq
+the same non-zero eigenvalues: if $L\T L\vect v=a\vect v$ with $a\neq0$ and
+$\vect v\neq\vect0$, then $LL\T(L\vect v)=aL\vect v$ and $L\vect v\neq
 \vect0$), all in
 the operator norm. The centre point has $\vect\delta_0=\vect0$ and no
 remainder, so the sign of $W^{(m)}_0$ does not matter; the $2n$ other
@@ -185,7 +190,8 @@ simply evaluates the model at well-placed points and lets the model's own
 curvature show up in the results.
 \end{inwords}
 
-The covariance $\hat\Sigma_Y$ is correct to first order, like the EKF's, and
+The covariance $\hat\Sigma_Y$ is correct to first order in $\Sigma$, like
+the EKF's, and
 captures part of the higher-order terms; $\beta$ adds information about
 the fourth moment. (These statements are not proved here. S\"arkk\"a and
 Svensson, Section~8.7, state them: the mean is exact for polynomials of
@@ -198,7 +204,11 @@ can be checked by hand.) For $y=x^2$ with $x\sim\Normal(\mu,\sigma^2)$, the
 choice $\alpha=1$, $\beta=2$, $\kappa=0$ gives both the mean
 $\mu^2+\sigma^2$ and the variance $4\mu^2\sigma^2+2\sigma^4$
 \emph{exactly}, where linearisation gives $\mu^2$ and $4\mu^2\sigma^2$
-(Exercise~\ref{ex:square}).
+(Exercise~\ref{ex:square}). This does not extend to several dimensions. For
+$g(\x)=x_1x_2$ with $\x\sim\Normal(\vect0,I)$ in $\R^2$, the five sigma
+points lie on the axes, where $g=0$: the unscented variance is $0$, and the
+true one is $\E[x_1^2]\,\E[x_2^2]=1$. An unscented covariance can thus be too
+small, like a linearised one.
 
 \paragraph{Choosing the parameters.} The original choice $\lambda=3-n$
 ($\alpha=1$, $\kappa=3-n$, $\beta=0$) matches the Gaussian kurtosis (the
@@ -209,7 +219,77 @@ covariance can produce an indefinite $\hat\Sigma_Y$
 (Exercise~\ref{ex:negative}),
 after which the next Cholesky factorisation fails. This book uses
 $\alpha=1$, $\beta=2$, $\kappa=0$, so that $\lambda=0$, $W^{(m)}_0=0$ and
-$W^{(c)}_0=2$: every covariance weight is non-negative.
+$W^{(c)}_0=2$: every covariance weight is non-negative, and $\hat\Sigma_Y$, a
+sum of positive semi-definite matrices with non-negative weights, is
+positive semi-definite. Non-negative weights are sufficient, but not
+necessary. The next proposition gives the exact condition.
+
+\begin{proposition}{When the unscented covariance is positive semi-definite}%
+  {utpsd}
+Write $\vect d_j=g(\chi_j)-g(\chi_0)$ for the $2n$ outer points
+($j=\pm1,\dots,\pm n$), with their common weight
+$W=1/(2(n+\lambda))$, and $\vect D=\sum_{j\ne0}W\vect d_j$. Then
+\[
+  \hat\bmu_Y=g(\chi_0)+\vect D,\qquad
+  \hat\Sigma_Y=\sum_{j\ne0}W\,\vect d_j\vect d_j\T
+  +(\beta-\alpha^2)\,\vect D\vect D\T .
+\]
+The matrix $\hat\Sigma_Y$ is positive semi-definite for every function $g$
+if and only if $\alpha^2\kappa+\beta n\ge0$; in particular, $\kappa\ge0$ is
+enough.
+\end{proposition}
+
+\begin{proof}
+\emph{The mean.} The weights $W^{(m)}_j$ add up to $1$ (\cref{prop:moments}), so
+$\hat\bmu_Y=\sum_jW^{(m)}_j\bigl(g(\chi_0)+(g(\chi_j)-g(\chi_0))\bigr)
+=g(\chi_0)+\vect D$.
+
+\emph{The covariance.} The deviation from $\hat\bmu_Y$ is $-\vect D$ at the
+centre and $\vect d_j-\vect D$ at the other points. The outer weights add up to
+$s=2nW=n/(n+\lambda)$. Expanding the products,
+\begin{align*}
+  \hat\Sigma_Y&=W^{(c)}_0\vect D\vect D\T
+  +\sum_{j\ne0}W(\vect d_j-\vect D)(\vect d_j-\vect D)\T\\
+  &=\sum_{j\ne0}W\vect d_j\vect d_j\T
+  +\bigl(W^{(c)}_0-1-1+s\bigr)\vect D\vect D\T ,
+\end{align*}
+because each of the two cross terms is $-\vect D\vect D\T$. Since
+$W^{(c)}_0=\lambda/(n+\lambda)+1-\alpha^2+\beta=(1-s)+1-\alpha^2+\beta$, the
+last bracket is $\beta-\alpha^2$.
+
+\emph{The condition is sufficient.} Let $\vect v$ be a vector and
+$a_j=\vect v\T\vect d_j$, so that $\vect v\T\vect D=\sum_{j\ne0}Wa_j$. By the
+Cauchy--Schwarz inequality,
+$(\vect v\T\vect D)^2\le\bigl(\sum_{j\ne0}W\bigr)
+\bigl(\sum_{j\ne0}Wa_j^2\bigr)=s\sum_{j\ne0}Wa_j^2$. If $\beta\ge\alpha^2$, both
+terms of $\vect v\T\hat\Sigma_Y\vect v=\sum_{j\ne0}Wa_j^2
++(\beta-\alpha^2)(\vect v\T\vect D)^2$ are non-negative. If $\beta<\alpha^2$,
+\[
+  \vect v\T\hat\Sigma_Y\vect v\ge
+  \bigl(1+(\beta-\alpha^2)s\bigr)\sum_{j\ne0}Wa_j^2,
+  \qquad
+  1+(\beta-\alpha^2)s=\frac{\alpha^2(n+\kappa)+(\beta-\alpha^2)n}
+  {\alpha^2(n+\kappa)}
+  =\frac{\alpha^2\kappa+\beta n}{\alpha^2(n+\kappa)} ,
+\]
+since $n+\lambda=\alpha^2(n+\kappa)>0$. This is non-negative when
+$\alpha^2\kappa+\beta n\ge0$.
+
+\emph{The condition is necessary.} Take the scalar function
+$g(\x)=(\x-\bmu)\T\Sigma^{-1}(\x-\bmu)/(n+\lambda)$. It is $0$ at $\chi_0$ and
+$1$ at every other sigma point, because $L_i=L\vect\omega_i$ gives
+$L_i\T\Sigma^{-1}L_i=\vect\omega_i\T L\T(LL\T)^{-1}L\vect\omega_i=1$. So
+$\vect d_j=1$, $\vect D=s$ and $\hat\Sigma_Y=s+(\beta-\alpha^2)s^2
+=s\,(\alpha^2\kappa+\beta n)/(\alpha^2(n+\kappa))$, which is negative when
+$\alpha^2\kappa+\beta n<0$.
+\end{proof}
+
+For $\alpha=1$, $\kappa=3-n$, $\beta=0$ the condition reads $3-n\ge0$. Many
+programs take instead a small $\alpha$, for instance $\alpha=10^{-3}$,
+$\beta=2$ and $\kappa=0$, which puts the points very close to the mean. The
+centre weight is then $W^{(m)}_0=1-1/\alpha^2\approx-10^6$, but
+$\alpha^2\kappa+\beta n=2n>0$: up to rounding errors, the covariance stays
+positive semi-definite.
 
 \Cref{fig:utarc} replays the arc of \cref{fig:arc} with the unscented
 transform. The exact mean is $(40e^{-0.32},0)=(\cnum{nbexactmean},0)$ (Exercise
@@ -244,7 +324,8 @@ the update.
 
 \paragraph{Non-additive noise.} The control noise acts inside the motion
 model, $f(\x,\uu+\bepsilon)$: the turn error is applied before the robot
-drives. It enters $f$ non-linearly and cannot simply be added as a $Q$.
+drives. It enters $f$ non-linearly, and adding a covariance $Q$ to $\bar P$
+is only a first-order approximation: the $VMV\T$ of the EKF.
 The standard remedy is to \emph{augment} the state with the noise,
 \[
   \x^a=\begin{pmatrix}\x\\\bepsilon\end{pmatrix}\sim
@@ -284,8 +365,13 @@ $Z_j=h(\chi_j)$;
   \hx=\bx+K(\z-\hat\z),\qquad P=\bar P-KSK\T .
 \end{gather*}
 Heading and bearing components are averaged on the circle and every
-residual is wrapped (\cref{sec:ukf-angles}).
+residual is wrapped (\cref{sec:ukf-angles}). With no visible landmark there
+is no update: $\hx=\bx$ and $P=\bar P$.
 \end{definition}
+
+The sigma points need the Cholesky factors of $P$, $M$ and $\bar P$, so
+these matrices must be positive definite: a start known exactly, $P_0=0$, is
+replaced by one with a very small $P_0$.
 
 For a linear $h(\x)=H\x$ these are $P_{xz}=\bar PH\T$ and
 $S=H\bar PH\T+R$: by \cref{prop:moments}, $\hat\z=H\bx$, so
@@ -305,9 +391,11 @@ that minimises $\sum_jW^{(c)}_j\norm{Z_j-\hat\z-A(\chi_j-\bx)}^2$. This is a
 \emph{regression} line, and its slope is
 $\Cov(\z,\x)\Cov(\x)^{-1}$, the regression coefficient already met in
 \cref{thm:conditioning}; here it is $\tilde H=P_{xz}\T\bar P^{-1}$. To see
-it, write $\vect\delta_j=\chi_j-\bx$. With non-negative weights the sum
-is a convex quadratic in $A$, so its minimum is where its derivative with
-respect to $A$ vanishes:
+it, write $\vect\delta_j=\chi_j-\bx$. The part of the sum that is quadratic
+in $A$ is $\sum_jW^{(c)}_j\norm{A\vect\delta_j}^2=\tr(A\bar PA\T)$, positive
+for every $A\neq0$ because $\bar P\succ0$. The sum is therefore strictly
+convex in $A$, and its only minimum is where its derivative with respect to
+$A$ vanishes:
 \[
   \sum_jW^{(c)}_j\bigl(Z_j-\hat\z-A\vect\delta_j\bigr)\vect\delta_j\T=0,
   \qquad\text{that is}\qquad
@@ -317,7 +405,7 @@ respect to $A$ vanishes:
 the second sum being $\bar P$ by \cref{prop:moments}. So
 $A=P_{xz}\T\bar P^{-1}$. Because
 $h$ is curved, the sigma points do not lie exactly on that line. Their
-scatter around it is what a straight line cannot explain, and the UKF
+scatter around it is what this straight line cannot explain, and the UKF
 counts it as extra measurement noise. The next theorem states this
 precisely; ``statistically linearised'' is the usual name for a slope
 obtained by regression instead of differentiation.
@@ -333,15 +421,17 @@ is $\cnum{linslope}$). The two outer points lie on that line; the centre
 point is off it by $\cnum{lincentre}$, and the weighted scatter,
 $\Omega=\cnum{linomega}$, is added to the output variance. The UKF's mean
 ($\cnum{linukf}$) is close to the true mean ($\cnum{lintrue}$), and its spread
-covers the true
+covers most of the true
 distribution.}
 \label{fig:regression}
 \end{figure}
 
-\begin{theorem}{The UKF update is a Kalman update with an inflated $R$}{slr}
+\begin{theorem}[unbreakable]%
+  {The UKF update is a Kalman update with an inflated $R$}{slr}
 (Lefebvre, Bruyninckx and De Schutter, in the references; S\"arkk\"a and
 Svensson, Sections~9.5 and~9.6.)
-Assume all $W^{(c)}_j\ge0$. Define the \emph{statistically linearised}
+Assume $\bar P\succ0$, $R\succ0$ and all $W^{(c)}_j\ge0$. Define the
+\emph{statistically linearised}
 measurement matrix $\tilde H=P_{xz}\T\bar P^{-1}$ and the residuals
 $\vect\zeta_j=Z_j-\hat\z-\tilde H(\chi_j-\bx)$. Then
 \[
@@ -350,8 +440,9 @@ $\vect\zeta_j=Z_j-\hat\z-\tilde H(\chi_j-\bx)$. Then
   \Omega=\sum_jW^{(c)}_j\vect\zeta_j\vect\zeta_j\T\succeq0,
 \]
 so the UKF update is the Kalman update for the affine model
-$\z=\hat\z+\tilde H(\x-\bx)+\vv'$ with noise covariance
-$R+\Omega\succeq R$.
+$\z=\hat\z+\tilde H(\x-\bx)+\vv'$, with $\x\sim\Normal(\bx,\bar P)$ and
+$\vv'\sim\Normal(\vect0,R+\Omega)$ independent, and $R+\Omega\succeq R$. In
+particular $S$ is invertible and $P$ is positive definite.
 \end{theorem}
 
 \begin{proof}
@@ -397,17 +488,55 @@ $\hat\z-\tilde H\bx$ only shifts the measurement, and \cref{thm:kf},
 applied to $\z-(\hat\z-\tilde H\bx)=\tilde H\x+\vv'$, is unchanged), so
 its innovation is $\z-\hat\z$ and its updated mean $\bx+K(\z-\hat\z)$,
 that of the UKF too.
+
+\emph{Positive definiteness.} $S\succeq R\succ0$, so $S$ is invertible; and
+$P$, the updated covariance of a Kalman filter with the invertible matrices
+$\bar P$ and $R+\Omega$, satisfies $P^{-1}=\bar P^{-1}+\tilde H\T
+(R+\Omega)^{-1}\tilde H\succ0$ (\cref{prop:information}); hence $P\succ0$.
 \end{proof}
 
+With wrapped bearing differences in place of $Z_j-\hat\z$ the proof does not
+change, since it uses nothing about these vectors.
+When no angle is involved, the theorem also holds with a negative centre
+weight, if $\alpha^2\kappa+\beta n\ge0$. The sign of the weights was used for
+$\Omega\succeq0$ only, and $\Omega$ is the unscented covariance of the function
+$\x\mapsto h(\x)-\hat\z-\tilde H(\x-\bx)$, whose unscented mean is $\vect0$;
+hence, by \cref{prop:utpsd}, $\Omega$ is positive semi-definite.
+
 \begin{inwords}
-The UKF fits the best straight line to $h$ over the sigma points (a
-weighted least-squares regression, not a tangent at one point), and
-whatever that line cannot explain is added to the measurement noise. When
+Among the straight lines through $(\bx,\hat\z)$, the UKF takes the one that
+fits $h$ best at the sigma points (a weighted least-squares regression, not a
+tangent at one point), and whatever that line cannot explain at these points
+is added to the measurement noise. When
 $h$ is nearly linear over the uncertainty, $\Omega\approx0$ and the UKF is
-the EKF. When it is not, the UKF trusts the measurement less, exactly
-where the EKF trusted it too much. This is why it is much less
+nearly the EKF. When $h$ bends, the UKF usually trusts the measurement less
+than the EKF does. This is why it is much less
 over-confident after an uncertain start (\cref{fig:ukftransient}).
 \end{inwords}
+
+The noise $\Omega$ measures the curvature at the sigma points, and nothing
+between them or beyond them. The UKF can therefore be over-confident too.
+
+\begin{example}{A curve that the sigma points take for a line}{utcube}
+Let the state be a number, $\bx=0$, $\bar P=1$, and let the sensor measure
+$h(x)=x^3$ with the noise variance $R=0.01$. With the parameters of this
+book the sigma points are $0$ and $\pm1$, and $h$ sends them to $0$ and
+$\pm1$: they lie on the line $z=x$. So $\hat z=0$, $\tilde H=1$, $\Omega=0$,
+$S=1+R=1.01$, $K=1/1.01=0.990$, and the filter announces the variance
+$P=1-K^2S=1-1/1.01=0.0099$.
+
+The true error of the estimate $\hat x=Kz=K(x^3+v)$, with $x\sim\Normal(0,1)$
+and $v\sim\Normal(0,R)$ independent, is far larger. With
+$\E[x^2]=1$, $\E[x^4]=3$ and $\E[x^6]=15$ (\cref{ex:gaussmoments}),
+\[
+  \E\bigl[(x-\hat x)^2\bigr]=\E[x^2]-2K\,\E[x^4]+K^2\bigl(\E[x^6]+R\bigr)
+  =1-5.941+14.714=9.77 ,
+\]
+about a thousand times the announced variance. With the expectations over the
+Gaussian in place of the sums over the sigma points, the regression would
+have had the slope $\E[x\cdot x^3]=3$ and the scatter
+$\Omega=15-3^2=6$.
+\end{example}
 
 
 \section{Angles in the UKF}
@@ -432,6 +561,38 @@ $-0.05$, and its square, $38.8$ instead of $0.0028$, would make the
 covariance absurd. So every difference of angles is wrapped before it
 enters a covariance or an innovation.
 
+\emph{What the results above become.} \Cref{prop:moments,thm:utorder} are
+statements about ordinary means and differences.
+\begin{itemize}[nosep]
+  \item \emph{The bearings.} Suppose that the uncertainty is small enough for
+    the bearings $\phi_j$ of the sigma points to be written without a jump of
+    $2\pi$, and let $\hat\phi$ be their ordinary mean. Their circular mean $m$
+    satisfies $\sum_jW^{(m)}_j\sin(\phi_j-m)=0$, where
+    $\sin u=u-u^3/6+O(\abs u^5)$; it differs from $\hat\phi$ by
+    $-\tfrac16\sum_jW^{(m)}_j(\phi_j-\hat\phi)^3$, up to smaller terms. In this
+    sum the terms of order $3$ in the offsets $\chi_j-\bx$
+    cancel in pairs, and terms of order $4$ remain. So $m$ and $\hat\phi$
+    differ by $O(\norm\Sigma^2)$: the order of \cref{thm:utorder} is kept, its
+    exactness for polynomials is not.
+  \item \emph{The heading.} Its prediction $\theta+\delta+\varepsilon_\delta$ is
+    linear. Its mean and variance stay exact when two conditions hold. No
+    sigma point may be more than $\pi$ away from the mean heading: the offsets
+    $o_j$ are at most $\sqrt{n_a+\lambda}\,\sigma_\theta=\sqrt5\,\sigma_\theta$
+    (and $\sqrt5\,\sigma_\delta$ for the turn noise), so
+    $\sigma_\theta<\pi/\sqrt5=1.40$ is enough. And the circular mean of these
+    symmetric offsets is $0$, not $\pi$, if $\sum_jW^{(m)}_j\cos o_j>0$: since
+    $\cos u\ge1-u^2/2$, this sum is at least
+    $1-\tfrac12(\sigma_\theta^2+\sigma_\delta^2)$, positive here. For a larger
+    $\sigma_\theta$, some
+    differences can be wrapped to smaller ones, and the predicted
+    heading becomes \emph{too} certain. With $P$ diagonal and
+    $\sigma_\theta=1.8$, the
+    offsets of $\pm\sqrt5\times1.8=\pm4.02$ are wrapped to $\mp2.26$, and the
+    standard deviation falls to $2.26/\sqrt5=1.01$. A UKF must not be
+    started with an unknown heading: this is a task for the grid filter or
+    the particle filter.
+\end{itemize}
+
 \section{Where the UKF earns its keep}
 \label{sec:ukfkeep}
 
@@ -442,8 +603,8 @@ small uncertainty. The UKF costs about $\cnum{sdukfcost}\%$ more per step
 ($\cnum{sdukftrackms}$ against $\cnum{sdekftrackms}$\,ms in the comparison
 of \cref{ch:choosing}, notebook~06; the exact figures depend on the
 machine), for
-$11+7$ model evaluations and two Cholesky factorisations instead of three
-Jacobians ($F$, $V$ and $H$).
+$11+7$ model evaluations and two Cholesky factorisations instead of two
+model evaluations and three Jacobians ($F$, $V$ and $H$).
 
 After the uncertain start of \cref{fig:ekftransient}, however, the two
 filters differ sharply (\cref{fig:ukftransient}). With the same runs and
@@ -451,7 +612,8 @@ the same initial estimates, the UKF's average NEES is
 $\cnum{nbukfneesone}$ after the first update, $\cnum{nbukfneesfive}$ after
 five and $\cnum{nbukfneestwenty}$ after twenty (EKF: $\cnum{nbneesone}$,
 $\cnum{nbneesfive}$, $\cnum{nbneestwenty}$; notebook~04 prints both), and its
-error drops slightly faster.
+error drops slightly faster. The UKF is not consistent at once: after the
+first update its average NEES is still well above the expected value $3$.
 
 \begin{figure}[ht]
 \centering
@@ -460,9 +622,10 @@ error drops slightly faster.
 the
 same $20$ runs: the initial estimate is drawn from $\Normal(\x_0,P_0)$
 with $\sigma_{xy}=30$ and $\sigma_\theta=0.8$. Left: average NEES (log
-scale) and its $95\%$ band for $n=3$. Right: median position error. The UKF is
-within the band after a few
-updates; the EKF is over-confident by up to two orders of magnitude.}
+scale) and its $95\%$ band for $n=3$. Right: median position error. The UKF
+enters the band after a few
+updates and then stays in it or close to it; the average NEES of the EKF is
+up to two orders of magnitude above the expected value.}
 \label{fig:ukftransient}
 \end{figure}
 
@@ -481,9 +644,10 @@ $n+\lambda$ instead of $\sqrt{n+\lambda}$). The notebook reproduces
 \begin{mower}
 The UKF is attractive whenever the Jacobians are tedious or error-prone:
 with a camera model, an IMU on a chassis that pitches and rolls, or GNSS
-antenna lever arms. Its cost grows with the number of sigma points,
-linearly in the state dimension, and each point needs one evaluation of
-the models; for the few-dimensional state of a mower this is negligible.
+antenna lever arms. The number of sigma points, each of which needs one
+evaluation of the models, grows linearly with the state dimension $n$, and the
+Cholesky factorisation costs $O(n^3)$, like the matrix products of the EKF; for
+the few-dimensional state of a mower this is negligible.
 \end{mower}
 
 \section*{What to remember from this chapter}
@@ -495,20 +659,25 @@ the models; for the few-dimensional state of a mower this is negligible.
     exact non-linear function, and fits a Gaussian to the results. No
     Jacobian is needed.
   \item Its mean is exact for polynomials up to degree $3$: it captures
-    the curvature term that the EKF misses.
+    the curvature term that the EKF misses. Its covariance is exact for
+    affine functions only.
   \item The UKF is a Kalman filter in which the predicted mean and
     covariance, the innovation covariance $S$ and the cross-covariance
     $P_{xz}$ are computed from sigma points. The control noise is handled
     by augmenting the state.
   \item Its update is a Kalman update with the regression slope $\tilde H$
     and an inflated noise $R+\Omega$: what a straight line cannot explain
-    is counted as noise. This keeps the UKF consistent where the EKF is
-    over-confident.
+    at the sigma points is counted as noise. This makes the UKF much less
+    over-confident than the EKF after an uncertain start. It can still be
+    over-confident: at the first updates, or when the sigma points miss the
+    curvature.
   \item Angles need care: headings and bearings are averaged with the
-    circular mean, and every residual is wrapped.
-  \item The covariance weights must be non-negative, or the computed
-    covariances may fail to be positive semi-definite; the parameters
-    $\alpha=1$, $\beta=2$, $\kappa=0$ guarantee it.
+    circular mean, and every residual is wrapped. With an almost unknown
+    heading ($\sigma_\theta>1.4$\,rad) this is not enough.
+  \item The unscented covariance is positive semi-definite for every function
+    if and only if $\alpha^2\kappa+\beta n\ge0$. With the parameters
+    $\alpha=1$, $\beta=2$, $\kappa=0$ this holds, and all the weights are
+    non-negative.
 \end{enumerate}
 
 \FloatBarrier
@@ -516,7 +685,8 @@ the models; for the few-dimensional state of a mower this is negligible.
 \addcontentsline{toc}{section}{Exercises}
 
 \begin{enumerate}[label=\textbf{5.\arabic*},ref=5.\arabic*]
-\item\label{ex:square} Let $x\sim\Normal(\mu,\sigma^2)$ and $y=x^2$.
+\item\label{ex:square} Let $x\sim\Normal(\mu,\sigma^2)$, $\sigma>0$, and
+  $y=x^2$.
   Compute the unscented mean and variance of $y$ for $n=1$ and general
   $\lambda$, $W^{(c)}_0$. Show that they are exact if and only if
   $W^{(c)}_0+(n+\lambda-1)^2/(n+\lambda)=2$, and check the choice of this
@@ -585,7 +755,12 @@ choice of this book, $\alpha=1$, $\beta=2$, $\kappa=0$: $\lambda=0$, so
 $c^2=1$, $W^{(m)}_0=0$ and $W^{(c)}_0=0+1-1+2=2$, and
 $2+0=2$: exact. (With $\kappa=2$ and $\beta=2$, $c^2=3$ and
 $W^{(c)}_0=\frac23+2=\frac83$, so $\frac83+\frac43=4$: the quartic term
-is $4\sigma^4$, twice too much.)
+is $4\sigma^4$, twice too much.) In general, with
+$W^{(c)}_0=1-1/c^2+1-\alpha^2+\beta$ and $(c^2-1)^2/c^2=c^2-2+1/c^2$, the
+condition becomes $c^2-\alpha^2+\beta=2$, that is, since
+$c^2=\alpha^2(1+\kappa)$, $\alpha^2\kappa+\beta=2$. This is the sense in which
+$\beta=2$ is called optimal for a Gaussian: with $\kappa=0$ it makes the
+variance of a quadratic exact in one dimension, whatever $\alpha$.
 
 \solution{5.2} With $\alpha=1$, $\lambda=\alpha^2(n+\kappa)-n=\kappa$, so
 $n+\lambda=n+\kappa=3$, and the outer points are
@@ -617,4 +792,4 @@ weight $1-w$.
 \]
 which is negative when $w<0$. For $n=5$, $w(1-w)=-\frac23\cdot\frac53
 =-\frac{10}9$, and $\hat\Sigma_Y=-\frac{10}9(a-b)^2$: a ``variance'' that is
-negative.
+negative. (In \cref{prop:utpsd}, $\alpha^2\kappa+\beta n=3-5<0$.)

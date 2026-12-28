@@ -7,8 +7,8 @@ motion and range-bearing models into them.
 Design (see notebook 04):
 
 * the filter uses the *commanded* control (localisation);
-* scaled sigma points (alpha, beta, kappa) keep the centre weight
-  non-negative, unlike ``lambda = 3 - n`` for ``n > 3``;
+* scaled sigma points with the default ``alpha = 1, beta = 2, kappa = 0``:
+  no weight is negative, unlike ``lambda = 3 - n`` for ``n > 3``;
 * sigma points are regenerated from the prior before the update.
 """
 
