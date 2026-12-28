@@ -1,14 +1,15 @@
 \chapter{The Kalman filter}
 \label{ch:kalman}
 
-If the motion and sensor models are linear and every noise is Gaussian,
+If the motion and sensor models are linear, and the noises and the first
+belief are Gaussian and independent,
 the Bayes filter has an exact, closed-form solution: a Gaussian belief
 stays Gaussian, and only its mean and covariance need to be carried
 forward. That solution is the Kalman filter (Kalman, 1960, in the references).
 This chapter derives it from
 two facts about Gaussians, applies it to a robot made linear by a compass,
-and introduces the tool used throughout the rest of the book to decide
-whether a filter is \emph{honest}: the NEES test.
+and introduces the tool used throughout the rest of the book to test
+whether a filter is \emph{honest}: the NEES.
 
 \section{Two facts about Gaussians}
 
@@ -192,8 +193,15 @@ first part, it is Gaussian with the mean $A\bmu+\vect b$ and the covariance
 \]
 \end{proof}
 
-Independent random vectors are always uncorrelated. For jointly Gaussian
-vectors the converse holds, a fact used several times below.
+Independent random vectors (with finite variances) are always uncorrelated.
+For jointly Gaussian
+vectors the converse holds, a fact used several times below. That each of
+the two vectors is Gaussian is not enough. Let $X$ be a standard Gaussian on
+the line and $Y=SX$, with a sign $S=\pm1$ drawn by a fair coin independently
+of $X$: $Y$ is a standard Gaussian too, and
+$\Cov(X,Y)=\E[S]\,\E[X^2]=0$, yet $\abs Y=\abs X$, so $X$ and $Y$ are not
+independent. The pair $(X,Y)$ is not jointly Gaussian: $X+Y=(1+S)X$ is $0$
+with probability $\tfrac12$, which happens to no scalar Gaussian.
 
 \begin{lemma}{Uncorrelated jointly Gaussian vectors are independent}{uncorr}
 If $(X,Y)$ is jointly Gaussian and $\Cov(X,Y)=0$, then $X$ and $Y$ are
@@ -285,8 +293,10 @@ volume, and a distribution with a density gives probability zero to every
 set of zero volume: $X$ has no density.
 \end{proof}
 
-Part (ii) does not use the Gaussian assumption: any random vector with a
-singular covariance lies in an affine subspace. In $\R^3$ the lemma leaves
+The first claim of part (ii) does not use the Gaussian assumption: any random
+vector with a
+singular covariance lies, with probability one, in an affine subspace. In
+$\R^3$ the lemma leaves
 four cases: a density (rank $3$), or a distribution carried by a plane
 (rank $2$), a line (rank $1$) or a single point (rank $0$).
 
@@ -339,7 +349,26 @@ $X=\bmu_x+K(\y-\bmu_y)+E$. The first two terms are now fixed numbers, and
 $E$ keeps its distribution, because it is independent of $Y$. So $X$ given
 $Y=\y$ is $\Normal(\vect0,\Cov E)$ shifted by $\bmu_x+K(\y-\bmu_y)$,
 which is the statement.
+
+\emph{The same step, with an event $Y=\y$ of probability zero.} The
+distributions of $X$ given $Y=\y$, one for each $\y$, are defined by the
+property that they give back the joint distribution: for all sets $A$ and $B$,
+$\Pr(X\in A,Y\in B)=\int_B\Pr(X\in A\mid Y=\y)\,p_Y(\y)\,\mathrm d\y$, where
+$p_Y$ is the density of $Y$ (\cref{lem:dichotomy}, $\Sigma_{yy}$ being
+invertible). Because $E$ and $Y$ are independent, averaging over $E$ first
+gives
+\[
+  \Pr(X\in A,\,Y\in B)
+  =\int_B\Pr\bigl(\bmu_x+K(\y-\bmu_y)+E\in A\bigr)\,p_Y(\y)\,\mathrm d\y ;
+\]
+therefore the distributions of $\bmu_x+K(\y-\bmu_y)+E$ have this property.
 \end{proof}
+
+If $\Sigma_{yy}$ is singular, some coordinates of $Y$ are, with probability
+one, affine functions of the others (\cref{lem:dichotomy}) and add nothing to
+them: the theorem is then applied to the others alone. The Kalman filter does
+not meet this case, because the covariance $S$ of its measurement is
+invertible (proof of \cref{thm:kf}).
 
 \begin{figure}[ht]
 \centering
@@ -360,7 +389,8 @@ to the more precise one, and is narrower than both.}
 Knowing $Y$ shifts our guess of $X$ by ``gain $\times$ surprise'': the
 surprise is how far $\y$ is from what we expected, and the gain
 $\Sigma_{xy}\Sigma_{yy}^{-1}$ is the regression coefficient of $X$ on $Y$,
-the slope of the best straight-line prediction of $X$ from $Y$.
+the slope of the straight-line prediction of $X$ from $Y$ with the smallest
+mean squared error.
 The uncertainty shrinks by the part of $X$ that $Y$ explains, and does not
 depend on the value $\y$ at all.
 \end{inwords}
@@ -463,13 +493,17 @@ $\bx_{t+1}$ and $\bar P_{t+1}$.
 
 \emph{Predict.} $\x_{t+1}=F_t\x_t+B_t\uu_t+\w_t$, where $\x_t\sim
 \Normal(\hx_t,P_t)$, $B_t\uu_t$ is known, and $\w_t\sim\Normal(\vect0,
-Q_t)$ is independent of $\x_t$ and of the past. \Cref{lem:affine}, with
+Q_t)$ is independent of $\x_t$ and the past data taken together, which are
+computed from $\x_0$, the earlier motion noises and the measurement noises
+up to time $t$. So, given the past data, $\w_t$ still has this distribution
+and is independent of $\x_t$. \Cref{lem:affine}, with
 $A=F_t$, $\vect b=B_t\uu_t$ and $W=\w_t$, gives
 $\x_{t+1}\sim\Normal(F_t\hx_t+B_t\uu_t,\;F_tP_tF_t\T+Q_t)$: this is
 \eqref{eq:kfpredict}.
 
 \emph{The pair (state, measurement).} $\z=H\x+\vv$, with
-$\vv\sim\Normal(\vect0,R)$ independent of $\x$. The pair $(\x,\z)$ is an
+$\vv\sim\Normal(\vect0,R)$ independent of $\x$, given the past data, for the
+same reason as $\w_t$. The pair $(\x,\z)$ is an
 affine map of the independent Gaussians $\x$ and $\vv$, hence jointly
 Gaussian (\cref{lem:affine}), with
 \begin{align*}
@@ -539,9 +573,9 @@ For the gain:
 \begin{inwords}
 Information (inverse covariance) adds: what we knew, plus what the
 measurement tells, and the measurement's contribution $H\T R^{-1}H$ does
-not depend on what we knew. An update can only reduce the uncertainty, in
-every direction, as the
-next paragraph shows. A direction $\vect n$ that the sensor
+not depend on what we knew. An update never increases the uncertainty, in
+any direction, as the
+next proposition shows. A direction $\vect n$ that the sensor
 does not see ($H\vect n=\vect0$) receives no information from the
 measurement itself: $\vect n\T P^{-1}\vect n=\vect n\T\bar P^{-1}\vect n$.
 Its variance can still decrease, but only through its correlation with the
@@ -549,27 +583,48 @@ directions that the sensor does see; this is how a position fix can
 correct a heading.
 \end{inwords}
 
-\emph{Why an update never increases a variance.} The variance of the
-error along a direction $\vect n$ is $\vect n\T P\vect n$. With
-$P=\bar P-\bar PH\T S^{-1}H\bar P$,
+\begin{proposition}{An update never increases a variance}{updatevar}
+In \cref{thm:kf}, let $\vect n$ be a fixed vector. The variance
+$\vect n\T P\vect n$ of the error along $\vect n$ after the update satisfies
+$\vect n\T P\vect n\le\vect n\T\bar P\vect n$, with equality if and only if
+$H\bar P\vect n=\vect0$.
+\end{proposition}
+
+\begin{proof}
+With $P=\bar P-\bar PH\T S^{-1}H\bar P$,
 \[
   \vect n\T P\vect n=\vect n\T\bar P\vect n-\vect m\T S^{-1}\vect m,
   \qquad\vect m=H\bar P\vect n,
 \]
 because $\vect n\T\bar PH\T=(H\bar P\vect n)\T=\vect m\T$, $\bar P$ being
 symmetric. $S^{-1}$ is positive definite (the inverse of the positive
-definite $S$), so $\vect m\T S^{-1}\vect m\ge0$ and
-$\vect n\T P\vect n\le\vect n\T\bar P\vect n$.
+definite $S$), so $\vect m\T S^{-1}\vect m\ge0$, and this number is $0$ only
+for $\vect m=\vect0$.
+\end{proof}
+
+The vector $H\bar P\vect n=\Cov\bigl(H(\x-\bx),\,\vect n\T(\x-\bx)\bigr)$ is
+the covariance between what the sensor sees and the error along $\vect n$: a
+measurement improves every direction that is correlated with what the sensor
+sees, and no other.
 
 \begin{proposition}{Joseph form}{joseph}
-Let the prediction error $\x-\bx$ have mean zero and covariance $\bar P$
-and be independent of the measurement noise $\vv$. For \emph{any} gain
-$K$, the error of the estimate $\hx=\bx+K(\z-H\bx)$ has covariance
+Let the prediction error $\x-\bx$ have mean zero and covariance $\bar P$, and
+let the noise $\vv$ of the measurement $\z=H\x+\vv$ have mean zero and
+covariance $R\succ0$ and be uncorrelated with $\x-\bx$. For \emph{any} gain
+$K$ that does not depend on $\z$, the error of the estimate
+$\hx=\bx+K(\z-H\bx)$ has mean zero and covariance
 \begin{equation}\label{eq:joseph}
   P_K=(I-KH)\bar P(I-KH)\T+KRK\T,
 \end{equation}
-which is positive semi-definite. For the Kalman gain it equals
-$(I-KH)\bar P$.
+which is positive semi-definite. With $S=H\bar PH\T+R$ and the Kalman gain
+$K^\star=\bar PH\T S^{-1}$,
+\begin{equation}\label{eq:gainopt}
+  P_K=(I-K^\star H)\bar P+(K-K^\star)\,S\,(K-K^\star)\T .
+\end{equation}
+So the covariance is $(I-K^\star H)\bar P$ for the Kalman gain, and every
+other gain gives $\vect n\T P_K\vect n\ge\vect n\T P_{K^\star}\vect n$ for
+all $\vect n$: the Kalman gain minimises the error variance in every
+direction at once.
 \end{proposition}
 
 \begin{proof}
@@ -577,30 +632,102 @@ $(I-KH)\bar P$.
 \[
   \x-\hx=\x-\bx-K(H\x+\vv-H\bx)=(I-KH)(\x-\bx)-K\vv ,
 \]
-a sum of two independent zero-mean terms, with the covariances
+a sum of two uncorrelated zero-mean terms, with the covariances
 $(I-KH)\bar P(I-KH)\T$ and $K RK\T$ (by $\Cov(AX)=A\Cov(X)A\T$). The
-covariances of independent terms add, which gives \eqref{eq:joseph}: a
+covariances of uncorrelated terms add, which gives \eqref{eq:joseph}: a
 sum of two positive semi-definite matrices, hence positive
 semi-definite.
 
-\emph{The Kalman gain.} Expand the product:
+\emph{Comparison with the Kalman gain.} Expand the product, then use
+$\bar PH\T=K^\star S$ and its transpose $H\bar P=S{K^\star}\T$:
 \begin{align*}
   P_K&=\bar P-KH\bar P-\bar PH\T K\T+KH\bar PH\T K\T+KRK\T\\
   &=\bar P-KH\bar P-\bar PH\T K\T+KSK\T
-  &&H\bar PH\T+R=S .
+  &&H\bar PH\T+R=S\\
+  &=\bar P-KS{K^\star}\T-K^\star SK\T+KSK\T
+  &&\bar PH\T=K^\star S\\
+  &=\bar P-K^\star S{K^\star}\T+(K-K^\star)S(K-K^\star)\T
+  &&\text{complete the square.}
 \end{align*}
-With $K=\bar PH\T S^{-1}$, the last term is $KSK\T=\bar PH\T S^{-1}SK\T=
-\bar PH\T K\T$, which cancels the third, and $P_K=\bar P-KH\bar P=(I-KH)
-\bar P$.
+Since $K^\star S{K^\star}\T=K^\star H\bar P$, the first two terms are
+$(I-K^\star H)\bar P$, which gives \eqref{eq:gainopt}. For $K=K^\star$ the
+last term is zero. For any $K$ it is positive semi-definite, because
+$\vect n\T(K-K^\star)S(K-K^\star)\T\vect n=\vect b\T S\vect b\ge0$ with
+$\vect b=(K-K^\star)\T\vect n$; therefore
+$\vect n\T P_K\vect n\ge\vect n\T P_{K^\star}\vect n$.
 \end{proof}
 
 The short form $(I-KH)\bar P$ is the difference of two positive
 semi-definite matrices; rounding errors can make it slightly asymmetric
-or indefinite, and the next update may then fail. The Joseph form is a sum
-of positive semi-definite terms and does not have that problem, which is
-why the code uses it. It also gives the true error covariance when the
-gain is wrong, for instance because the filter was given the wrong $R$
+or indefinite, and the next update may then fail. The Joseph form is much less
+sensitive, which is why the code uses it: it is a sum of positive
+semi-definite terms, and by \eqref{eq:gainopt} a small error $\Delta$ on the
+Kalman gain changes it by $\Delta S\Delta\T$ only, of second order, whereas
+the short form changes by $-\Delta H\bar P$, of first order. The Joseph form
+also gives the true error covariance of a filter whose gain is wrong, for
+instance because it was given a wrong $R$, provided that the $\bar P$ and the
+$R$ put into \eqref{eq:joseph} are the true ones
 (Exercise~\ref{ex:wrongR}).
+
+\paragraph{In what sense the filter is optimal.} \Cref{prop:joseph} does not
+use that the noises are Gaussian, and it compares the Kalman gain with the
+other gains, for one update. The next proposition compares the whole filter
+with every other affine function of the measurements.
+
+\begin{proposition}{The Kalman filter without Gaussian noise}{nongauss}
+Take the model of \cref{def:lgmodel} with matrices and controls fixed in
+advance, but suppose only that $\x_0$, the $\w_t$ and the $\vv_t$ are
+uncorrelated with one another and have the means $\hx_0$, $\vect0$, $\vect0$
+and the covariances $P_0$, $Q_t$, $R_t$. Let $\hx_t$ and $P_t$ be computed by
+\eqref{eq:kfpredict} and \eqref{eq:kfupdate}. Then:
+\begin{enumerate}[label=(\roman*),nosep]
+\item the error $\x_t-\hx_t$ has mean zero and covariance $P_t$;
+\item every estimate $\vect a=\vect c+\sum_{s=1}^tA_s\z_s$, with a fixed
+  vector $\vect c$ and fixed matrices $A_s$, satisfies
+  $\E[(\x_t-\vect a)(\x_t-\vect a)\T]\succeq P_t$, that is, the difference of
+  the two sides is positive semi-definite. In particular
+  $\E\norm{\x_t-\vect a}^2\ge\tr P_t=\E\norm{\x_t-\hx_t}^2$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+The idea is to compare the model with its Gaussian twin: the model with the
+same matrices, controls, means and covariances, in which $\x_0$ and the noises
+are Gaussian and independent.
+
+\emph{Both models give the same second moments.} The state $\x_t$ and the
+measurements are affine functions of $\x_0$ and the noises, so
+$\x_t-\vect a$ is one too, with coefficients that are the same in both
+models. The mean and the covariance of an affine function depend only on the
+means and covariances of its arguments. Thus $\E[\x_t-\vect a]$ and
+$\E[(\x_t-\vect a)(\x_t-\vect a)\T]$ have the same values in the model and in
+its twin. This applies to $\vect a=\hx_t$, which is an affine function of
+$\z_{1:t}$, because the gains do not depend on the measurements.
+
+\emph{The twin.} There, by \cref{thm:kf}, $\x_t$ given $\z_{1:t}$ has the
+mean $\hx_t$ and the covariance $P_t$. Write
+$\x_t-\vect a=(\x_t-\hx_t)+(\hx_t-\vect a)$; given $\z_{1:t}$, the second term
+is known and the first has mean zero, so the cross terms vanish and
+\[
+  \E\bigl[(\x_t-\vect a)(\x_t-\vect a)\T\mid\z_{1:t}\bigr]
+  =P_t+(\hx_t-\vect a)(\hx_t-\vect a)\T .
+\]
+The last matrix is positive semi-definite. Averaging over $\z_{1:t}$ gives
+$\E[(\x_t-\vect a)(\x_t-\vect a)\T]\succeq P_t$, with equality for
+$\vect a=\hx_t$, whose error has the mean $\vect0$. By the first step, the
+same relations hold in the model; the last claim of (ii) follows by taking
+traces.
+\end{proof}
+
+So the Kalman filter is the best \emph{affine} filter, whatever the
+distributions of the noises. When they are Gaussian, the proof of the twin
+holds for every function $\vect a$ of the measurements, and no filter at all
+has a smaller mean squared error. Without Gaussian noises a non-linear
+estimate can do better. Let $x=\pm1$ with probability $\tfrac12$ each, and
+$z=x+v$ with $v$ uniform on $(-1,1)$: then $\bar P=1$, $R=\tfrac13$, and the
+Kalman update $\hat x=\frac{1}{1+1/3}z=\tfrac34z$ has the error variance
+$\bar PR/(\bar P+R)=\tfrac14$, while the sign of $z$ is $x$ itself, without
+any error.
 
 \section{A linear robot}
 \label{sec:linmower}
@@ -613,7 +740,7 @@ $c_{t+1}=\wrap(\theta_{t+1}+\nu_{t+1})$ be the compass reading of that
 heading (\cref{sec:sensors}). With the heading read off the compass, the
 displacement is a \emph{known input}. The turn error $\varepsilon_\delta$
 no longer matters: whatever heading the robot ends up with, the compass
-reads it. The position obeys
+reads it, up to the error $\nu_{t+1}$ of the compass. The position obeys
 \begin{equation}\label{eq:linmower}
   \p_{t+1}=\p_t+s_t\begin{pmatrix}\cos c_{t+1}\\\sin c_{t+1}\end{pmatrix}
   +\w_t,\qquad\z_{t+1}=\p_{t+1}+\vv_{t+1},
@@ -655,14 +782,27 @@ $V=\bigl(\begin{smallmatrix}\cos\theta'&-s\sin\theta'\\
 of \eqref{eq:firstorder}, whose columns give the effects on the pose of a
 distance error and of a heading error, with the heading $\theta'$ replaced
 by the compass reading $c_{t+1}$.
-One more approximation is made, beyond the first order: the compass noise
-$\nu_{t+1}$ enters both the known input $c_{t+1}$ and the noise $\w_t$, so
-$\w_t$ is not exactly independent of the input. The effect is small
-($\sigma_c=0.02$\,rad), and the consistency test of \cref{fig:kfnees}
-shows that the filter is not misled by it.
 $Q_t$ is long along the heading (step noise) and thin across it (compass
 noise), and it turns with the robot. A time-varying $Q_t$ is no problem:
 nothing in \cref{thm:kf} needs it to be constant.
+
+\emph{What is approximated.} Beside the first order, two things.
+\begin{itemize}[nosep]
+  \item \emph{$Q_t$ is computed at the compass reading.} For given true
+    headings, $\varepsilon_s$ and $\nu_{t+1}$ are still independent Gaussians,
+    independent of the GPS noise, and
+    $\w_t$ is, to first order, the Gaussian obtained with $\theta_{t+1}$ in
+    place of $c_{t+1}$ in $G_t$. The filter uses $c_{t+1}$, which differs from
+    $\theta_{t+1}$ by about $\sigma_c=0.02$\,rad. The effect on the
+    covariance is small, and the test of \cref{fig:kfnees} detects none.
+  \item \emph{Not all the data are used.} The commanded turns and the earlier
+    compass readings also say something about $\theta_{t+1}$, hence about the
+    error $\nu_{t+1}$ of the last reading. The filter ignores this
+    information: its covariance describes its own error, but a filter that
+    also estimated the heading would have a smaller one. So this is the Kalman
+    filter of the model \eqref{eq:linmower}, and not the Bayes filter for all
+    the data of the robot.
+\end{itemize}
 
 \Cref{fig:kftrack} shows the filter on the standard run (started at the
 true position with $P_0=\diag(10,10)$). Once it has
@@ -685,18 +825,21 @@ whole run.}
 
 \section{The gain settles}
 
-When $F$, $H$, $Q$ and $R$ are fixed in advance, $P_t$ and $K_t$ do not
+When $F$, $H$, $Q$ and $R$ are fixed in advance, $P_t$ and the gain $K_t$ do not
 depend on the measurements: only on these matrices and on $P_0$. (In the
 compass--GPS filter they depend on the compass readings, through $Q_t$,
 but not on the GPS fixes.) For a time-invariant model the predicted covariance
 obeys the
 \emph{Riccati recursion} $\bar P\mapsto F\bigl(\bar P-\bar PH\T(H\bar PH\T
-+R)^{-1}H\bar P\bigr)F\T+Q$, which converges, under mild conditions, to a
++R)^{-1}H\bar P\bigr)F\T+Q$, which converges, under two conditions and from
+every $P_0\succeq0$, to a
 unique positive semi-definite fixed point. (The conditions are called
 detectability and
 stabilisability. Roughly: the sensor sees every direction of the state in
-which the error would otherwise grow, and the noise $Q$ excites every such
-direction. The general result is not proved here. Simon, Section~7.3,
+which the error would not die out by itself, and the noise $Q$ excites every
+such
+direction. \Cref{ex:steadyfails} shows what happens without them. The
+general result is not proved here. Simon, Section~7.3,
 Theorem~23, states that under these two conditions the fixed-point
 equation, the \emph{discrete algebraic Riccati equation}, has a unique
 positive semi-definite solution, and that the filter built on it is
@@ -707,13 +850,17 @@ $P_t$ to its steady-state value. Both point to Anderson and Moore,
 by hand, and
 \cref{fig:riccati} shows the convergence.
 
-\begin{proposition}{Steady state of a random walk observed in noise}{steady}
+\begin{proposition}[unbreakable]%
+  {Steady state of a random walk observed in noise}{steady}
 For the scalar model $x_{t+1}=x_t+w_t$, $z_t=x_t+v_t$ with variances $q>0$
-and $r>0$, the steady-state predicted and updated variances are
+and $r>0$, the predicted and updated variances $\bar P_t$ and $P_t$ converge,
+from every initial variance $P_0\ge0$, to
 \[
   \bar P_\infty=\frac{q+\sqrt{q^2+4qr}}2,\qquad
-  P_\infty=\frac{\bar P_\infty r}{\bar P_\infty+r}=\bar P_\infty-q .
+  P_\infty=\frac{\bar P_\infty r}{\bar P_\infty+r}=\bar P_\infty-q ,
 \]
+the only fixed point $\bar P\ge0$ of the recursion and the updated variance
+that belongs to it.
 \end{proposition}
 
 \begin{proof}
@@ -744,8 +891,18 @@ that interval. With $b=\bar P_\infty$, a fixed point, the distance to
 $\bar P_\infty$ is multiplied by at most $\kappa$ at each cycle, so after
 $t$ more cycles it is at most $\kappa^t$ times the initial distance, which
 tends to
-$0$: the recursion converges to $\bar P_\infty$ from any start.
+$0$: the recursion converges to $\bar P_\infty$ from any start. Therefore
+$P_t=\bar P_{t+1}-q$ converges to $\bar P_\infty-q=P_\infty$.
 \end{proof}
+
+The bound $\kappa$ proves the convergence but is far from its speed. Near the
+limit, the distance to $\bar P_\infty$ is multiplied at each cycle by about
+$g'(\bar P_\infty)=\bigl(r/(\bar P_\infty+r)\bigr)^2=(1-K_\infty)^2$, where
+$K_\infty=\bar P_\infty/(\bar P_\infty+r)$ is the steady gain. With the values
+$q=0.16$ and $r=64$ of \cref{fig:riccati}, $\bar P_\infty=3.28$: the factor is
+$(64/67.28)^2=0.905$, and the distance is divided by ten in
+$\ln10/\lvert\ln0.905\rvert\approx23$ steps, whereas
+$\kappa=(64/64.16)^2=0.995$.
 
 \begin{figure}[ht]
 \centering
@@ -758,6 +915,27 @@ $P_\infty$: the filter forgets
 its initial uncertainty.}
 \label{fig:riccati}
 \end{figure}
+
+\begin{example}{Without noise, without a sensor}{steadyfails}
+Three scalar models $x_{t+1}=ax_t+w_t$ in which one of the two conditions
+fails.
+\begin{enumerate}[label=(\alph*),nosep]
+\item \emph{A state that never moves}: $a=1$, $q=0$, $z_t=x_t+v_t$. Then
+  $\bar P_{t+1}=P_t$, and precisions add at each update:
+  $1/P_t=1/P_0+t/r$, that is, $P_t=P_0r/(r+tP_0)$ for $P_0>0$. The variance
+  tends to $0$, but only like $r/t$, and so does the gain,
+  $K_t=P_t/r\approx1/t$: the
+  filter averages all the readings, and in the end it ignores the new ones.
+  If the state does move after all, the filter does not follow.
+\item \emph{An unstable state without noise}: $a=2$, $q=0$, $z_t=x_t+v_t$. The
+  recursion is $\bar P\mapsto4\bar Pr/(\bar P+r)$. It has two fixed points,
+  $0$ and $3r$ (from $\bar P+r=4r$). From $P_0=0$ the variance stays at $0$;
+  from any $P_0>0$ it converges to $3r$. The limit depends on the start.
+\item \emph{No sensor}: $a=1$, $q>0$, $H=0$. The recursion is
+  $\bar P\mapsto\bar P+q$, without any fixed point: the variance grows without
+  bound, as in dead reckoning (\cref{sec:deadreckoning}).
+\end{enumerate}
+\end{example}
 
 For the robot, $r=\sigma_{\mathrm{gps}}^2=\cnum{kfr}$ in both directions.
 Along the heading, $q=\sigma_s^2=\cnum{kfqa}$, and
@@ -794,9 +972,9 @@ rotating $Q_t$, settles a little lower: over 20 runs (seeds 0 to 19,
 started at the true pose with $P_0=\diag(400,400)$, the first 100 steps
 left out while the filter forgets $P_0$), its trace averages
 $\cnum{nbkftrace}$, a predicted RMS of $\cnum{nbkftracerms}$, and the
-measured RMS error is $\cnum{nbkfruns}$ (notebook~02). The filter's covariance
-is
-telling the truth, which is the subject of the next section.
+measured RMS error is $\cnum{nbkfruns}$ (notebook~02). The size of the errors
+is the one that the filter's covariance announces; how to test this is the
+subject of the next section.
 
 \section{Is the filter honest? NEES}
 
@@ -805,10 +983,15 @@ its error is, because its covariance is what the next update, and every
 decision downstream, relies on.
 
 \begin{definition}{NEES}{nees}
-The \emph{normalised estimation error squared} at time $t$ is
+Let a filter report the estimate $\hx_t$ and the covariance $P_t\succ0$ while
+the true state is $\x_t$. The \emph{normalised estimation error squared} at
+time $t$ is
 \[
-  \NEES_t=(\x_t-\hx_t)\T P_t^{-1}(\x_t-\hx_t).
+  \NEES_t=(\x_t-\hx_t)\T P_t^{-1}(\x_t-\hx_t),
 \]
+where the difference of two angles, for a state with a heading, is wrapped.
+The filter is \emph{consistent} at time $t$ if its error $\x_t-\hx_t$ has mean
+zero and covariance $P_t$, the covariance that it reports.
 \end{definition}
 
 The NEES is the squared error measured in units of the covariance the
@@ -821,13 +1004,15 @@ $n$ independent standard normal variables; its mean is $n$.
 
 For the Kalman filter of a linear-Gaussian model, the hypothesis of the
 next proposition is the conclusion of \cref{thm:kf}: given the data, the
-error $\x_t-\hx_t$ is $\Normal(\vect0,P_t)$.
+error $\x_t-\hx_t$ is $\Normal(\vect0,P_t)$. (The matrix $P_t$ is invertible
+as soon as $\bar P_t$ is, by \cref{prop:information}.)
 
 \begin{proposition}{NEES of a consistent filter}{neeschi2}
 If $\x_t-\hx_t\sim\Normal(\vect0,P_t)$ with $P_t\succ0$ in $\R^n$, then
-$\NEES_t\sim\chi^2_n$, so $\E[\NEES_t]=n$. If $\NEES^{(1)},\dots,
-\NEES^{(N)}$ are the values from $N$ independent runs, then
-$N\cdot\frac1N\sum_k\NEES^{(k)}\sim\chi^2_{nN}$.
+$\NEES_t\sim\chi^2_n$, so $\E[\NEES_t]=n$. If $\NEES_t^{(1)},\dots,
+\NEES_t^{(N)}$ are the values at the same time $t$ in $N$ independent runs,
+then their sum $\sum_k\NEES_t^{(k)}$, which is $N$ times their average, is
+$\chi^2_{nN}$.
 \end{proposition}
 
 \begin{proof}
@@ -853,8 +1038,11 @@ applies given the data: conditionally on the data the NEES is $\chi^2_n$,
 whatever the data, so it is also $\chi^2_n$ unconditionally, and
 independent across independent runs. For the compass--GPS filter the
 hypothesis itself holds only approximately (its $Q_t$ is a first-order
-approximation, and its input is correlated with the noise), which is what
-\cref{fig:kfnees} tests.
+approximation, computed at the compass reading), which is what
+\cref{fig:kfnees} tests. The same is true of the EKF; there, moreover, the
+heading error is wrapped, so it stays in $[-\pi,\pi)$ and cannot be exactly
+Gaussian, which matters only when its standard deviation is not small
+compared with $\pi$.
 
 A two-sided $95\%$ acceptance band for the average NEES over $N$ runs is
 therefore
@@ -865,9 +1053,12 @@ where $\chi^2_k(p)$ is the $p$-quantile of $\chi^2_k$: the value below
 which $\chi^2_k$ falls with probability $p$. For example, with $n=2$
 and $N=50$ runs, $\chi^2_{100}(0.025)=\cnum{nbchilo}$ and
 $\chi^2_{100}(0.975)=\cnum{nbchihi}$, and the band is
-$[\cnum{nbbandlo},\,\cnum{nbbandhi}]$ (notebook~02). Above it, the
-filter is \emph{over-confident}: it claims more precision than it has.
-Below it, it is \emph{pessimistic}. For the test to be fair, the initial
+$[\cnum{nbbandlo},\,\cnum{nbbandhi}]$ (notebook~02). A consistent filter with
+Gaussian errors is outside the band at a given time $t$ with
+probability $5\%$. When the average is well above the band, or above it at
+many times, the
+filter is \emph{over-confident}: its errors are larger than it claims.
+Below it, the filter is \emph{pessimistic}. For the test to be fair, the initial
 estimate must itself be drawn from the initial belief,
 $\hx_0\sim\Normal(\x_0,P_0)$; starting exactly at the truth with a large
 $P_0$ would make the first steps look pessimistic.
@@ -880,7 +1071,8 @@ the linear robot (compass heading, GPS fixes with
 $\sigma_{\mathrm{gps}}=8$); grey: the $95\%$ band for $n=2$,
 $[\cnum{nbbandlo},\,\cnum{nbbandhi}]$. Left: the correct $R$, inside the
 band at $\cnum{nbkfneesinside}\%$ of the steps (a consistent filter leaves a
-pointwise $95\%$ band about one step in twenty). Middle: the filter believes
+pointwise $95\%$ band about one step in twenty, on average over many such
+experiments). Middle: the filter believes
 that the standard deviation
 of the GPS is 4 times smaller than it is ($R/16$): over-confident by an
 order of magnitude (average NEES $\cnum{nbkfneessmall}$ over the run).
@@ -894,11 +1086,88 @@ NEES asks: ``are the errors as big as the filter says they are?'' A
 filter that believes its sensor too much is jumpy \emph{and} certain; one
 that believes it too little is sluggish and doubtful. NEES needs the
 truth, so it is a simulation tool. On real data the same idea is applied
-to the innovations: for a correct filter the innovation is
-$\Normal(\vect0,S)$ (Exercise~\ref{ex:innov}), so
-$\y\T S^{-1}\y\sim\chi^2_{\dim\z}$ by the same argument (the \emph{NIS}
-test), and that one only needs the data.
+to the innovations (the \emph{NIS} test below), and that one only needs the
+data.
 \end{inwords}
+
+\paragraph{What the value of the NEES proves.} For a filter that is not
+consistent, the mean of the NEES has a simple formula, without any Gaussian
+hypothesis.
+
+\begin{proposition}{Mean NEES of any filter}{meannees}
+Let the error $\vect e=\x_t-\hx_t$ have mean $\vect b$ (the bias) and
+covariance $\Sigma_e$, and let the reported covariance $P_t\succ0$ be fixed.
+Then
+\[
+  \E[\NEES_t]=\tr\bigl(P_t^{-1}\Sigma_e\bigr)+\vect b\T P_t^{-1}\vect b .
+\]
+\end{proposition}
+
+\begin{proof}
+A number equals its trace, and $\tr(AB)=\tr(BA)$, so
+$\E[\vect e\T P_t^{-1}\vect e]=\E[\tr(P_t^{-1}\vect e\vect e\T)]
+=\tr(P_t^{-1}\E[\vect e\vect e\T])$. Now
+$\E[\vect e\vect e\T]=\Sigma_e+\vect b\vect b\T$, and
+$\tr(P_t^{-1}\vect b\vect b\T)=\vect b\T P_t^{-1}\vect b$.
+\end{proof}
+
+For a consistent filter this is $\tr(I)=n$. A value above $n$ comes from
+errors that are too scattered, from a bias, or from both. A value of $n$ does
+\emph{not} prove that the filter is consistent: with $n=2$, $P_t=I$, no bias
+and $\Sigma_e=\diag(1.5,\,0.5)$, the mean NEES is $1.5+0.5=2$, although the
+filter is over-confident in one direction and pessimistic in the other. An
+average inside the band says only that the runs do not contradict
+consistency. The band also has a width: if the errors are Gaussian with the
+covariance $1.1\,P_t$, the average over $50$ runs with $n=2$ is $1.1$ times
+that of a consistent filter, and it is still inside the band with
+probability $0.89$.
+
+\paragraph{The NEES along a run.} The values of the NEES at successive steps
+of one run are not independent, because the error of one step is carried into
+the next. Take the scalar model of \cref{prop:steady} in its steady state.
+From one update to the next, the error obeys
+$x_{t+1}-\hat x_{t+1}=(1-K_\infty)(x_t-\hat x_t+w_t)-K_\infty v_{t+1}$, so two
+successive errors, of the same variance, have the correlation
+$\rho=1-K_\infty$. For two standard normals $g$ and
+$g'=\rho g+\sqrt{1-\rho^2}\,h$, with $h$ standard and independent of $g$,
+\[
+  \Cov(g^2,g'^2)=\rho^2\E[g^4]+(1-\rho^2)\,\E[g^2]\,\E[h^2]-1
+  =3\rho^2+1-\rho^2-1=2\rho^2,
+\]
+and $\Var(g^2)=\E[g^4]-1=2$. Hence successive values of the NEES have
+the correlation $\rho^2$: for the robot along its heading,
+$0.951^2=0.905$. So the curve of \cref{fig:kfnees}, left, wanders slowly
+instead of jumping, and the average of the NEES over the $T$ steps of one run
+must not be compared with a band computed from $\chi^2_{nT}$: that band is
+much too narrow. Average over independent runs. For the innovations the
+situation is better.
+
+\begin{proposition}{The NIS along a run}{nis}
+In \cref{thm:kf}, let $\y_t$ be the innovation at step $t$, $S_t$ its
+covariance and $m$ the dimension of the measurements. The numbers
+$\y_t\T S_t^{-1}\y_t$, for $t=1,\dots,T$, are independent and each is
+$\chi^2_m$. Hence their sum over one run is $\chi^2_{mT}$.
+\end{proposition}
+
+\begin{proof}
+Given the data before the measurement $\z_t$, the innovation
+$\y_t=H(\x_t-\bx_t)+\vv_t$ is $\Normal(\vect0,S_t)$: it is Gaussian by
+\cref{lem:affine}, with the mean and covariance of Exercise~\ref{ex:innov}.
+By the computation of \cref{prop:neeschi2}, with $S_t$ in place of $P_t$, the
+number $\y_t\T S_t^{-1}\y_t$ is then $\chi^2_m$. This distribution is the same
+whatever the earlier data, so $\y_t\T S_t^{-1}\y_t$ is independent of the
+earlier data, and in particular of $\y_1\T S_1^{-1}\y_1,\dots,
+\y_{t-1}\T S_{t-1}^{-1}\y_{t-1}$, which are computed from them. This holds for
+every $t$; therefore the $T$ numbers are independent, and their sum
+is a sum of $mT$ squares of independent standard normals.
+\end{proof}
+
+The number $\y\T S^{-1}\y$ is the \emph{NIS}, the \emph{normalised innovation
+squared}. One long run on the robot, without the truth, is thus enough for a
+test: the average of the NIS over $T$ steps is compared with the band
+$[\chi^2_{mT}(0.025),\chi^2_{mT}(0.975)]/T$. A single value, on the other
+hand, says little: one in twenty is outside its own $95\%$ band when all is
+well.
 
 Both tests are the standard consistency checks of tracking; Bar-Shalom,
 Li and Kirubarajan (in the references) treat them at length.
@@ -914,33 +1183,40 @@ reproduces \cref{fig:kfnees}.
 \end{practice}
 
 \begin{mower}
-Wheel odometry plus RTK-GNSS is exactly this filter, and a common design
+Wheel odometry for the distance, a compass or another heading sensor, and
+RTK-GNSS for the position: this filter fuses them, and it is a common design
 for robot mowers. RTK fixes are accurate to about 2\,cm with an open sky,
 but degrade near trees and walls, sometimes without warning. A filter
 with a fixed, optimistic $R$ is then the middle panel of
 \cref{fig:kfnees}: it follows a bad fix with full confidence. Monitoring
-the NIS and inflating $R$ (or rejecting the fix) when it leaves its band
-is a cheap and effective guard.
+the NIS, and inflating $R$ or rejecting the fix when the NIS is far above its
+band, is a cheap guard against sudden errors. A fix that drifts away slowly
+moves the estimate with it and can pass the test.
 \end{mower}
 
 \section*{What to remember from this chapter}
 \addcontentsline{toc}{section}{What to remember}
 
 \begin{enumerate}[nosep]
-  \item For a linear model with Gaussian noises, the belief is exactly
+  \item For a linear model with a Gaussian start and independent Gaussian
+    noises, the belief is exactly
     Gaussian, and the Bayes filter reduces to formulas on its mean and
-    covariance: the Kalman filter (\cref{thm:kf}).
-  \item Predict: the mean follows the model and the covariance grows,
+    covariance: the Kalman filter (\cref{thm:kf}). Without the Gaussian
+    hypothesis it is still the best affine filter (\cref{prop:nongauss}).
+  \item Predict: the mean follows the model, and the noise adds its covariance,
     $\bar P=FPF\T+Q$. Update: the mean moves by gain times innovation,
-    $\hx=\bx+K\y$, and the covariance shrinks.
+    $\hx=\bx+K\y$, and no variance increases.
   \item The gain weighs the prediction against the measurement according
     to their precisions. In information form, precisions add:
     $P^{-1}=\bar P^{-1}+H\T R^{-1}H$.
   \item The covariance and the gain do not depend on the measurements, and
-    for a time-invariant model they settle to constants.
-  \item A filter is \emph{consistent} when its errors are as large as its
-    covariance says. The NEES test checks this in simulation, the NIS test
-    on real data. A wrong $R$ or $Q$ makes the filter over-confident or
+    for a time-invariant model that is detectable and stabilisable they
+    settle to constants.
+  \item A filter is \emph{consistent} when its errors have mean zero and the
+    covariance that it reports. The NEES tests this in simulation, over
+    independent runs, and the NIS on real data, along one run. These tests can
+    reveal an inconsistent filter; they do not prove that a filter is
+    consistent. A wrong $R$ or $Q$ makes the filter over-confident or
     pessimistic.
 \end{enumerate}
 
@@ -954,10 +1230,11 @@ is a cheap and effective guard.
   uncorrelated with the error of the estimate \emph{after} the update,
   i.e.\ $\Cov(\x-\hx,\y)=0$.
 \item\label{ex:fusion} Two independent sensors measure the same scalar,
-  with variances $r_1$ and $r_2$, and there is no prior ($\bar P=\infty$).
+  with variances $r_1$ and $r_2$, and there is no prior (the limit
+  $\bar P\to\infty$).
   Using \cref{prop:information} (precisions add,
 $P^{-1}=\bar P^{-1}+H\T R^{-1}H$, and $K=PH\T R^{-1}$), show that the
-optimal estimate is the
+Kalman estimate is the
   inverse-variance weighted average and give its variance. What happens
   when $r_2\to\infty$?
 \item\label{ex:steadynum} Use \cref{prop:steady} to compute the
@@ -1019,7 +1296,8 @@ so
 \]
 
 \emph{No prior.} ``No prior'' is the limit $\bar P\to\infty$, where the
-prior precision $\bar P^{-1}$ tends to $0$. Then
+prior precision $\bar P^{-1}$ tends to $0$. If $H\T R^{-1}H$ is invertible,
+that is, if the sensors see every direction of the state, then in the limit
 $P^{-1}=H\T R^{-1}H$ and $\hx=PH\T R^{-1}\z$.
 
 \emph{Two sensors.} Stack the two readings into $\z=(z_1,z_2)$: both
@@ -1069,7 +1347,10 @@ their effective number is about $1/K=1/0.0488\approx20.5$. The variance
 gives the same count, exactly: an average of $m$ independent fixes has
 the variance $r/m=64/m$, which equals $P_\infty=\bar P_\infty-q=3.12$ for
 $m=64/3.12\approx20.5$, and indeed $P_\infty=(1-K)\bar P_\infty=Kr$, so
-$r/P_\infty=1/K$.
+$r/P_\infty=1/K$. The filter reaches this precision while the robot moves. The
+variance $3.12$ has two parts: the noises of the fixes contribute
+$r\sum_kK^2(1-K)^{2k}=rK/(2-K)=1.60$, and the step noises accumulated since
+the older fixes contribute the rest, $1.52$.
 
 \solution{3.4} \emph{What the filter reports.} The filter computes its
 covariances and gains from its own recursion, as if the measurement
@@ -1118,6 +1399,8 @@ the fixed point of the recursion above:
   =\frac{0.107+2.10}{0.329}\approx6.7
   &&K_{\mathrm f}=0.181,
 \end{align*}
-about nine times the reported $0.72$. NEES measures the actual error in
-units of the reported covariance, hence values an order of magnitude
-above the band.
+about nine times the reported $0.72$. Across the heading, the same formulas
+with $q=0.0064$ give $K_{\mathrm f}=0.0392$, a reported variance of $0.157$ and
+an actual one of $1.36$, a ratio of $8.6$. By \cref{prop:meannees} the mean
+NEES is the sum of the two ratios, $9.2+8.6\approx18$ for a constant heading,
+instead of $2$: values an order of magnitude above the band.
