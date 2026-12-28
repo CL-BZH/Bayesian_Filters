@@ -7,11 +7,21 @@
 A robot drives around on the ground. We tell it how far to drive
 and how much to turn, but it never does exactly that: wheels slip on wet
 grass, the ground is uneven, the motors are imprecise. Its sensors are
-noisy too. So where is it? This book answers that question in several ways,
-each one a \emph{recursive Bayesian filter}: the grid filter, the Kalman
-filter, the extended and the unscented Kalman filters, and the particle
-filter. All of them are derived from one recursion, the Bayes filter, and
-differ only in how they approximate it.
+noisy too. So where is it?
+
+A \emph{filter} does not answer with a single place. It keeps a probability
+distribution over all the places where the robot may be, and revises this
+distribution at each step, first with the command that was sent, then with
+the reading that came back. The filter is \emph{recursive} because the new
+distribution is computed from the previous one, the last command and the
+last reading alone: nothing older has to be kept. It is \emph{Bayesian}
+because the reading is taken into account by Bayes' rule.
+
+This book presents five recursive Bayesian filters: the grid filter, the
+Kalman filter, the extended and the unscented Kalman filters, and the
+particle filter. All of them are derived from one recursion, the Bayes
+filter, and differ only in how they represent the distribution and in the
+approximations they make.
 
 The robot of this book is a lawnmower, and its ground a square lawn. This
 is only the running example: it fixes the pictures and the numbers. The
@@ -20,10 +30,10 @@ and directions to known landmarks, is that of most wheeled robots, and the
 filters do not depend on it.
 
 Every filter is also implemented and tested on the same simulated robot,
-with the same data. This makes the comparisons honest. When a filter is
-faster, more accurate or more honest about its own uncertainty than
-another, the difference comes from the algorithm and not from the
-experiment.
+with the same data. This makes the comparisons fair. When a filter is
+faster than another, more accurate, or more honest about its own
+uncertainty (the errors it announces have the size of those it makes), the
+difference comes from the algorithm and not from the experiment.
 
 \section*{How to read it}
 

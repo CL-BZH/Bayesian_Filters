@@ -1,14 +1,26 @@
 \chapter{Chord and arc}
 \label{app:chord}
 
-This appendix proves the inequality \eqref{eq:sinx},
+This appendix proves the inequality \eqref{eq:sinx}, used in
+\cref{ch:statespace} to compare the chord and the arc swept by a turn
+error.
+
+\begin{lemma}{The sine and the angle}{sinx}
+For $0<x<\pi/2$ (in radians),
 \[
-  \cos x<\frac{\sin x}{x}<1\qquad(0<x<\pi/2),
+  \cos x<\frac{\sin x}{x}<1 .
 \]
-used in \cref{ch:statespace} to compare the chord and the arc swept by a
-turn error. It needs no derivative of $\sin$ and no series, only areas;
-the one analytic fact used is the area of a circular sector, recalled at
-the end.
+Therefore $\sin x/x\to1$ as $x\to0$, since $\cos x\to1$.
+\end{lemma}
+
+The proof needs no derivative of $\sin$ and no series. It compares three
+areas, each region containing the previous one. The one analytic fact used
+is the area of a circular sector.
+
+Take a circle of radius $s$ centred at $\p$, a point $\p'$ on it, and the
+point $\bm r$ on the circle seen from $\p$ at the angle $x$ from $\p'$
+(\cref{fig:sinx}). Let $\bm t$ be the point where the ray from $\p$ through
+$\bm r$ meets the tangent at $\p'$.
 
 \begin{figure}[!htb]
 \centering
@@ -46,48 +58,65 @@ the end.
     {\tikz\fill[orange!30] (0,0) rectangle (0.3,0.2); triangle $\p\,\p'\bm t$:
     $\tfrac12 s^2\tan x$};
 \end{tikzpicture}
-\caption{The three nested regions behind $\sin x<x<\tan x$. Each contains
-the previous one, so their areas increase.}
+\caption{The three nested regions behind $\sin x<x<\tan x$, drawn for
+$x=50^\circ$: the green triangle, the sector (green and blue) and the large
+triangle (green, blue and orange). Each contains the previous one, so their
+areas increase.}
 \label{fig:sinx}
 \end{figure}
 
-Take a circle of radius $s$ centred at $\p$, a point $\p'$ on it, and the
-point $\bm r$ on the circle seen from $\p$ at the angle $x$ from $\p'$
-(\cref{fig:sinx}). Let $\bm t$ be the point where the ray from $\p$ through
-$\bm r$ meets the tangent at $\p'$. Three regions are nested:
-\begin{itemize}
-  \item the triangle $\p\,\p'\,\bm r$, with base $\|\p-\bm r\|=s$ and height
-    $s\sin x$ (the distance from $\p'$ to the line $\p\bm r$), so area
-    $\tfrac12 s^2\sin x$;
-  \item the circular sector $\p\,\p'\,\bm r$, a fraction $x/(2\pi)$ of the
-    disc of area $\pi s^2$, so area $\tfrac12 s^2 x$;
-  \item the triangle $\p\,\p'\,\bm t$, right-angled at $\p'$ with legs $s$
-    and $s\tan x$, so area $\tfrac12 s^2\tan x$.
+\begin{proof}
+\emph{The three areas.}
+\begin{itemize}[nosep]
+  \item The triangle $\p\,\p'\,\bm r$ has the base $\|\p-\bm r\|=s$ and the
+    height $s\sin x$ (the distance from $\p'$ to the line $\p\bm r$): its
+    area is $\tfrac12 s^2\sin x$.
+  \item The circular sector $\p\,\p'\,\bm r$ is the fraction $x/(2\pi)$ of
+    the disc, whose area is $\pi s^2$: its area is $\tfrac12 s^2 x$.
+  \item The triangle $\p\,\p'\,\bm t$ is right-angled at $\p'$, with legs
+    $s$ and $s\tan x$: its area is $\tfrac12 s^2\tan x$.
 \end{itemize}
-The first is inside the second because the sector contains the three
-vertices $\p,\p',\bm r$ and is convex: it is the intersection of the disc
-and of two half-planes bounded by the lines $\p\p'$ and $\p\bm r$ (this
-uses $x<\pi$), all three convex, and an intersection of convex sets is
-convex. The
-second is inside the third because the sector lies in the angle $\p'\p\bm
-r$, the triangle is the part of that angle on the same side of the
-tangent as $\p$, and the whole disc lies on the same side of the
-tangent as $\p$: any point $\bm y\ne\p'$ of the tangent satisfies
-$\|\bm y-\p\|^2=s^2+\|\bm y-\p'\|^2>s^2$ (Pythagoras, the tangent being
-perpendicular to the radius), so the tangent line never enters the disc.
-Each inclusion leaves out a region of positive area. Between the first
-and the second lies the circular segment cut off by the chord $\p'\bm r$,
-which contains a small disc around a point between the midpoint of the
-chord and the midpoint of the arc. Between the second and the third: the
-vertex $\bm t$ is outside the closed disc ($\|\bm t-\p\|>s$ by the
-Pythagoras argument above), so the points of the triangle close enough to
-$\bm t$ are outside the sector, and they form a region of positive area.
-Hence
-$\tfrac12 s^2\sin x<\tfrac12 s^2 x<\tfrac12 s^2\tan x$. Dividing by
-$\tfrac12 s^2 x$ gives $\sin x/x<1$, and dividing the second inequality by
-$\tfrac12 s^2$ gives $x<\tan x=\sin x/\cos x$, that is $\cos x<\sin x/x$ after
-multiplying by the positive number $\cos x/x$: this is \eqref{eq:sinx}. The
-only analytic input is the area $\tfrac12s^2x$ of a sector of angle
-$x$: the area of a sector is proportional to its angle, and the whole
-disc, of angle $2\pi$, has the area $\pi s^2$.
-It is what ties areas to the radian, which is defined by arc length.
+
+\emph{The first triangle is inside the sector.} The sector is the
+intersection of the disc and of two half-planes, bounded by the lines
+$\p\p'$ and $\p\bm r$ (this uses $x<\pi$). All three are convex, and an
+intersection of convex sets is convex; so the sector is convex. It contains
+the three vertices $\p,\p',\bm r$, and therefore the whole triangle.
+
+\emph{The sector is inside the second triangle.} This triangle is the part
+of the angle $\p'\p\bm r$ that lies on the same side of the tangent as
+$\p$. The sector lies in that angle, so it is enough to show that the disc
+does not cross the tangent. Any point $\bm y\ne\p'$ of the tangent
+satisfies, by Pythagoras (the tangent is perpendicular to the radius),
+\[
+  \|\bm y-\p\|^2=s^2+\|\bm y-\p'\|^2>s^2 ,
+\]
+so $\bm y$ is outside the disc: the disc meets the tangent at $\p'$ only.
+The open disc is convex and does not meet the tangent; therefore it lies on
+one side of the tangent, the side of $\p$.
+
+\emph{The areas are not equal.} Each inclusion leaves out a region of
+positive area. Between the first triangle and the sector lies the circular
+segment cut off by the chord $\p'\bm r$; it contains a small disc around a
+point between the midpoint of the chord and the midpoint of the arc.
+Between the sector and the second triangle, the vertex $\bm t$ is outside
+the closed disc, since $\|\bm t-\p\|>s$ by the computation above; the points
+of the triangle close enough to $\bm t$ are then outside the disc too, and
+they form a region of positive area.
+
+\emph{Conclusion.} The three areas satisfy
+\[
+  \tfrac12 s^2\sin x<\tfrac12 s^2 x<\tfrac12 s^2\tan x ,
+  \qquad\text{that is,}\qquad \sin x<x<\tan x .
+\]
+Dividing the first inequality by $x$ gives $\sin x/x<1$. The second one is
+$x<\sin x/\cos x$; multiplied by the positive number $\cos x/x$, it gives
+$\cos x<\sin x/x$.
+\end{proof}
+
+For the angle of \cref{fig:sinx}, $x=50^\circ\approx0.873$\,rad, the areas
+are in the ratios $0.766<0.873<1.192$, and the lemma reads
+$0.643<0.878<1$. The angle must be in radians, and the proof shows where:
+in the area $\tfrac12s^2x$ of the sector. With $x$ in degrees this area
+would be $\pi s^2x/360$, and $\sin x/x$ would tend to $\pi/180$ instead of
+$1$.
