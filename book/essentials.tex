@@ -9,8 +9,16 @@
 \usepackage{xr-hyper}
 \input{preamble}
 \input{essentials-style}
+\usepackage{multicol}
 \externaldocument[book-]{main}
 \hypersetup{pdftitle={Bayesian Filtering: Essentials}}
+% a heading stays with the box that follows it, and starts at the margin
+\renewcommand{\esssection}[1]{\par\Needspace{7\baselineskip}\medskip
+  \noindent{\color{bookaccent}\large\bfseries#1}\par\nobreak\smallskip}
+% one tight line per chapter in the contents
+\makeatletter
+\renewcommand*{\l@chapter}[2]{\@dottedtocline{0}{0pt}{1.5em}{#1}{#2}}
+\makeatother
 
 \begin{document}
 \begin{center}
@@ -28,8 +36,10 @@ pitfalls, and the exercises that train each skill. It contains no full
 proofs, only the idea of the proofs worth knowing. Every box can be read
 on its own: it states its setting and all its hypotheses. The number and
 page in the corner of a box point to the book, where the proof, the
-discussion and the code are. A few figures are repeated here, where a
-picture is the easiest way to remember a result.
+discussion and the code are; a number alone in the text, such as
+\bk{thm:kf}, is that of a definition, a result or an example of the book. A few
+figures are repeated here, where a picture is the easiest way to remember a
+result.
 
 \paragraph{Stars.} Each item carries from zero to three stars.
 \begin{tight}
@@ -41,10 +51,9 @@ picture is the easiest way to remember a result.
         is for.
   \item No star\enspace\emph{Reference.} Look it up when you need it.
 \end{tight}
-The stars were proposed from how often a result is used later in the
-book, then adjusted against how the standard texts on filtering and
-localisation (Thrun, Burgard and Fox; S\"arkk\"a and Svensson; Simon;
-Barfoot) treat it.
+The stars follow how often a result is used later in the book, and the weight
+that the standard texts on filtering and localisation give it (Thrun, Burgard
+and Fox; S\"arkk\"a and Svensson; Simon; Barfoot).
 
 \paragraph{Boxes.} Blue: definitions. Red: results. Purple: methods, as
 numbered steps. Green: proofs to know, as their idea in a few lines.
@@ -58,13 +67,23 @@ and measures the range and bearing of landmarks at known positions, or
 reads a GPS and a compass. Every box restates what it needs of this
 setting.
 
+\paragraph{Notation.} Bold small letters are vectors; $A\T$ is the transpose of
+$A$, $\norm{\vect a}$ the length of $\vect a$, $I$ the identity matrix,
+$\Normal(\bmu,\Sigma)$ the Gaussian with mean $\bmu$ and covariance $\Sigma$,
+and $\log$ the natural logarithm. $A\succ0$ and $A\succeq0$ mean that the
+symmetric matrix $A$ is positive definite and positive semi-definite. A bar
+marks a predicted quantity, a hat an estimate. The filters are called KF
+(Kalman filter), EKF (extended), UKF (unscented) and PF (particle filter).
+
 \paragraph{How to revise.} Read a chapter, cover each box and restate
 it; redo the exercises listed in the dark grey boxes; for a \stars{3} item,
 explain
 to yourself why it is true before checking the proof idea.
 
 \section*{Contents}
-{\small\makeatletter\@starttoc{toc}\makeatother}
+\begin{multicols}{2}
+\small\makeatletter\@starttoc{toc}\makeatother
+\end{multicols}
 
 \input{essentials/01-state-space}
 \input{essentials/02-bayes-filter}
