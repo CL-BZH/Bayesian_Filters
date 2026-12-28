@@ -7,18 +7,22 @@ like the area divided by its square. Its leaves suit the map, not the
 belief.}
 
 \begin{essdef}[2]{Quadtree of a lawn}{def:quadtree}
-Let $Q_0$ be a square of side $s_0$ containing the lawn, and
-$h=s_0/2^m$ the smallest side, $m\ge1$ an integer. A cell is in (all its
-points on the lawn), out (none) or
-mixed. Starting from $Q_0$, split every mixed cell of side larger than
-$h$ into its four quadrants. The cells left are the leaves; every leaf is
-in, out, or mixed of side $h$ (\bk{prop:qtbasic}).
+The lawn is a closed set of the plane, and its \emph{edge} is its boundary, the
+edges of the holes (a tree) included. A \emph{cell} is a closed square with
+sides parallel to the axes. Let $Q_0$ be a cell of side $s_0$ containing the
+lawn, and $h=s_0/2^m$ the smallest side, $m\ge1$ an integer. A cell is \emph{in}
+(all its points on the lawn), \emph{out} (none) or \emph{mixed}. Starting from
+$Q_0$, split every mixed cell of side larger than $h$ into its four quadrants.
+The cells left are the leaves; every leaf is in, out, or mixed of side $h$
+(\bk{prop:qtbasic}).
 \end{essdef}
 
 \begin{essthm}[2]{The quadtree is as precise as the uniform grid}{prop:qtexact}
-For the uniform grid of side $h$ on $Q_0$: a mixed cell of the grid is a
-leaf, and an in (out) cell lies inside an in (out) leaf. A mask on the
-leaves gives the same answer at every point as the mask on the grid.
+Compare the quadtree of a lawn, with root $Q_0$ and smallest side $h$, with the
+uniform grid of side $h$ on $Q_0$. A mixed cell of the grid is a leaf; a cell of
+the grid that is in lies inside an in leaf, and one that is out inside an out
+leaf. So a mask (``lawn'' or ``not lawn'') on the leaves gives the same answer
+at every point as the mask on the grid.
 \end{essthm}
 
 \begin{essthm}[2]{Number of leaves}{prop:qtcount}
@@ -26,28 +30,34 @@ For a root square of side $s_0$ and a smallest side $h=s_0/2^m$ ($m\ge1$
 an integer), if the edge is made of $r$ closed curves of total length
 $P$, and every cell of side larger than $h$ that meets the edge is split,
 the number of
-leaves is at most $1+12P/h+12rm$. Halving $h$ doubles the main term,
-where it quadruples the number of cells of a uniform grid. On average a
+leaves is at most $1+12P/h+12rm$. Halving $h$ doubles the main term of this
+bound, whereas it quadruples the number of cells of a uniform grid. On average a
 closed curve of length $\ell$ meets about $4\ell/(\pi s)$ cells of side $s$,
 for $s$ small compared with the curve (Cauchy--Crofton;
 Santal\'o, Part~I, Chapter~8, Section~3), which makes
-the real count about three times smaller than the bound. The quadtree
-pays off when $h\ll A/P$, $A$ the area of the lawn; the leaf of a point
-is found from the root in at most $m=\log_2(s_0/h)$ steps.
+the real count about three times smaller than the bound: about $3.8\,P/h$
+leaves. The quadtree pays off when $h\ll A/P$, $A$ the area of the lawn: for the
+curved lawn of the book ($s_0=320$, $h=2.5$) it has $\cnum{qtleaves7}$ leaves,
+and the uniform grid $\cnum{qtlawn7}$ cells that meet the lawn. The leaf of a
+point is found from the root in at most $m=\log_2(s_0/h)$ steps.
 \end{essthm}
 
-\essfig[0.78\linewidth]{figures/appE_quadtree.pdf}{The quadtree of a curved
-lawn with a tree, and the number of cells as $h$ is halved: the leaves
-follow the edge (book, Figure~\bk{fig:quadtree}).}
+\essfig[0.78\linewidth]{figures/appE_quadtree.pdf}{(a) The quadtree of a
+curved lawn with a tree (circle), smallest side $h=10$: in leaves (dark), mixed
+leaves (light), out leaves (white). The small leaves follow the edge. (b) The
+number of cells as $h$ is halved (book, Figure~\bk{fig:quadtree}).}
 
 \begin{essmethod}[1]{classify a cell against a polygonal edge}
+The edge of the lawn is one or several closed polygons that do not cross
+themselves.
 \begin{steps}
   \item If the edge meets the cell, call the cell mixed (a cell that the
         edge only touches is split for nothing, which costs a few leaves
         and changes no answer).
   \item Otherwise all its points have the status of its centre: count
-        the crossings of a half-line from the centre with the edge; odd
-        means on the lawn (in), even means off (out).
+        the crossings of a half-line from the centre (through no vertex and
+        along no side of a polygon) with the edge; odd means on the lawn (in),
+        even means off (out).
 \end{steps}
 \end{essmethod}
 
@@ -55,6 +65,8 @@ follow the edge (book, Figure~\bk{fig:quadtree}).}
 The leaves can serve as the cells of the grid filter (update at the leaf
 centres, prediction by the transition probabilities between leaves), but
 with the mass of a leaf placed at its centre, the belief does not move in a
-leaf much larger than one step: the leaves
-of the map are not the right cells for the belief.
+leaf much larger than one step: in a leaf of side $40$ a step of $4$ leaves
+almost all the mass where it was. The map needs small cells along the edge, the
+belief where the robot probably is: the leaves of the map are not the right
+cells for the belief.
 \end{essthm}

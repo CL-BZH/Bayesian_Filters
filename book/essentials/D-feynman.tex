@@ -21,24 +21,28 @@ enough to check it on a small interval around each $a$.}
 
 \begin{essthm}[2]{Dominated convergence}{thm:dct}
 If integrable $q_n$ on $S$ converge pointwise to $q$ and
-$\abs{q_n}\le g$ for one integrable $g$, then $q$ is integrable and
-$\int_Sq_n\to\int_Sq$.
+$\abs{q_n}\le g$ on $S$ for all $n$, with one integrable $g$, then $q$ is
+integrable and $\int_Sq_n\to\int_Sq$. Without a common bound the mass can
+escape: the function equal to $1$ on $[n,n+1]$ and $0$ elsewhere tends to $0$ at
+each point of $(0,\infty)$, but its integral is $1$ for every $n$.
 \end{essthm}
 
-\begin{essex}[2]{When the domination fails}{fig:feynescape}
-Take $f(a,x)=a^3x\,e^{-a^2x^2}$ on $S=(0,\infty)$ and $J=(-1,1)$, so that
-hypothesis (3) of Proposition~\bk{prop:diffint} fails. Then $F(a)=a/2$
-and $F'(0)=\tfrac12$, but $\partial_af(0,x)=0$ for every $x$. The derivative
-is a bump that moves off to infinity as $a\to0$: no integrable $g$ bounds
-it for all $a$. And $\int_0^\infty\sin(ax)/x\,\mathrm dx$ is only an improper
-integral, to which the rule does not apply.
+\begin{essex}[2]{A derivative that escapes to infinity}{ex:escape}
+Take $f(a,x)=a^3x\,e^{-a^2x^2}$ on $S=(0,\infty)$ and $J=(-1,1)$. Hypothesis (3)
+of \bk{prop:diffint}, one integrable bound of $\partial_af$ for all $a$, fails.
+Then $F(a)=\int_Sf(a,x)\,\mathrm dx=a/2$
+and $F'(0)=\tfrac12$, but $\partial_af(0,x)=0$ for every $x$: the rule
+would give $0$. The derivative
+is a bump that moves off to infinity as $a\to0$. Also,
+$\int_0^\infty\sin(ax)/x\,\mathrm dx$ is only an improper integral, to which the
+rule does not apply.
 \end{essex}
 
-\essfig[0.85\linewidth]{figures/appD_escape.pdf}{(a) The derivative
-$\partial_af(a,\cdot)$ for $a=0.4$, $0.2$, $0.1$, $0.05$: the same bump,
-lower and wider each time, moving off to the right. (b) Its integral is
-$\tfrac12$ for every $a\ne0$, but $0$ at $a=0$ (book,
-Figure~\bk{fig:feynescape}).}
+\essfig[0.85\linewidth]{figures/appD_escape.pdf}{For
+$f(a,x)=a^3x\,e^{-a^2x^2}$: (a) the derivative $\partial_af(a,\cdot)$ for
+$a=0.4$, $0.2$, $0.1$, $0.05$: the same bump, lower and wider each time, moving
+off to the right. (b) its integral is $\tfrac12$ for every $a\ne0$, but $0$ at
+$a=0$ (book, Figure~\bk{fig:feynescape}).}
 
 \begin{essmethod}[3]{Feynman's trick}
 To compute one number $I$ given as an integral:
@@ -56,18 +60,22 @@ To compute one number $I$ given as an integral:
 
 \begin{essex}[3]{The mean of the cosine of a Gaussian angle}{sec:feyn-ode}
 For $\theta\sim\Normal(0,\sigma^2)$, let $m(a)=\E[\cos(a\theta)]$. Then
-$m'(a)=-\E[\theta\sin(a\theta)]=-a\sigma^2m(a)$ (integration by parts
-against the Gaussian density), $m(0)=1$, so
+$m'(a)=-\E[\theta\sin(a\theta)]$ (differentiation under the integral sign; with
+$\gamma$ the density of $\theta$, the bound is $\abs x\,\gamma(x)$), and an
+integration by parts, with $x\,\gamma(x)=-\sigma^2\gamma'(x)$, gives
+$m'(a)=-a\sigma^2m(a)$. As $m(0)=1$,
 $\E[\cos(a\theta)]=e^{-a^2\sigma^2/2}$ and $\E[\cos\theta]=
 e^{-\sigma^2/2}$; $\E[\sin(a\theta)]=0$ by symmetry. The complex route
-gives both at once: $\E[e^{\ii a\theta}]=e^{-a^2\sigma^2/2}$
+gives both at once, with $\ii^2=-1$: $\E[e^{\ii a\theta}]=e^{-a^2\sigma^2/2}$
 (\S\bk{sec:feyn-complex}).
 \end{essex}
 
-\begin{essex}[2]{Two more examples}{ex:lntwo}
-The integral $\int_0^1\frac{x-1}{\ln x}\,\mathrm dx$ is $\ln2$: with
-$F(a)=\int_0^1\frac{x^a-1}{\ln x}\,\mathrm dx$, one finds
-$F'(a)=\frac1{a+1}$ and $F(0)=0$. The moments of a Gaussian
+\begin{essex}[2]{A logarithm in the denominator, and Gaussian moments}{ex:lntwo}
+The integral $\int_0^1\frac{x-1}{\log x}\,\mathrm dx$ is $\log2$ (natural
+logarithm): with $F(a)=\int_0^1\frac{x^a-1}{\log x}\,\mathrm dx$, the derivative
+$\partial_a x^a=x^a\log x$ cancels the denominator, so
+$F'(a)=\int_0^1x^a\,\mathrm dx=\frac1{a+1}$; with $F(0)=0$ this gives
+$F(a)=\log(1+a)$ for $a>-1$. The moments of a Gaussian
 $\theta\sim\Normal(0,\sigma^2)$ follow the same way:
 $\E[\theta^{2k}]=1\cdot3\cdots(2k-1)\,\sigma^{2k}$, so
 $\E[\theta^4]=3\sigma^4$, and the odd moments are $0$

@@ -13,17 +13,21 @@ $p(c)>0$ (for densities: except on a set of probability zero). Equivalently,
 where $p(b,c)>0$, $p(a\mid b,c)=p(a\mid c)$: once
 $C$ is known, $B$ can be removed from behind the bar. It is a statement
 about information, not about which variable acts on which. Neither kind
-of independence implies the other.
+of independence implies the other. For example (\bk{ex:flu}), let fever and
+cough be independent once it is known whether a patient has the flu. When
+nothing is given they are dependent: a fever raises the probability of a cough
+from $0.32$ to $0.62$, because it makes the flu more likely.
 \end{essdef}
 
 \begin{essdef}[2]{Bayesian network}{def:bn}
-Take the variables in an order; the parents $\mathrm{pa}(v)$ of a variable
-are those left behind the bar of its chain-rule factor after the
-removals the model allows. The network has an arrow from each parent to
-its child and stands for $p(v_1,\dots,v_n)=\prod_kp(v_k\mid
-\mathrm{pa}(v_k))$. A missing arrow is an assumption; an arrow that is
-present assumes nothing. The direction of an arrow depends on the order
-chosen: the same pair can be drawn $\x\to\z$ or $\z\to\x$.
+Take the variables $v_1,\dots,v_n$ in an order, and write their joint
+distribution as the product of the factors $p(v_k\mid v_1,\dots,v_{k-1})$ (chain
+rule, always true). A model says which variables can be removed from behind
+each bar; those that remain are the parents $\mathrm{pa}(v_k)$ of $v_k$. The
+network has an arrow from each parent to its child and stands for
+$p(v_1,\dots,v_n)=\prod_kp(v_k\mid \mathrm{pa}(v_k))$. A missing arrow is an
+assumption; an arrow that is present assumes nothing. The direction of an arrow
+depends on the order chosen: the same pair can be drawn $\x\to\z$ or $\z\to\x$.
 \end{essdef}
 
 \esstikz{\begin{tikzpicture}[>=Stealth,node distance=0.9cm,
@@ -50,18 +54,30 @@ Chain $A\rightarrow B\rightarrow C$ and fork $A\leftarrow B\rightarrow C$:
 $A\indep C\mid B$ (an assumption), and in general $A$ and $C$ are dependent
 when nothing is given. Collider $A\rightarrow B\leftarrow C$: $A\indep C$
 (an assumption), and in general they are dependent given $B$, or given a
-descendant of $B$.
-\esswords{explaining away: the grass is wet; learning that the sprinkler
-was on makes rain less likely (\bk{ex:explain}: from $0.56$ back to
-$0.2$).}
+descendant of $B$ (a node reached from $B$ by following the arrows).
 \end{essthm}
 
+\begin{essex}[2]{Explaining away}{ex:explain}
+Rain and a sprinkler, independent, each with probability $0.2$; the grass is wet
+exactly when at least one of them happened: a collider. The grass is wet with
+probability $1-0.8^2=0.36$. Given that it is wet, rain has the probability
+$0.2/0.36=0.56$; if we also learn that the sprinkler was on, the probability
+falls back to $0.2$: the wet grass is already explained. A descendant of the
+collider has the same effect, usually weaker. Someone
+slips with probability $0.5$ on wet grass and $0.1$ on dry grass; given a slip,
+rain has the probability $0.1/0.244=0.41$, and learning that the sprinkler was
+on again lowers it to $0.2$.
+\end{essex}
+
 \begin{essdef}[3]{Blocked path, d-separation}{def:dsep}
-Given a set $\mathcal S$ of variables, a path (arrows ignored in
-direction) is blocked if one of its intermediate nodes is a chain or fork
-node in $\mathcal S$, or a collider such that neither it nor any of its
-descendants is in $\mathcal S$. $X$ and $Y$, not in $\mathcal S$, are
-d-separated by $\mathcal S$ if every path between them is blocked.
+A path between two nodes of the network follows the arrows whatever their
+direction. An intermediate node of the path is a collider if both arrows of the
+path point into it, otherwise a chain or a fork node. Given a set $\mathcal S$
+of variables, the path is blocked if at least one of its intermediate nodes is
+a chain or fork node in $\mathcal S$, or a collider such that neither it nor any
+of its descendants is in $\mathcal S$. Two variables $X$ and $Y$, not in
+$\mathcal S$, are d-separated by $\mathcal S$ if \emph{every} path between them
+is blocked; two sets of variables, if every path from one to the other is.
 \end{essdef}
 
 \begin{essthm}[2]{d-separation implies conditional independence}{thm:dsep}
@@ -90,15 +106,16 @@ network, for three steps: poses $\x_t$ (hidden), measurements $\z_t$
 Figure~\bk{fig:bayesnet}).}
 
 \begin{essthm}[2]{The robot's network}{sec:bayesnet-mower}
-In the network of the robot (poses in a chain, each measurement hanging
-from its pose, controls into the next pose): (a) and (b) give back the
-assumptions A2 and A1; (c) the next control, fixed in advance, says nothing
-about the current pose given the past, because its only path goes through the
-collider $\x_{t+1}$, which is not given, nor are its descendants; (d) a later
-measurement does in general say something about an earlier pose (the path
-through $\x_{t+1}$ is a chain, and open), which is what a smoother uses.
-Controls computed from the measurements that the filter is given leave the
-recursion of the Bayes filter exact; controls computed from the
+In the network of the robot (the figure above), with controls fixed in advance,
+d-separation gives: (a) and (b) the assumptions (A2) and (A1) from which it was
+drawn: given $\x_t$, the measurement $\z_t$ does not depend on the past; given
+$\x_t$ and $\uu_t$, neither does the pose $\x_{t+1}$; (c) the next control,
+fixed in advance, says nothing about the current pose given the past, because
+its only path goes through the collider $\x_{t+1}$, which is not given, nor are
+its descendants; (d) a later measurement does in general say something about an
+earlier pose (the path through $\x_{t+1}$ is a chain, and open), which is what a
+smoother uses. Controls computed from the measurements that the filter is given
+leave the recursion of the Bayes filter exact; controls computed from the
 true pose do not.
 \end{essthm}
 
@@ -106,6 +123,9 @@ true pose do not.
 \begin{tight}
   \item ``Comes later'' or ``cannot influence'' is not ``carries no
         information'': $\z_{t+1}$ tells something about $\x_t$.
-  \item Giving a descendant of a collider opens the path.
+  \item Giving a descendant of a collider opens the path (the slip in the
+        example above).
+  \item Concluding that two variables are dependent because a path is open: the
+        graph proves independences, never dependences.
 \end{tight}
 \end{esspitfall}
