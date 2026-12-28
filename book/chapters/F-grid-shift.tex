@@ -55,8 +55,10 @@ section shows.
 Take now the second reading: inside a cell, the position is uniformly
 distributed. Measure positions in cells, so that the cell $i$ is the
 interval $[i,i+1)$, of length $1$, and write the displacement, in cells,
-as $k+f$: a whole number $k$ of cells and a fraction $f$ of a cell, with
-$0\le f<1$.
+as $k+f$: a whole number $k$ of cells (negative for a move to the left) and a
+fraction $f$ of a cell, with $0\le f<1$. The cells considered are far enough
+from the border of the grid for the moved mass to stay on it; mass that leaves
+the grid is lost (\cref{sec:grid}).
 
 \begin{figure}[t]
 \centering
@@ -343,7 +345,9 @@ variance $f_x(1-f_x)$\,cell$^2$ along $x$. In the same way, along $y$,
 the bottom row receives
 $(1-f_x)(1-f_y)+f_x(1-f_y)=1-f_y$, a strip of width $1$ and height
 $1-f_y$ (\cref{fig:gs2d}c), the top row receives $f_y$, and the sharing
-adds the variance $f_y(1-f_y)$\,cell$^2$ along $y$.
+adds the variance $f_y(1-f_y)$\,cell$^2$ along $y$. Each share is the product
+of its share along $x$ and its share along $y$, so the two coins $S_x$ and
+$S_y$ are independent: the sharing adds no covariance between $x$ and $y$.
 
 \emph{The example of \cref{sec:gs-problem}.} For the step at $30^\circ$,
 $f_x=0.87$ and $f_y=0.5$, and each prediction adds the variances
@@ -367,17 +371,30 @@ sharing, and the excess comes from the kernel of the code, which is wider
 than the noise (\cref{sec:grid}). With the heading at $30^\circ$ the
 spread is $\cnum{nbspreadthirty}$ units. The filter is
 therefore more cautious than the model: it never claims a precision that
-the grid cannot represent. Between updates this is harmless, since a
-measurement soon narrows the belief again; but a grid filter predicting
-over many steps without measurements spreads faster than it should.
+the grid cannot represent. When a measurement follows every prediction, it
+narrows the belief again and the spread stays limited, but the estimate is less
+accurate than the model allows: \cref{sec:grid} gives the errors for three
+sizes of cells. A grid filter that predicts over many steps without
+measurements spreads much faster than it should.
 
 Two remedies exist. The first is smaller cells: the spread added by the
 sharing is at most half a cell per prediction and per axis (a standard
 deviation of $0.5$ cell), so
 smaller cells make it smaller in units.
 
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.55\linewidth]{figures/appF_shift_carry.pdf}
+\caption{Steps of $0.87$ cell, moved by whole cells. Rounding each step
+(orange) moves the belief by $1$ cell every time and drifts away from the
+true displacement (dashed); rounding the total (blue) keeps the belief at
+the nearest whole number of cells, within half a cell of it (shaded).}
+\label{fig:gscarry}
+\end{figure}
+
 The second is to round, as in \cref{sec:gs-problem}, but to round the
-\emph{total} displacement instead of each step. Rounding each step failed
+\emph{total} displacement, along each axis, instead of each step. Rounding
+each step failed
 because its errors add up: with steps of $0.87$ cell, every step moves the
 belief by $1$ cell, $0.13$ too far, and after $t$ steps the belief is
 $0.13\,t$ cells too far. Rounding the total puts the belief, after $t$
@@ -415,12 +432,17 @@ the true displacement, the one that rounds the total stays in it.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.55\linewidth]{figures/appF_shift_carry.pdf}
-\caption{Steps of $0.87$ cell, moved by whole cells. Rounding each step
-(orange) moves the belief by $1$ cell every time and drifts away from the
-true displacement (dashed); rounding the total (blue) keeps the belief at
-the nearest whole number of cells, within half a cell of it (shaded).}
-\label{fig:gscarry}
+\includegraphics[width=\linewidth]{figures/appF_shift_leftover.pdf}
+\caption{The leftover rule for the first six steps of $0.87$ cell. Each
+row is the state after the step $t$: the belief (blue) has moved by the
+whole number $M_t$ of cells, the robot by $0.87\,t$ (triangle), and the
+leftover $r_t$ (orange) goes from the first to the second. Each box
+holds the displacements whose nearest whole number is the one below it,
+so the triangle always lies in the blue box: the error is at most half a
+cell. The blue arrows are the moves $n_t$, computed on the right from the
+leftover of the row above. At $t=4$, $r_3+0.87=0.48$ rounds to $0$: the
+belief stays and the robot catches up with it.}
+\label{fig:gsleftover}
 \end{figure}
 
 \emph{Doing it step by step: the leftover.} The filter does not need to
@@ -473,21 +495,6 @@ leftover, move the belief by the nearest whole number of cells, and keep
 the rest as the new leftover. Since $n_t$ is the whole number nearest to
 $r_{t-1}+\Delta$, the rest $r_t$ is at most half a cell in size, and so is
 the error $-r_t$.
-
-\begin{figure}[!htb]
-\centering
-\includegraphics[width=\linewidth]{figures/appF_shift_leftover.pdf}
-\caption{The leftover rule for the first six steps of $0.87$ cell. Each
-row is the state after the step $t$: the belief (blue) has moved by the
-whole number $M_t$ of cells, the robot by $0.87\,t$ (triangle), and the
-leftover $r_t$ (orange) goes from the first to the second. Each box
-holds the displacements whose nearest whole number is the one below it,
-so the triangle always lies in the blue box: the error is at most half a
-cell. The blue arrows are the moves $n_t$, computed on the right from the
-leftover of the row above. At $t=4$, $r_3+0.87=0.48$ rounds to $0$: the
-belief stays and the robot catches up with it.}
-\label{fig:gsleftover}
-\end{figure}
 
 \Cref{fig:gsleftover} draws the rule step by step, and the table runs
 it for the ten steps, starting from $r_0=0$. Read
