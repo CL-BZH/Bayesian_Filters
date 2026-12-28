@@ -521,8 +521,8 @@ This is a consequence of the factorisation, and it needs a proof. This appendix
 has proved its smallest cases, the three networks of \cref{sec:three}; the
 general proof extends the same computations to any graph, and is only quoted.
 Bishop states the theorem (Section~8.2.2) and points to Lauritzen,
-\emph{Graphical Models}, 1996, for a formal proof (Section~8.2);
-Koller and Friedman (see the references) also prove it.
+\emph{Graphical Models}, for a formal proof (Section~8.2);
+Koller and Friedman also prove it (all in the references).
 
 \paragraph{No converse.} If every path is blocked, $X$ and $Y$ are
 independent given $\mathcal S$, whatever the factors are. If some path is
@@ -632,8 +632,11 @@ sentences have to be read in a more general way.
     produced one after the other, each from its distribution given its parents.
     It is the list of independences of \cref{sec:bn}, one per variable.
 \end{itemize}
-Verma and Pearl (see the references) derive d-separation from such a list, with
-general rules of conditional independence that hold for every distribution.
+From this list, the theorem follows by general rules of conditional independence
+that hold for every distribution, with or without a density: this is the way
+of Verma and Pearl, and Lauritzen's book treats conditional independence in the
+same generality (both in the references). This derivation too is quoted, not
+proved here.
 
 \section{Reading the robot's network}
 \label{sec:bayesnet-mower}

@@ -38,23 +38,25 @@ difference comes from the algorithm and not from the experiment.
 \section*{How to read it}
 
 The book and the notebooks of the repository go together. The book gives
-the theory: definitions, statements and complete proofs, with an
-\emph{In words} box after each important result to say what it means, and
-worked examples with numbers. Each chapter has a \emph{Practice} box that
-points to its notebook, where the same ideas are implemented, run and
-plotted. Chapters 1 to 6 end with a list of what to remember, and every
-chapter with exercises whose solutions are given in full.
+the theory: definitions, statements and proofs written out in full (the few
+general theorems that are quoted have their source), with an \emph{In words}
+box after each important result to say what it means. The examples have numbers
+small enough to be followed by hand; among them is a step of each filter. Each
+chapter has a \emph{Practice} box that points to its notebook, where the same
+ideas are implemented, run and plotted. Chapters 1 to 6 end with a list of what
+to remember, and every chapter with exercises whose solutions are given in full.
 
 The chapters build on one another and are meant to be read in order.
-Chapter~\ref{ch:statespace} sets up the model and deserves the most care:
-everything else rests on it. Six appendices support the text:
-\cref{app:notation} lists the notation and the default values of the
-simulations, \cref{app:chord} proves a geometric inequality used in
-Chapter~\ref{ch:statespace}, \cref{app:bayesnet} explains how to read
-independence statements off the graph of the model, \cref{app:feynman}
-explains the device of differentiating under the integral sign, used in
-Exercise~\ref{ex:ecos}, \cref{app:quadtree} describes quadtrees,
-which store the map of a lawn of any shape with few cells, and
+\cref{ch:statespace} sets up the model and deserves the most care:
+everything else rests on it. Its
+\cref{sec:shape} is the most demanding part; the summary that follows it is
+enough for a first reading. Six appendices support the
+text: \cref{app:notation} lists the notation and the default values,
+\cref{app:chord} proves a geometric inequality used in \cref{ch:statespace},
+\cref{app:bayesnet} explains how to read independence statements off the graph
+of the model, \cref{app:feynman} explains the device of differentiating under
+the integral sign, used in Exercise~\ref{ex:ecos}, \cref{app:quadtree} describes
+quadtrees, which store the map of a lawn of any shape with few cells, and
 \cref{app:gridshift} explains how a grid filter moves its belief by a
 fraction of a cell.
 
@@ -83,32 +85,34 @@ The boxes follow a fixed colour code: \textcolor{defblue}{blue} for
 definitions, \textcolor{thmred}{red} for theorems,
 \textcolor{propamber}{amber} for propositions and lemmas,
 \textcolor{wordsgreen}{green} for the \emph{In words} intuition, a grey
-frame on white for worked examples, grey for
-practice, a darker green for the \emph{On the lawn} boxes, which say
-what a result means for a real mower, and violet for \emph{A trap to
-avoid}.
+frame on white for worked examples, grey for the \emph{Practice} boxes, a darker
+green for the \emph{On the lawn} boxes, which say what a result means for a real
+mower, and violet for \emph{A trap to avoid}.
 
 \section*{Prerequisites}
 
 Linear algebra (matrices, eigenvalues, symmetric positive definite
 matrices), multivariable calculus (Jacobians, Taylor expansions), and
 probability at the level of a first course: densities, conditioning,
-Bayes' rule, expectations and covariances, the multivariate Gaussian.
-Chapter~\ref{ch:kalman} re-derives the Gaussian identities it needs. The
-code is NumPy; no GPU is needed.
+Bayes' rule, expectations and covariances, independence, the law of large
+numbers, the Gaussian. \cref{ch:kalman}
+derives the properties of the multivariate Gaussian that it needs. A few proofs
+use facts of measure theory (dominated convergence, uniqueness of the
+characteristic function), stated where they are used, with a reference; they can
+be taken on trust. No knowledge of robotics is assumed. The code is NumPy; no
+GPU is needed.
 
 For the calculus, the companion book \emph{Advanced Calculus for Machine
 Learning},
 \begin{center}\url{https://github.com/CL-BZH/advanced-calculus-for-ml},
 \end{center}
-covers what is used here and more: symmetric operators (Chapter~5), the
-differential,
+covers what is used here and more: orthogonality and the Cholesky factor
+(Chapter~3), symmetric operators (Chapter~5), the differential,
 the chain rule, Hessians and Taylor's formula (Chapters~6--8, behind the
-Jacobians and expansions of Chapters~\ref{ch:ekf} and~\ref{ch:ukf}),
+Jacobians and expansions of \cref{ch:ekf,ch:ukf}),
 Newton's method (Chapter~9, behind the Gauss--Newton view of the EKF), and
 measure, integration and change of variables (Chapters~16--20, behind the
-transition kernels and densities of Chapters~\ref{ch:statespace}
-and~\ref{ch:bayes}).
+transition kernels and densities of \cref{ch:statespace,ch:bayes}).
 
 \section*{Building the book and the figures}
 
@@ -128,7 +132,7 @@ experiments, into files that the book reads.
 
 Filtering estimates the \emph{current} state. Modern localisation and
 mapping (SLAM) systems instead estimate a whole trajectory at once, by
-nonlinear least squares over a factor graph. Chapter~\ref{ch:choosing}
+non-linear least squares over a factor graph. \cref{ch:choosing}
 ends with a short bridge to that point of view, and the companion course
 \url{https://github.com/CL-BZH/vslam-course} develops it in full for
 visual SLAM on the same robot lawnmower.
