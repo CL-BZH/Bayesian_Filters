@@ -43,30 +43,54 @@ more about $A$:
 \]
 \end{definition}
 
-\paragraph{Equivalent forms.} Where $p(b,c)>0$, dividing by $p(b\mid c)$ shows
-that
-$A\indep B\mid C$ is equivalent to $p(a\mid b,c)=p(a\mid c)$ (and
-conversely, multiplying this by $p(b\mid c)$ gives the product form; where
-$p(b\mid c)=0$, both sides of the product form are $0$);
-without $C$, $A\indep B$ is equivalent to $p(a\mid b)=p(a)$ where
-$p(b)>0$. For densities, ``for all $a$, $b$, $c$'' means: except on a set of
-values of probability zero.
+\begin{example}{Fever and cough}{flu}
+One patient in five has the flu: $\Pr(\text{flu})=0.2$. With the flu, a patient
+has a fever with probability $0.9$ and a cough with probability $0.8$; without
+it, the probabilities are $0.1$ and $0.2$. Suppose that, once it is known
+whether the patient has the flu, the fever and the cough are independent.
 
-The form $p(a\mid b,c)=p(a\mid c)$ says what the statement is used for: $B$
-can be removed
-from behind the bar. The product form of the definition treats $A$ and
-$B$ alike, so
-independence is symmetric: $A\indep B\mid C$ and $B\indep A\mid C$ are the
-same statement. It is a statement about \emph{information}, what one
-variable tells about another, and not about which variable acts on which
-(\cref{sec:assumptions}, ``Information, not influence'').
+\emph{Given the flu}, both appear with probability $0.9\times0.8=0.72$, and
+learning that there is a fever leaves the probability of a cough at $0.8$.
 
+\emph{When nothing is given}, sum over the two cases:
+\begin{align*}
+  \Pr(\text{fever})&=0.2\times0.9+0.8\times0.1=0.26,\\
+  \Pr(\text{cough})&=0.2\times0.8+0.8\times0.2=0.32,\\
+  \Pr(\text{fever and cough})&=0.2\times0.72+0.8\times(0.1\times0.2)=0.16 .
+\end{align*}
+The product $0.26\times0.32=0.083$ is not $0.16$: fever and cough are not
+independent. A fever raises the probability of a cough from $0.32$ to
+$0.16/0.26=0.62$, because it makes the flu more likely.
 
+So fever and cough are conditionally independent given the flu, and not
+independent.
+\end{example}
 
-Independence and conditional independence are different, and neither
-implies the other. Two variables can be dependent and become independent
-once a third is known; two variables can be independent and become
-dependent once a third is known. \Cref{sec:three} has an example of each.
+\paragraph{The useful form.} Divide the product form of the definition by
+$p(b\mid c)$, where $p(b,c)>0$. The left side becomes $p(a\mid b,c)$, so that
+\[
+  A\indep B\mid C\qquad\text{is equivalent to}\qquad
+  p(a\mid b,c)=p(a\mid c) .
+\]
+(Conversely, multiplying by $p(b\mid c)$ gives the product form back; where
+$p(b\mid c)=0$, both sides of the product form are $0$.) Without $C$,
+$A\indep B$ is equivalent to $p(a\mid b)=p(a)$ where $p(b)>0$. For densities,
+``for all $a$, $b$, $c$'' means: except on a set of values of probability zero.
+
+This form says what the statement is used for: \emph{$B$ can be removed from
+behind the bar}. In the example, $p(\text{cough}\mid\text{fever},\text{flu})
+=p(\text{cough}\mid\text{flu})=0.8$.
+
+\paragraph{Two remarks.} First, the product form of the definition treats $A$
+and $B$ alike, so independence is symmetric: $A\indep B\mid C$ and $B\indep
+A\mid C$ are the same statement. It is a statement about \emph{information},
+what one variable tells about another, and not about which variable acts on
+which (\cref{sec:assumptions}, ``Information, not influence'').
+
+Second, independence and conditional independence are different, and neither
+implies the other. Fever and cough are dependent and become independent once the
+flu is known. Two variables can also be independent and become dependent once a
+third is known: \cref{ex:explain} shows it.
 
 \section{From the chain rule to a network}
 \label{sec:bn}
@@ -111,6 +135,13 @@ The model of the garden is therefore
 \]
 With a sprinkler that switches off when it rains, the first removal would
 not be allowed, and $p(s\mid r)$ would stay.
+
+\emph{Numbers, used in the rest of this appendix.} It rains with probability
+$0.2$, and the sprinkler is on with probability $0.2$. The grass is wet exactly
+when at least one of the two happened. Someone slips with probability $0.5$ on
+wet grass and $0.1$ on dry grass. The model then gives the probability of any
+case; for instance rain, no sprinkler, wet grass and a slip:
+$0.2\times0.8\times1\times0.5=0.08$.
 \end{example}
 
 \begin{definition}{Bayesian network}{bn}
@@ -237,27 +268,29 @@ It is not a property of the distribution, which cannot tell
 $\x\rightarrow\z$ from $\z\rightarrow\x$.
 
 \paragraph{The robot.} The model produces its variables in the order
-$\x_0,\uu_0,\x_1,\z_1,\uu_1,\x_2,\z_2,\dots$ Its assumptions are \ref{A1}
-and \ref{A2} of \cref{sec:assumptions}, which have exactly the form above.
-Given $\x_t$ and $\uu_t$, the pose $\x_{t+1}$ is independent of everything
-before it: $\mathrm{pa}(\x_{t+1})=\{\x_t,\uu_t\}$. Given $\x_t$, the
-measurement $\z_t$ is independent of everything before it:
-$\mathrm{pa}(\z_t)=\{\x_t\}$. A third assumption, not contained in the
-first two, is that the controls are fixed in advance: they depend on
-nothing and have no parents (the end of
-\cref{sec:bayesnet-mower} looks at controls computed during the run). To give
-them a node, think of each control as drawn at random before the run,
-independently of the other controls and of everything else; the values given
-behind the bar are the ones that the robot receives.
+$\x_0,\uu_0,\x_1,\z_1,\uu_1,\x_2,\z_2,\dots$ The parents of each are read off
+its assumptions.
+\begin{itemize}[nosep]
+  \item \emph{A pose.} By \ref{A1} of \cref{sec:assumptions}, given $\x_t$ and
+    $\uu_t$ the pose $\x_{t+1}$ is independent of everything before it:
+    $\mathrm{pa}(\x_{t+1})=\{\x_t,\uu_t\}$.
+  \item \emph{A measurement.} By \ref{A2}, given $\x_t$ the measurement $\z_t$
+    is independent of everything before it: $\mathrm{pa}(\z_t)=\{\x_t\}$.
+  \item \emph{A control.} A third assumption, not contained in the first two, is
+    that the controls are fixed in advance: they depend on nothing and have no
+    parents. (The end of \cref{sec:bayesnet-mower} looks at controls computed
+    during the run.) To give a control a node, think of it as drawn at random
+    before the run, independently of the other controls and of everything else;
+    the value given behind the bar is the one that the robot receives.
+\end{itemize}
 The network is that of \cref{fig:bayesnet}. Its factorisation
-\eqref{eq:bnfactor} has, besides the factors below, one factor
-$p(\uu_t)$ for each control, since the controls have no parents; their
-product is $p(\uu_{0:T-1})$, and dividing by it gives \eqref{eq:joint},
+\eqref{eq:bnfactor} has one factor $p(\uu_t)$ for each control, and their
+product is $p(\uu_{0:T-1})$. Dividing by it, to put the controls behind the bar,
+gives \eqref{eq:joint}:
 \[
   p(\x_{0:T},\z_{1:T}\mid\uu_{0:T-1})=p(\x_0)\prod_{t=0}^{T-1}
-  p(\x_{t+1}\mid\x_t,\uu_t)\,p(\z_{t+1}\mid\x_{t+1}),
+  p(\x_{t+1}\mid\x_t,\uu_t)\,p(\z_{t+1}\mid\x_{t+1}).
 \]
-with the controls kept behind the bar.
 
 \section{Three small networks}
 \label{sec:three}
@@ -281,7 +314,8 @@ $B$ is given?
 
 In each of the three networks, one of the two answers is the assumption
 that the network itself makes by having no arrow between $A$ and $C$. The
-other answer is a consequence.
+other answer is a consequence. \Cref{fig:connections} gives all six answers; the
+rest of the section derives them.
 
 \begin{figure}[ht]
 \centering
@@ -335,9 +369,14 @@ slips ($C$).
     with $a$. For a binary $B$ it always does as soon as $B$ depends on
     $A$ and $C$ on $B$: then $p(c\mid a)=p(c\mid0)+\bigl(p(c\mid1)-
     p(c\mid0)\bigr)\,p(B=1\mid a)$, with a non-zero bracket for some $c$
-    and a probability $p(B=1\mid a)$ that changes with $a$. Rain makes
-    slipping more likely.
+    and a probability $p(B=1\mid a)$ that changes with $a$.
 \end{itemize}
+\emph{With the numbers of \cref{ex:garden}.} When it rains the grass is wet, and
+$\Pr(\text{slip}\mid\text{rain})=0.5$. When it does not rain, the grass is wet
+if the sprinkler was on, with probability $0.2$, so
+$\Pr(\text{slip}\mid\text{no rain})=0.2\times0.5+0.8\times0.1=0.18$. Rain makes
+slipping more likely. But once the grass is known to be wet, the probability is
+$0.5$, with or without rain.
 
 \subsection*{Fork: $A\leftarrow B\rightarrow C$}
 
@@ -357,6 +396,7 @@ cough ($C$).
     Summing over $b$, $p(a,c)=\sum_bp(b)\,p(a\mid b)\,p(c\mid b)$, which
     is not $p(a)\,p(c)$ in general. In the population, fever and cough go
     together: seeing one makes the flu more likely, hence the other.
+    \Cref{ex:flu} gives the numbers: $0.62$ against $0.32$.
 \end{itemize}
 In the chain and in the fork, the given middle node is said to
 \emph{screen off} $A$ from $C$.
@@ -387,9 +427,10 @@ In the chain and in the fork, the given middle node is said to
 \end{itemize}
 
 \begin{example}{Explaining away, with numbers}{explain}
-It rains with probability $0.2$, the sprinkler is on with probability
-$0.2$, independently, and the grass is wet exactly when at least one of
-the two happened. The grass is wet with probability $1-0.8\times0.8=0.36$.
+In the garden of \cref{ex:garden}, it rains with probability $0.2$ and the
+sprinkler is on with probability $0.2$, independently. The grass is wet when at
+least one of the two happened, that is, unless both failed to happen: with
+probability $1-0.8\times0.8=0.36$.
 \begin{itemize}[nosep]
   \item Knowing only that the grass is wet, the probability of rain is
     $\Pr(\text{rain}\mid\text{wet})=\Pr(\text{rain and wet})/\Pr(\text{wet})$.
@@ -403,11 +444,20 @@ Given the wet grass, learning about the sprinkler changes the probability
 of rain from $0.56$ to $0.2$: the two causes are dependent.
 \end{example}
 
-One more fact about colliders: knowing a \emph{descendant} of the collider
-has an effect of the same kind as knowing the collider, usually weaker. If we
-do not see the grass
-but see someone slip on it, the grass is probably wet, and rain and
-sprinkler become dependent again.
+\paragraph{A descendant of the collider.} Knowing a \emph{descendant} of the
+collider has an effect of the same kind as knowing the collider, usually weaker.
+If we do not see the grass but learn that someone slipped, the grass is probably
+wet, and rain and sprinkler become dependent again. With the same numbers,
+someone slips with probability $0.36\times0.5+0.64\times0.1=0.244$, and there is
+rain and a slip with probability $0.2\times0.5=0.1$, so
+\[
+  \Pr(\text{rain}\mid\text{slip})=\frac{0.1}{0.244}=0.41,\qquad
+  \Pr(\text{rain}\mid\text{slip, sprinkler on})=0.2 .
+\]
+The second value is $0.2$ because with the sprinkler on the grass is wet in any
+case, and the slip says nothing more about rain. Learning about the sprinkler
+lowers the probability of rain from $0.41$ to $0.2$, where it was from $0.56$ to
+$0.2$ when the grass itself was seen.
 
 \begin{inwords}
 Information flows through a chain or a fork, unless the middle node is
@@ -432,6 +482,10 @@ $A$ tells something about $B$, then $B$ tells something about $A$
 $R$ to $S$, although no arrow leads from $R$ to $S$. Each intermediate node
 of a path is a chain, a fork or a collider \emph{on that path}, according
 to the two arrows of the path that meet at it.
+
+\Cref{sec:three} said when each kind of node lets information pass. A path
+passes information if \emph{all} its nodes do; one node that does not is enough
+to stop it.
 
 \begin{definition}{Blocked path, d-separation}{dsep}
 Let $\mathcal S$ be a set of given variables. A path is \emph{blocked} by
@@ -463,34 +517,21 @@ together) for every distribution that factorises as
 \eqref{eq:bnfactor}.
 \end{theorem}
 
-This is a consequence of the factorisation, and it needs a proof. The
-three small networks of \cref{sec:three} are its smallest cases; the
-general proof extends the same computations to any graph. Bishop states the
-theorem (Section~8.2.2) and points to Lauritzen,
+This is a consequence of the factorisation, and it needs a proof. This appendix
+has proved its smallest cases, the three networks of \cref{sec:three}; the
+general proof extends the same computations to any graph, and is only quoted.
+Bishop states the theorem (Section~8.2.2) and points to Lauritzen,
 \emph{Graphical Models}, 1996, for a formal proof (Section~8.2);
 Koller and Friedman (see the references) also prove it.
 
-The theorem does not need densities, and this matters here: given the current
-pose, the next pose of
-the robot has none (\cref{prop:degenerate}). Without densities, $A\indep B\mid
-C$ is written with averages: with probability one,
-\[
-  \E[g(A)\,h(B)\mid C]=\E[g(A)\mid C]\;\E[h(B)\mid C]
-\]
-for all bounded functions $g$ and $h$; and the
-factorisation \eqref{eq:bnfactor} says how the variables are produced one
-after the other, each from its distribution given its parents. It is the list
-of independences of \cref{sec:bn}, one per variable. Verma and Pearl (see the
-references) derive d-separation from such a list, with general rules of
-conditional independence that hold for every distribution.
-
-The theorem has no converse. If every path is blocked, $X$ and $Y$ are
+\paragraph{No converse.} If every path is blocked, $X$ and $Y$ are
 independent given $\mathcal S$, whatever the factors are. If some path is
 open, the theorem says nothing: $X$ and $Y$ are then usually dependent,
 but whether they are depends on the factors themselves, which the graph
 does not show. Take the chain $A\rightarrow B\rightarrow C$ with nothing
 given. The path is open, and in general $A$ and $C$ are dependent. But if
-the factor $p(c\mid b)$ happens not to change with $b$, then $C$ is
+the factor $p(c\mid b)$ happens not to change with $b$ (someone who slips as
+often on dry grass as on wet grass), then $C$ is
 independent of $A$ although both arrows are drawn. This is the remark of
 \cref{sec:bn} again: a missing arrow is an assumption, an arrow that is
 present assumes nothing. So a graph can prove an independence, and never a
@@ -509,12 +550,12 @@ dependence.
 \end{enumerate}
 
 \begin{example}{Four questions about the garden}{gardenq}
-In \cref{fig:garden}:
+Each question is drawn in \cref{fig:gardenq}.
 \begin{itemize}[nosep]
   \item \emph{Is $R\indep L$, with nothing given?} The only path is
     $R\rightarrow W\rightarrow L$, a chain whose middle node $W$ is not
     given. The path is open: independence is not guaranteed, and indeed
-    rain makes slipping more likely.
+    rain makes slipping more likely ($0.5$ against $0.18$).
   \item \emph{Is $R\indep L\mid W$?} Same path, but now $W$ is given. The
     path is blocked: yes. Once the state of the grass is known, rain says
     nothing more about slipping.
@@ -524,18 +565,75 @@ In \cref{fig:garden}:
     yes.
   \item \emph{Is $R\indep S\mid L$?} Same path, but now $L$, a descendant
     of the collider $W$, is given. The path is open, so the graph does not
-    give the independence; and it fails for most choices of the factors:
-    knowing that someone slipped makes wet grass likely, and then
-    learning that the sprinkler was on makes rain less likely, as in
-    \cref{ex:explain}.
+    give the independence; and it fails for most choices of the factors. With
+    the numbers of the garden, learning that the sprinkler was on lowers the
+    probability of rain from $0.41$ to $0.2$.
 \end{itemize}
-The third answer is an assumption of \cref{ex:garden}, and the second
-follows directly from one ($L\indep(R,S)\mid W$ implies $L\indep R\mid W$:
-summing $p(l,r,s\mid w)=p(l\mid w)\,p(r,s\mid w)$ over $s$ gives
-$p(l,r\mid w)=p(l\mid w)\,p(r\mid w)$):
-the rule gives them back. The first and the fourth are the two questions
-asked at the start of \cref{sec:three}: nobody assumed them.
+The third answer is an assumption of \cref{ex:garden}. The second follows
+directly from another one, $L\indep(R,S)\mid W$: summing
+$p(l,r,s\mid w)=p(l\mid w)\,p(r,s\mid w)$ over $s$ gives
+$p(l,r\mid w)=p(l\mid w)\,p(r\mid w)$. The rule gives both back. The first and
+the fourth are the two questions asked at the start of \cref{sec:three}: nobody
+assumed them.
 \end{example}
+
+\begin{figure}[ht]
+\noindent
+\begin{tikzpicture}[>=Stealth,
+  var/.style={circle,draw,thick,minimum size=7mm,inner sep=0pt,font=\small,
+    fill=white},
+  giv/.style={fill=defblue!22},
+  qry/.style={draw=orange!85!black,line width=1.6pt},
+  drp/.style={draw=violet!80!black,line width=1.6pt},
+  band/.style={line width=5pt,opacity=0.35,line cap=round,line join=round}]
+  \foreach \dx/\sR/\sS/\sW/\sL/\ques/\ans in {
+      0/qry/{}/{}/drp/{$R\indep L$?}/{open},
+      4.35/qry/{}/giv/drp/{$R\indep L\mid W$?}/{blocked at $W$},
+      8.7/qry/drp/{}/{}/{$R\indep S$?}/{blocked at $W$},
+      13.05/qry/drp/{}/giv/{$R\indep S\mid L$?}/{open}}{
+    \begin{scope}[shift={(\dx,0)}]
+      \coordinate (r) at (0,1.2); \coordinate (s) at (1.9,1.2);
+      \coordinate (w) at (0.95,0); \coordinate (l) at (0.95,-1.25);
+      \ifdim\dx pt<0.1pt \draw[band,green!60!black] (r) -- (w) -- (l);\fi
+      \ifdim\dx pt=4.35pt \draw[band,red!70] (r) -- (w) -- (l);\fi
+      \ifdim\dx pt=8.7pt \draw[band,red!70] (r) -- (w) -- (s);\fi
+      \ifdim\dx pt>13pt \draw[band,green!60!black] (r) -- (w) -- (s);\fi
+      \node[var,\sR] (R) at (r) {$R$};
+      \node[var,\sS] (S) at (s) {$S$};
+      \node[var,\sW] (W) at (w) {$W$};
+      \node[var,\sL] (L) at (l) {$L$};
+      \draw[->,thick] (R) -- (W);
+      \draw[->,thick] (S) -- (W);
+      \draw[->,thick] (W) -- (L);
+      \node[font=\small] at (0.95,2.0) {\ques};
+      \node[font=\small] at (0.95,-1.95) {\ans};
+    \end{scope}}
+\end{tikzpicture}
+\caption{The four questions of \cref{ex:gardenq}. The two variables of the
+question have an orange and a violet ring, and the given variable is shaded. The
+band marks the path between the two: green if it is open, red if it is
+blocked.}
+\label{fig:gardenq}
+\end{figure}
+
+\paragraph{A complement: models without densities.} (This paragraph can be left
+for a second reading.) The formulas of this appendix are written with densities
+or probabilities, but in the model of the robot the next pose, given the current
+one, has no density (\cref{prop:degenerate}). \Cref{thm:dsep} still holds. Two
+sentences have to be read in a more general way.
+\begin{itemize}[nosep]
+  \item \emph{Independence} is stated with averages instead of densities:
+    $A\indep B\mid C$ means that, for all bounded functions $g$ and $h$,
+    \[
+      \E[g(A)\,h(B)\mid C]=\E[g(A)\mid C]\;\E[h(B)\mid C]
+      \quad\text{with probability one.}
+    \]
+  \item \emph{The factorisation} \eqref{eq:bnfactor} says how the variables are
+    produced one after the other, each from its distribution given its parents.
+    It is the list of independences of \cref{sec:bn}, one per variable.
+\end{itemize}
+Verma and Pearl (see the references) derive d-separation from such a list, with
+general rules of conditional independence that hold for every distribution.
 
 \section{Reading the robot's network}
 \label{sec:bayesnet-mower}
@@ -557,17 +655,13 @@ $\mathcal S$ the variables that stay. The fourth statement is a case where
 the removal is not allowed.
 
 Each statement is drawn on four consecutive steps of the network of
-\cref{fig:bayesnet}. In every drawing:
-\begin{itemize}[nosep]
-  \item the shaded nodes are the given ones, $\mathcal S$;
-  \item the node with an orange ring is $X$;
-  \item the nodes with a violet ring are the variables $Y$ to remove
-    (those that fit in the drawing);
-  \item a coloured band marks a path between $X$ and a variable of $Y$:
-    red if it is blocked, green if it is open.
-\end{itemize}
-The check follows the recipe: for each variable of $Y$, write the path
-that leads to $X$ and look for a blocking node on it.
+\cref{fig:bayesnet}, with the convention of \cref{fig:gardenq}: the given nodes
+$\mathcal S$ are shaded, $X$ has an orange ring, the variables $Y$ to remove a
+violet one (those that fit in the drawing), and a band marks a path between $X$
+and a variable of $Y$, red if it is blocked, green if it is open.
+The check follows the recipe: for
+each variable of $Y$, write the path that leads to $X$ and look for a blocking
+node on it.
 
 Two features of this network do most of the work. First, a measurement
 $\z_t$ has a single neighbour, its parent $\x_t$. Second, the poses form a
@@ -628,18 +722,24 @@ $\uu_{0:t-1}$ and the measurements $\z_{1:t}$.
     \rightarrow\x_t\rightarrow\x_{t+1}$. The fork node $\x_{t-1}$ is not
     given and does not block; the chain node $\x_t$ is given: blocked.
 \end{itemize}
-Every path from the past to $\x_{t+1}$ passes through $\x_t$ in this way:
-a path that reached $\x_{t+1}$ through $\uu_t$ or $\z_{t+1}$ would have to
-start there, since $\x_{t+1}$ is their only neighbour, and one that
-reached it through $\x_{t+2}$ would come from the future, which is joined
-to the past only through $\x_{t+1}$ itself. So the path ends with
-$\x_t\rightarrow\x_{t+1}$, where $\x_t$ is a chain or fork node, and it is
-given.
-The control $\uu_t$, on the other hand, is not covered: an arrow joins it
-to $\x_{t+1}$, and a path without an intermediate node cannot be blocked,
-so the graph gives no reason to remove it (and the model gives one to keep
-it: the command moves the robot).
+\emph{The other variables of $Y$.} Every path from the past to $\x_{t+1}$ also
+ends with $\x_t\rightarrow\x_{t+1}$. The last node before $\x_{t+1}$ is one of
+its four neighbours, and three of them are excluded:
+\begin{itemize}[nosep]
+  \item $\uu_t$ and $\z_{t+1}$ have no other neighbour than $\x_{t+1}$, so a
+    path that arrives through one of them starts there, not in the past;
+  \item $\x_{t+2}$ belongs to the future, which is joined to the past only
+    through $\x_{t+1}$ itself.
+\end{itemize}
+So the path goes through $\x_t$ and leaves it by an arrow. Hence $\x_t$ is a
+chain or a fork node; it is given, and the path is blocked.
 
+\emph{The control $\uu_t$ stays.} An arrow joins it to $\x_{t+1}$, and a path
+without an intermediate node cannot be blocked: the graph gives no reason to
+remove $\uu_t$, and the model gives one to keep it, since the command moves the
+robot.
+
+\needspace{7cm}
 \subsection*{(c) Prediction: the next control says nothing about the
 current pose}
 
@@ -654,7 +754,9 @@ $\bel(\x_t)$.
 \input{figures/tikz/bn_pred}
 \end{center}
 
-\emph{Check.} The only arrow at $\uu_t$ is $\uu_t\rightarrow\x_{t+1}$, so
+\emph{Check.} This is the garden again, with $\uu_t$ and $\x_t$ in the place of
+the rain and the sprinkler, and $\x_{t+1}$ in the place of the grass. The only
+arrow at $\uu_t$ is $\uu_t\rightarrow\x_{t+1}$, so
 the path from $\uu_t$ to $\x_t$ is
 $\uu_t\rightarrow\x_{t+1}\leftarrow\x_t$. Its intermediate node
 $\x_{t+1}$ is a collider: the two arrows point into it. A collider blocks
@@ -665,12 +767,13 @@ blocked. There is no other path: one that continued from $\x_{t+1}$ into
 the future could not come back to $\x_t$ without passing through
 $\x_{t+1}$ a second time.
 
-The path is blocked only because nothing after time $t$ is given. If
-$\z_{t+1}$ were given too, the collider $\x_{t+1}$ would have a given
-descendant, the path would be open, and the graph would no longer allow the
-removal of $\uu_t$. (On a straight line: if the measurement finds the robot at
-$10$, a command of $4$ points to a start near $6$, a command of $3$ to a start
-near $7$.)
+\emph{A case where it fails.} The path is blocked only because nothing after
+time $t$ is given. If $\z_{t+1}$ were given too, the collider $\x_{t+1}$ would
+have a given descendant, the path would be open, and the graph would no longer
+allow the removal of $\uu_t$. Take a robot on a straight line, and suppose that
+the measurement $z_{t+1}$ finds it near $10$. If the command was to advance by
+$4$, the robot started near $6$; if it was to advance by $3$, the robot started
+near $7$. The command now says something about $x_t$.
 Whether a variable can be removed depends on what else is given, not on
 its place in time.
 
@@ -709,10 +812,9 @@ removal of $\z_{t+1}$.
 This is the example of \cref{sec:assumptions}: $\z_{t+1}$ is taken after
 $\x_t$ and cannot influence it, but it is a measurement of $\x_{t+1}$,
 which is one step away from $\x_t$. The open path does not prove a dependence
-(\cref{sec:dsep}); the model does: for the random walk of
-Exercise~\ref{ex:smoothvar}, the later measurements reduce the variance of the
-estimate of $x_t$. A filter does not use this information about the past; a
-smoother does (\cref{sec:smoothing}).
+(\cref{sec:dsep}); the model does. In \cref{ex:batchhand}, the reading $z_2$
+moves the best estimate of $x_1$ from $5$ to $4.5$. A filter does not use this
+information about the past; a smoother does (\cref{sec:smoothing}).
 
 \subsection*{Complement: controls computed during the run}
 
@@ -722,7 +824,7 @@ derived from the model. In the network of \cref{fig:bayesnet} no arrow
 enters a control: it is the model of a robot whose controls are fixed in
 advance. A real robot computes them as it goes: it looks at its current
 estimate of the pose and steers accordingly. That estimate is itself
-computed from the measurements received so far, so in the end the control
+computed from the measurements received so far. So in the end the control
 is computed from those measurements by some rule $\pi_t$:
 $\uu_t=\pi_t(\z_{1:t})$. The model of such a robot has arrows from the
 measurements to the controls (in blue below; only the arrow from the
@@ -737,41 +839,48 @@ run: the same product as with controls fixed in advance, each $\uu_t$
 being now the command computed by the rule. It remains to see that the
 filter is still correct.
 
+\emph{A remark on paths.} The new arrows create new paths. One remark deals with
+most of them. Suppose that a path starts along an arrow, $V\rightarrow\cdots$,
+and ends at a node that is not a descendant of $V$. It cannot follow the arrows
+forwards all the way, so at some node it goes against an arrow for the first
+time. At this node both arrows of the path point inwards: the node is a
+collider, and it is a descendant of $V$.
+
 \emph{The filter is unchanged.} The recursion of \cref{thm:bayes} was
 derived from three facts, and all three still hold.
-\begin{itemize}[nosep]
-  \item \ref{A1}, that is, statement (b): by the argument of
+\begin{itemize}
+  \item \emph{\ref{A1}, that is, statement (b).} By the argument of
     \cref{sec:assumptions}, each new motion noise is independent of
     everything that came before, however the controls were computed.
-  \item \ref{A2}, that is, statement (a). The paths of the check of (a)
-    are still blocked at $\x_t$. The new ones leave $\z_t$ by one of its new
-    children $\uu_s$, $s\ge t$, along the arrow $\z_t\rightarrow\uu_s$,
-    and end at a variable of $Y$, which is not a descendant of $\uu_s$ (it
-    comes earlier). So the path must at some point go against an arrow; at the
-    first node where it does, both arrows of the path point into that
-    node, which is a collider. That node is $\uu_s$ or one of its
-    descendants, all later than $\x_t$, the only given variable, so
-    neither it nor any of its descendants is given: the path is
-    blocked.
-  \item Statement (c), that $\uu_t$ says nothing more about $\x_t$ once
+  \item \emph{\ref{A2}, that is, statement (a).} The paths of the check of (a)
+    are still blocked at $\x_t$. The new ones leave $\z_t$ by the arrow
+    $\z_t\rightarrow\uu_s$ to one of its new children, $s\ge t$, and end at a
+    variable of $Y$, which comes earlier and is not a descendant of $\z_t$. By
+    the remark, such a path has a collider that is a descendant of $\z_t$, hence
+    later than $\x_t$. The only given variable is $\x_t$, so neither the
+    collider nor any of its descendants is given: the path is blocked.
+  \item \emph{Statement (c)}: $\uu_t$ says nothing more about $\x_t$ once
     $\z_{1:t}$ and $\uu_{0:t-1}$ are given. This is direct: $\uu_t$ is
-    computed from $\z_{1:t}$, so it is already known. On the graph, there is
-    a new path from
-    $\uu_t$ to $\x_t$, namely $\uu_t\leftarrow\z_t\leftarrow\x_t$, in
-    which $\z_t$ is a chain node. It is given, so the path is blocked. A path
-    that starts with $\uu_t\leftarrow\z_s$, for an earlier measurement $\z_s$,
-    is blocked at $\z_s$ too, which is given and is left by this arrow. A path
-    that starts with $\uu_t\rightarrow\x_{t+1}$ must at some point go against
-    an arrow to come back to $\x_t$; as in the previous item, the first node
-    where it does is a collider later than time $t$, without any given
-    descendant: blocked.
+    computed from $\z_{1:t}$, so it is already known. The graph says the same.
+    \begin{itemize}[nosep]
+      \item A path that starts with $\uu_t\leftarrow\z_s$, $s\le t$, leaves
+        $\z_s$ by an arrow that points away from it on the side of $\uu_t$:
+        $\z_s$ is a chain or a fork node. It is given, so the path is blocked.
+        The drawing shows the shortest one, $\uu_t\leftarrow\z_t\leftarrow\x_t$.
+      \item A path that starts with $\uu_t\rightarrow\x_{t+1}$ ends at $\x_t$,
+        which is not a descendant of $\uu_t$. By the remark it has a collider
+        that is a descendant of $\uu_t$, later than time $t$; nothing after time
+        $t$ is given, so the path is blocked.
+    \end{itemize}
 \end{itemize}
 So the prediction and the update are exactly those of \cref{thm:bayes}.
 It does not matter how the controls were chosen, as long as they are
-computed from measurements that the filter is given. (Statement (d) keeps its
-open path. The later controls, on the other hand, can no longer be removed:
+computed from measurements that the filter is given.
+
+\emph{What changes.} The later controls can no longer be removed:
 $\uu_{t+1}$ is computed from $\z_{t+1}$, and so it tells something about
-$\x_{t+1}$. The proof of \cref{prop:joint}(ii) does not remove them.)
+$\x_{t+1}$. The proof of \cref{prop:joint}(ii) does not remove them. Statement
+(d) keeps its open path.
 
 \emph{A warning for simulations.} In a simulation the true pose is at
 hand, and it is tempting to compute the controls from it, for instance to
