@@ -76,18 +76,25 @@ d_y/\partial p^y=-1$, which gives $(-d_x/\sqrt q,-d_y/\sqrt q)$; the range
 does not contain $\theta$.
 
 \emph{Bearing.} Near a point with $x>0$,
-$\operatorname{atan2}(y,x)=\arctan(y/x)$, and elsewhere it differs from
-$\arctan(y/x)$ or from $-\arctan(x/y)$ by a constant (except across the
-negative $x$-axis, where $\operatorname{atan2}$ jumps by $2\pi$, a jump that
-$\wrap$ removes). For the second
-form, $\partial_x[-\arctan(x/y)]=-\frac{1/y}{1+x^2/y^2}=\frac{-y}{x^2+y^2}$
-and $\partial_y[-\arctan(x/y)]=\frac{x/y^2}{1+x^2/y^2}=\frac{x}{x^2+y^2}$;
-either way
+$\operatorname{atan2}(y,x)=\arctan(y/x)$, and
 \[
   \frac{\partial\operatorname{atan2}(y,x)}{\partial x}
   =\frac{1}{1+y^2/x^2}\cdot\Bigl(-\frac y{x^2}\Bigr)=\frac{-y}{x^2+y^2},
   \qquad
-  \frac{\partial\operatorname{atan2}(y,x)}{\partial y}=\frac{x}{x^2+y^2}.
+  \frac{\partial\operatorname{atan2}(y,x)}{\partial y}
+  =\frac{1}{1+y^2/x^2}\cdot\frac1x=\frac{x}{x^2+y^2}.
+\]
+Elsewhere $\operatorname{atan2}(y,x)$ differs by a constant from $\arctan(y/x)$,
+which has these derivatives for every $x\neq0$, or from $-\arctan(x/y)$, for
+$y\neq0$ (except across the negative $x$-axis, where $\operatorname{atan2}$
+jumps
+by $2\pi$, a jump that $\wrap$ removes). The second form has the same
+derivatives:
+\[
+  \partial_x\Bigl[-\arctan\frac xy\Bigr]
+  =-\frac{1/y}{1+x^2/y^2}=\frac{-y}{x^2+y^2},\qquad
+  \partial_y\Bigl[-\arctan\frac xy\Bigr]
+  =\frac{x/y^2}{1+x^2/y^2}=\frac{x}{x^2+y^2}.
 \]
 With $(x,y)=(d_x,d_y)$ and $\partial\vect d/\partial\p=-I$, the bearing
 has the derivatives $(d_y/q,-d_x/q)$ with respect to $\p$, and $-1$ with
@@ -184,14 +191,16 @@ $P=\bar P$.
 The \emph{mean} goes through the true non-linear functions; only the
 \emph{covariance} goes through their Jacobians. The process noise enters
 through the control, so its state-space covariance is $VMV\T$, of rank
-two (\cref{prop:firstorder}). If $P_0$ is positive definite, $\bar P$ stays
-positive definite because
-$FPF\T$ is (and the update keeps $P$ positive definite, since
-$P^{-1}=\bar P^{-1}+H\T R^{-1}H$, \cref{prop:information}): $F$ is invertible
-(its determinant is $1$), so for
-$\vect a\neq\vect0$ the vector $F\T\vect a$ is not zero and
-$\vect a\T FPF\T\vect a=(F\T\vect a)\T P(F\T\vect a)>0$; adding the
-positive semi-definite $VMV\T$ keeps it positive.
+two (\cref{prop:firstorder}).
+
+\emph{The covariances stay invertible.} Let $P\succ0$. The matrix $F$ is
+invertible (its determinant is $1$), so for $\vect a\neq\vect0$ the vector
+$F\T\vect a$ is not zero, and
+$\vect a\T FPF\T\vect a=(F\T\vect a)\T P(F\T\vect a)>0$. Adding the positive
+semi-definite $VMV\T$ keeps this positive; therefore $\bar P\succ0$. After the
+update, $P^{-1}=\bar P^{-1}+H\T R^{-1}H\succ0$ (\cref{prop:information}); hence
+the new $P$ is positive definite too. So a positive definite $P_0$ makes all the
+covariances of the run positive definite.
 
 \begin{inwords}
 The EKF pretends that, over the region where the robot probably is, the
@@ -201,6 +210,107 @@ hardly bend over that region, this is
 an excellent approximation; when they do, the next section shows what
 goes wrong.
 \end{inwords}
+
+\begin{example}{One update by hand}{ekfupdate}
+The predicted pose is $\bx=(0,0,0)\T$, at the origin and facing along the
+$x$-axis, with $\bar P=\diag(1,\,1,\,0.04)$: each coordinate of the position is
+known give or take $1$, and the heading give or take $0.2$\,rad. A landmark
+stands at $\bell=(3,4)$, and $R_1=\diag(1,\,0.02)$.
+
+\emph{The innovation.} Here $\vect d=(3,4)$ and $q=25$, so the predicted reading
+is $h(\bx)=(5,\,\operatorname{atan2}(4,3))=(5,\,0.927)$. The sensor reads
+$\z=(4,\,1.027)$; thus $\y=(-1,\,0.1)\T$. The landmark is nearer than expected,
+and further to the left.
+
+\emph{The gain.} By \cref{prop:jacobians},
+\[
+  H=\begin{pmatrix}-0.6&-0.8&0\\0.16&-0.12&-1\end{pmatrix},\qquad
+  H\bar P=\begin{pmatrix}-0.6&-0.8&0\\0.16&-0.12&-0.04\end{pmatrix},
+\]
+\[
+  S=(H\bar P)H\T+R_1=\begin{pmatrix}1&0\\0&0.08\end{pmatrix}
+  +\begin{pmatrix}1&0\\0&0.02\end{pmatrix}
+  =\begin{pmatrix}2&0\\0&0.1\end{pmatrix},
+\]
+\[
+  K=\bar PH\T S^{-1}=(H\bar P)\T S^{-1}
+  =\begin{pmatrix}-0.3&1.6\\-0.4&-1.2\\0&-0.4\end{pmatrix}.
+\]
+
+\emph{The new mean.} Each component of the innovation multiplies its column of
+$K$:
+\[
+  \hx=\bx+K\y
+  =\underbrace{-1\begin{pmatrix}-0.3\\-0.4\\0\end{pmatrix}}_{\text{range}}
+  +\underbrace{0.1\begin{pmatrix}1.6\\-1.2\\-0.4\end{pmatrix}}_{\text{bearing}}
+  =\begin{pmatrix}0.3\\0.4\\0\end{pmatrix}
+  +\begin{pmatrix}0.16\\-0.12\\-0.04\end{pmatrix}
+  =\begin{pmatrix}0.46\\0.28\\-0.04\end{pmatrix}.
+\]
+The range moves the robot by $0.5$ towards the landmark: half of the
+innovation, since the prediction and the sensor have the same variance $1$
+along the line of sight. A landmark further to the left means that the robot is
+further to the right, or that it faces further to the right. The update takes
+some of both: $0.2$ to the right, across the line of sight, and $0.04$\,rad on
+the heading (\cref{fig:ekfupdate}).
+
+\emph{The new covariance.}
+\[
+  P=\bar P-K(H\bar P)=\begin{pmatrix}0.564&-0.048&0.064\\
+  -0.048&0.536&-0.048\\0.064&-0.048&0.024\end{pmatrix}.
+\]
+The standard deviation of the heading goes from $0.2$ to $\sqrt{0.024}=0.155$.
+Position and heading are now correlated.
+
+\emph{What linearisation costs here.} For the new pose, the linear model
+announces the reading $h(\bx)+H(\hx-\bx)=(4.5,\,1.007)$, and the true model
+gives
+$h(\hx)=(4.504,\,1.012)$. The two agree well, because the robot moves by
+$0.54$ only, at the distance $5$ of the landmark.
+\end{example}
+
+\begin{figure}[ht]
+\noindent
+\begin{tikzpicture}[scale=0.68,>=Stealth,font=\small]
+  \draw[->,black!50] (-2.4,0) -- (4.2,0) node[below left] {$x$};
+  \draw[->,black!50] (0,-2.3) -- (0,4.4) node[below left] {$y$};
+  \draw[dashed,black!55] (0,0) -- (3,4);
+  \draw[thick,blue!70!black,dashed] (0,0) circle (2);
+  \draw[very thick,green!45!black,rotate around={53.13:(0.46,0.28)}]
+    (0.46,0.28) ellipse (1.414 and 1.549);
+  \fill[blue!70!black] (0,0) circle (2pt);
+  \fill[green!45!black] (0.46,0.28) circle (2pt);
+  \fill[orange!85!black] (3,4) circle (2.4pt) node[right=2pt] {$\bell$};
+  \node[blue!70!black] at (-2.1,2.0) {predicted};
+  \node[green!45!black,anchor=west] at (2.15,0.9) {updated};
+  \draw[green!45!black,thin] (2.15,0.85) -- (1.93,0.72);
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[scale=7,>=Stealth,font=\small]
+  \draw[->,black!50] (-0.06,0) -- (0.78,0) node[below left] {$x$};
+  \draw[->,black!50] (0,-0.06) -- (0,0.62) node[below left] {$y$};
+  \draw[dashed,black!55] (0,0) -- (0.45,0.6);
+  \node[black!65,anchor=west] at (0.46,0.6) {to $\bell$};
+  \draw[->,very thick,blue!70!black] (0,0) -- (0.3,0.4)
+    node[pos=0.42,below right=-1pt,align=left] {range:\\$0.5$ along};
+  \draw[->,very thick,orange!85!black] (0.3,0.4) -- (0.46,0.28)
+    node[pos=0.45,above right=-1pt,align=left] {bearing:\\$0.2$ across};
+  \draw[black!60] (0.279,0.372) -- (0.307,0.351) -- (0.328,0.379);
+  \fill (0,0) circle (0.2pt);
+  \node[anchor=north west] at (0,-0.005) {$\bx$};
+  \fill[green!45!black] (0.46,0.28) circle (0.28pt);
+  \node[green!45!black,anchor=north] at (0.45,0.265) {$\hx$};
+  \draw[->,thick,green!45!black] (0.46,0.28) -- ++(-2.29:0.2);
+  \draw[dashed,black!55] (0.46,0.28) -- ++(0:0.28);
+  \node[green!45!black,anchor=north west,align=left] at (0.55,0.262)
+    {turned right\\by $0.04$\,rad};
+\end{tikzpicture}
+\caption{The update of \cref{ex:ekfupdate}. Left: the $2\sigma$ ellipses of the
+position before (blue, dashed) and after (green). Right: the move of the mean,
+enlarged: along the line of sight by the range (blue), across it by the bearing
+(orange), which also turns the heading (green) away from the predicted one
+(dashed).}
+\label{fig:ekfupdate}
+\end{figure}
 
 \paragraph{Angles.} Forgetting to wrap the bearing innovation is the most
 common EKF bug in localisation. If the predicted bearing is $3.10$ and the
@@ -368,21 +478,23 @@ grows with the uncertainty on the heading. \Cref{fig:arc} shows an extreme
 case. A robot known to within $1$ unit but
 with a heading uncertainty of $\sigma_\theta=0.8$\,rad (about $45^\circ$)
 drives 10 steps of 4 units straight ahead. The true distribution is an
-arc. The EKF puts its mean at the front of the arc, $\cnum{nbekfgap}$ units
-ahead of the mean of the samples along the heading (notebook~03), and its
-ellipse is a needle, much too thin along the
-direction of travel, and too long across it: its standard deviation is $1$
-along, where the true one is $\cnum{nbsdalong}$, and
-$\sqrt{1^2+(40\times0.8)^2}=32.0$ across, where the true one is
-$\cnum{nbsdacross}$ (notebook~04). So a linearised covariance can be too small
-in one direction and too large in another.
+arc.
 
-For the mean, in theory the gap is $40(1-e^{-0.32})=10.95$: the
-heading error $e\sim\Normal(0,0.8^2)$ is the same for the ten steps,
-which therefore add up to one straight drive of $40$ units in the
-direction $\theta+e$, whose mean progress along $\theta$ is
-$40\,\E[\cos e]=40\,e^{-0.8^2/2}=40\,e^{-0.32}$ (Exercise~\ref{ex:ecos}),
-while the EKF puts the robot $40$ units ahead.
+\emph{The mean.} The EKF puts its mean at the front of the arc,
+$\cnum{nbekfgap}$ units ahead of the mean of the samples (notebook~03). This is
+the gap that theory predicts. The heading error $e\sim\Normal(0,0.8^2)$ is the
+same for the ten steps, which therefore add up to one straight drive of $40$
+units in the direction $\theta+e$. Its mean progress along $\theta$ is
+$40\,\E[\cos e]=40\,e^{-0.8^2/2}=40\,e^{-0.32}$ (Exercise~\ref{ex:ecos}), while
+the EKF puts the robot $40$ units ahead: the gap is $40(1-e^{-0.32})=10.95$.
+
+\emph{The covariance.} The ellipse of the EKF is a needle. To first order, the
+heading error moves the end of the drive sideways by $40\,e$, and not at all
+along the direction of travel. So the standard deviation of the EKF is $1$
+along, that of the start, where the true one is $\cnum{nbsdalong}$; and
+$\sqrt{1^2+(40\times0.8)^2}=32.0$ across, where the true one is
+$\cnum{nbsdacross}$ (notebook~04). A linearised covariance can thus be too small
+in one direction and too large in another.
 
 \begin{figure}[ht]
 \centering
@@ -411,6 +523,13 @@ $\cnum{nbneesfive}$ after five and $\cnum{nbneestwenty}$ after twenty
 (notebook~03), against an
 expected value of $3$, the dimension of the pose.
 
+The average is dominated by a few bad runs. After the first update the median of
+the twenty values is $\cnum{ekfneesonemed}$, and a single run, with the value
+$\cnum{ekfneesonemax}$, adds $\cnum{ekfneesonemax}/20\approx
+\cnum{ekfneesoneshare}$ to the average. But the trouble is not limited to these
+runs: a median of $\cnum{ekfneesonemed}$ is still eight times too much, and only
+$\cnum{ekfneesonebelow}$ of the twenty values are below $3$.
+
 \begin{figure}[ht]
 \centering
 \includegraphics[width=\linewidth]{figures/ch04_transient.pdf}
@@ -434,7 +553,8 @@ The mechanism has three steps.
     measurement would change around the \emph{wrong} place.
   \item The covariance update depends only on $\bar P$, $H$ and $R$, not on the
     measurement: in information form it adds $H\T R^{-1}H$
-    (\cref{prop:information}), whatever the innovation. So the covariance
+    (\cref{prop:information}), whatever the innovation. (In
+    \cref{ex:ekfupdate}, $P$ is the same for every reading.) So the covariance
     shrinks as much as if the linear model were exact, as if the
     measurement had pinned the state down.
   \item The mean, meanwhile, has moved along a straight line computed
@@ -544,33 +664,122 @@ If $\x^{(i)}$ converges, the steps $\x^{(i+1)}-\x^{(i)}$ tend to $\vect0$ and
 the matrix stays bounded; hence $\nabla J$ vanishes at the limit.
 \end{proof}
 
+\begin{example}{Iterating an update}{iterate}
+The state is a number $x$, predicted at $\bar x=1$ with the variance
+$\bar P=1$. A sensor measures its square, $h(x)=x^2$, with $R=1$, and reads
+$z=4$. The cost
+\[
+  J(x)=\tfrac12(x-1)^2+\tfrac12(4-x^2)^2
+\]
+is a compromise between the prediction $1$ and the values $\pm2$ that explain
+the reading (\cref{fig:iterate}).
+
+\emph{First step, the EKF update.} At $x^{(0)}=1$ the slope of $h$ is $H=2$, and
+$y=4-1=3$, $K=2/(2^2+1)=0.4$. So $x^{(1)}=1+0.4\times3=2.2$. The step goes
+beyond $2$, because $h$ becomes steeper on the way and the filter uses the slope
+at $1$.
+
+\emph{Second step.} At $x^{(1)}=2.2$, $H=4.4$, $h(2.2)=4.84$ and
+$K=4.4/(4.4^2+1)=0.216$. By \eqref{eq:iekf},
+\[
+  x^{(2)}=1+0.216\,\bigl(4-4.84-4.4\,(1-2.2)\bigr)=1+0.216\times4.44=1.96 .
+\]
+
+\emph{The limit.} The next iterates are $1.939$ and $1.9386$. They tend to
+$1.9385$, a solution of $J'(x)=(x-1)-2x(4-x^2)=2x^3-7x-1=0$. The reported
+variance also changes: $(1-0.4\times2)\times1=0.2$ for the EKF, and $0.062$ at
+the limit, where the sensor is more sensitive.
+
+\emph{Another start.} $J$ has a second local minimum at $x=-1.79$, because $-2$
+explains the reading as well as $2$. Started at $-1$ instead of $\bar x$, the
+iterations go there: $-1.8$, $-1.795$, \dots
+\end{example}
+
+\begin{figure}[ht]
+\noindent
+\begin{tikzpicture}[x=1.3cm,y=0.5cm,>=Stealth,font=\small]
+  \draw[->,black!70] (-2.6,0) -- (3.05,0) node[below=1pt] {$x$};
+  \draw[->,black!70] (0,-0.2) -- (0,9.6);
+  \foreach \k in {-2,-1,1,2} \draw[black!50] (\k,0.12) -- (\k,-0.12)
+    node[below,font=\scriptsize] {$\k$};
+  \foreach \k in {2,4,6} \draw[black!50] (0.05,\k) -- (-0.05,\k)
+    node[left,font=\scriptsize] {$\k$};
+  \draw[very thick,samples=90,domain=-2.45:2.7,variable=\t]
+    plot ({\t},{0.5*(\t-1)^2+0.5*(4-\t*\t)^2});
+  \draw[thick,blue!70!black,dashed,samples=50,domain=0.42:2.98,variable=\t]
+    plot ({\t},{0.5*(\t-1)^2+0.5*(3-2*(\t-1))^2});
+  \fill (1,4.5) circle (2pt) node[right=3pt] {$x^{(0)}=\bar x$};
+  \draw[black!60] (1.62,-0.35) rectangle (2.38,1.6);
+  \node at (-2.05,8.0) {$J$};
+  \node[blue!70!black] at (0.68,8.5) {$J_0$};
+  \fill[black!60] (-1.795,4.209) circle (2pt)
+    node[below=2pt,align=center,font=\scriptsize] {other local\\minimum};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[x=9cm,y=3.05cm,>=Stealth,font=\small]
+  \draw[->,black!70] (1.62,0) -- (2.42,0) node[below left=1pt] {$x$};
+  \foreach \k in {1.8,2,2.2} \draw[black!50] (\k,0.02) -- (\k,-0.02)
+    node[below,font=\scriptsize] {$\k$};
+  \begin{scope}
+  \clip (1.62,0) rectangle (2.4,1.6);
+  \draw[very thick,samples=60,domain=1.62:2.4,variable=\t]
+    plot ({\t},{0.5*(\t-1)^2+0.5*(4-\t*\t)^2});
+  \draw[thick,blue!70!black,dashed,samples=40,domain=1.62:2.4,variable=\t]
+    plot ({\t},{0.5*(\t-1)^2+0.5*(3-2*(\t-1))^2});
+  \draw[thick,orange!85!black,dashed,samples=60,domain=1.62:2.4,variable=\t]
+    plot ({\t},{0.5*(\t-1)^2+0.5*(-0.84-4.4*(\t-2.2))^2});
+  \end{scope}
+  \draw[densely dotted,blue!70!black] (2.2,0) -- (2.2,1.073);
+  \draw[densely dotted,orange!85!black] (1.9595,0) -- (1.9595,0.484);
+  \fill (2.2,1.073) circle (2pt);
+  \fill (1.9595,0.473) circle (2pt);
+  \node[anchor=west] at (2.225,1.03) {$x^{(1)}$};
+  \node[anchor=north west] at (1.965,0.42) {$x^{(2)}$};
+  \node[blue!70!black] at (1.83,1.4) {$J_0$};
+  \node[orange!85!black] at (2.35,1.45) {$J_1$};
+  \node at (2.2,1.42) {$J$};
+\end{tikzpicture}
+\caption{The iterations of \cref{ex:iterate}. Left: the cost $J$ (black) and the
+parabola $J_0$ (blue, dashed) that the first step minimises, obtained with the
+tangent of $h$ at $x^{(0)}$; it touches $J$ there. Right: the framed part,
+enlarged. The minimum of $J_0$ gives $x^{(1)}=2.2$. A new tangent there gives
+the
+parabola $J_1$ (orange, dashed), whose minimum $x^{(2)}=1.96$ is already close
+to that of $J$.}
+\label{fig:iterate}
+\end{figure}
+
 \begin{inwords}
 The EKF update is one step of an optimiser on the cost $J$,
 stopped after the first iteration. When the estimate is far from the
 truth, one step is not enough; iterating, with re-linearisation at each
 step, leads, when it converges, to a point where $J$ is stationary. This is
 the posterior mode if $J$ has no other stationary point; otherwise it can also
-be another one, a local minimum for instance. That mode is the one of the
-\emph{Gaussian} predicted belief times
-the likelihood. This is also the bridge to
+be another one, a local minimum for instance. The mode meant here is that of
+the \emph{Gaussian} predicted belief times the likelihood, and not that of the
+exact belief, which is not Gaussian. This is also the bridge to
 modern SLAM, which solves the same least-squares problem for a whole
 trajectory at once (Chapter~\ref{ch:choosing}).
 \end{inwords}
 
-\paragraph{Does it converge?} Gauss--Newton
-without step control need not converge (Exercise~\ref{ex:gndiverge}).
-With a line search whose step lengths satisfy the Wolfe conditions, the
-gradient of $J$ tends to $\vect0$, under three hypotheses (Nocedal and Wright,
-Section~10.3, Theorem~10.1, in the
-references): the set where $J$ is at most $J(\x^{(0)})$ is bounded; the
-residuals have Lipschitz-continuous derivatives near this set; and the
-singular values of their Jacobian stay above a positive constant there.
-The prior term of $J$ provides the first and the third. With
-$\bar P=LL\T$, the residuals of this term are the coordinates of
-$L^{-1}(\x-\bx)$; their Jacobian $L^{-1}$ is constant and invertible, and
-$J(\x)\ge\tfrac12\norm{L^{-1}(\x-\bx)}^2$ tends to infinity with $\norm\x$.
-The second one fails for a range and a bearing at the landmark itself, where
-$h$ is not differentiable, and where a wrapped difference jumps.
+\paragraph{Does it converge?} Not always: Gauss--Newton with full steps can go
+back and forth for ever, or run away (Exercise~\ref{ex:gndiverge}). The remedy
+is
+to shorten a step that is too long. With a line search whose step lengths
+satisfy the Wolfe conditions, the gradient of $J$ tends to $\vect0$ (Nocedal and
+Wright, Section~10.3, Theorem~10.1, in the references) under three hypotheses.
+Write $\bar P=LL\T$; the residuals of the prior term of $J$ are the coordinates
+of $L^{-1}(\x-\bx)$.
+\begin{itemize}[nosep]
+  \item \emph{The set where $J$ is at most $J(\x^{(0)})$ is bounded.} True here:
+    $J(\x)\ge\tfrac12\norm{L^{-1}(\x-\bx)}^2$ tends to infinity with $\norm\x$.
+  \item \emph{The singular values of the Jacobian of the residuals stay above a
+    positive constant near this set.} True here: the prior residuals have the
+    constant invertible Jacobian $L^{-1}$, and the other residuals can only
+    increase the singular values.
+  \item \emph{The residuals have Lipschitz-continuous derivatives near this
+    set.} This one can fail: a range and a bearing are not differentiable at the
+    landmark itself, and a wrapped difference jumps.
+\end{itemize}
 S\"arkk\"a and Svensson, Section~7.5, describe
 iterated EKFs with step control.
 
@@ -617,21 +826,26 @@ maximum; the pose is always written $(p^x,p^y,\theta)$; and for a Gaussian
 the mode is the mean. It matters when a distribution is far from Gaussian.
 For the bent cloud of \cref{fig:ekfbanana}, the mean is at $3.76$ along
 the heading, inside the bend, while the density of the end positions has its
-peak near $3.9$, just inside the arc of radius $s$. (In the polar
-coordinates $(d,\varphi)$ the density is Gaussian; on the lawn it is
-divided by $d$, the factor of the change to polar coordinates, which pulls
-its maximum in, as in the example above. Along the intended heading
-the polar density is proportional to $e^{-(d-s)^2/(2\sigma_s^2)}$, so
-the density on the lawn is proportional to
-$e^{-(d-s)^2/(2\sigma_s^2)}/d$; the derivative of its logarithm,
-$-(d-s)/\sigma_s^2-1/d$, vanishes when $d^2-sd+\sigma_s^2=0$, at
-$d=\tfrac12(s+\sqrt{s^2-4\sigma_s^2})=\tfrac12(4+\sqrt{16-1.44})=3.91$. The
+peak at $3.91$, just inside the arc of radius $s$. The mode and the mean are
+different points, and neither is ``the'' answer.
+
+\emph{Where the peak is.} The computation is that of the logarithm above. In the
+polar coordinates $(d,\varphi)$ the density is Gaussian; on the lawn it is
+divided by $d$, the factor of the change to polar coordinates, which pulls its
+maximum in. Along the intended heading, the density on the lawn is therefore
+proportional to $e^{-(d-s)^2/(2\sigma_s^2)}/d$. The derivative of its logarithm
+is zero when
+\[
+  -\frac{d-s}{\sigma_s^2}-\frac1d=0,\qquad\text{that is,}\qquad
+  d^2-sd+\sigma_s^2=0 .
+\]
+The larger root is the peak,
+$d=\tfrac12\bigl(s+\sqrt{s^2-4\sigma_s^2}\bigr)
+=\tfrac12\bigl(4+\sqrt{16-1.44}\bigr)=3.91$. The
 other root, $d=0.09$, is a minimum. Closer to the start the factor $1/d$ even
 makes the density tend to infinity, but the robot ends there with a
 probability below $10^{-10}$: a density can be very high where there is
-almost no probability.)
-The mode and the mean are different points, and neither is ``the''
-answer.
+almost no probability.
 
 \section{Data association}
 \label{sec:ekf-association}
@@ -646,7 +860,8 @@ $S_j=H_j\bar PH_j\T+R_1$, and choose
 \[
   j^\star=\arg\min_j\;\y_{kj}\T S_j^{-1}\y_{kj}+\log\det S_j,
 \]
-the landmark under which the measurement is most likely. Indeed, if landmark
+the landmark under which the measurement is most likely. Here is why. If
+landmark
 $j$ produced the measurement, the innovation is
 approximately $\Normal(\vect0,S_j)$, and by \eqref{eq:gaussdensity}
 \[
@@ -656,17 +871,31 @@ approximately $\Normal(\vect0,S_j)$, and by \eqref{eq:gaussdensity}
 \]
 for a two-dimensional $\y$, using $\det(2\pi S)=(2\pi)^2\det S$. The
 largest likelihood is the smallest value of this expression, and the
-constant $2\log(2\pi)$ does not change which $j$ is chosen. The quantity $\y\T
-S^{-1}\y$ is the squared
-\emph{Mahalanobis distance}: the square of the size of the innovation counted
-in
-standard deviations. Taking the smallest Mahalanobis distance alone, without
-the term $\log\det S_j$, is not the same rule: it favours the landmarks whose
-prediction is vague, for which every innovation is small in units of $S_j$.
-In one dimension, take the innovations $2$ with $S_1=1$ and $5$ with
-$S_2=25$. The squared distances are $4$ and $25/25=1$, so the second candidate
-is nearer; but with the other term they become $4+\ln1=4$ and
-$1+\ln25=4.22$, and the first candidate is the more likely one.
+constant $2\log(2\pi)$ does not change which $j$ is chosen.
+
+The quantity $\y\T S^{-1}\y$ is the squared \emph{Mahalanobis distance}: the
+square of the size of the innovation counted in standard deviations. Taking the
+smallest Mahalanobis distance alone, without the term $\log\det S_j$, is not the
+same rule. It favours the landmarks whose prediction is vague, for which every
+innovation is small in units of $S_j$.
+
+\begin{example}[unbreakable]%
+  {The nearest candidate is not the most likely}{logdet}
+In one dimension, two landmarks are candidates for a reading. The first gives
+the innovation $2$ with $S_1=1$, the second the innovation $5$ with $S_2=25$.
+The squared Mahalanobis distances are
+\[
+  \frac{2^2}{1}=4\qquad\text{and}\qquad\frac{5^2}{25}=1:
+\]
+the second candidate is nearer. With the other term, they become
+\[
+  4+\ln1=4\qquad\text{and}\qquad1+\ln25=4.22,
+\]
+and the first candidate is the more likely one. Its prediction was sharp, and
+gives the density $\Normal(2;0,1)=0.054$ to its innovation; the vague second one
+spreads its probability widely, and gives $\Normal(5;0,25)=0.048$.
+\end{example}
+
 Two simplifications remain. Every landmark is taken as equally likely to be
 seen before the reading, and each reading is treated by itself, so that two
 readings of one step can be given the same landmark.
@@ -679,25 +908,16 @@ even the best squared Mahalanobis distance exceeds a high quantile of
 $\chi^2_2$: such a measurement is too surprising to come from any known
 landmark. (The implementation of this book does not gate.)
 
-This works as long as the estimate is good (\cref{fig:nnfail}). A
-measurement says where a landmark is \emph{relative to the robot}. The
+\paragraph{When the choice is wrong.} Association works as long as the
+estimate is good (\cref{fig:nnfail}). A measurement says where a landmark is
+\emph{relative to the robot}. The
 filter attaches this relative position to its \emph{estimated} pose to
 find where the landmark should be on the lawn, and picks the known
 landmark closest to that point (closest in the sense of the criterion
 above, which also weighs by $S_j$). If the estimated position is off, that
 point is off by the same amount; an error $\Delta\theta$ on the heading
 adds a displacement of about $r\,\Delta\theta$, the measurement being
-turned about the estimate. Let $\vect e$ be the total displacement of the
-point, $\bell_1$ the landmark seen and $\bell_2$ another one. In plain
-distances, the point $\bell_1+\vect e$ is closer to $\bell_2$ when
-\[
-  \norm{\bell_1+\vect e-\bell_2}^2-\norm{\vect e}^2
-  =\norm{\bell_2-\bell_1}^2-2\,\vect e\T(\bell_2-\bell_1)<0,
-\]
-that is, when the component of $\vect e$ towards $\bell_2$ exceeds half the
-spacing $\norm{\bell_2-\bell_1}$. So a displacement smaller than half the
-spacing changes nothing; a larger one can make the nearest landmark the wrong
-one. With the distances weighed by $S_j$ the limit is only roughly the same.
+turned about the estimate.
 
 \begin{figure}[ht]
 \centering
@@ -723,25 +943,59 @@ one. With the distances weighed by $S_j$ the limit is only roughly the same.
     font=\small] {far};
   \fill[green!45!black] (T) circle (2.2pt) node[below,font=\small,
     align=center] {true\\position};
-  \fill[blue!70!black] (E) circle (2.2pt) node[below,font=\small,
-    align=center] {estimated\\position};
-  \draw[<->,black!60] ($(T)+(0,-1.0)$) -- ($(E)+(0,-1.0)$)
+  \fill[blue!70!black] (E) circle (2.2pt) node[below left=1pt and -4pt,
+    font=\small,align=center] {estimated\\position};
+  \draw[<->,black!60] ($(T)+(0,-1.2)$) -- ($(E)+(0,-1.2)$)
     node[pos=0.5,below,font=\small] {error of the estimate};
+  % line of equal distances to the two landmarks
+  \coordinate (M) at ($(A)!0.5!(B)$);
+  \draw[densely dotted,thick,black!55] ($(M)+(-0.273,-1.40)$)
+    -- ($(M)+(0.312,1.60)$) node[above,font=\small] {equal distances};
+  % where the wrong update pulls the estimate
+  \coordinate (W) at ($(T)+(B)-(A)$);
+  \draw[->,thick,red!75!black,dashed] (E) -- (W);
+  \draw[very thick,red!75!black] ($(W)+(0.1,0.1)$) -- ($(W)-(0.1,0.1)$)
+    ($(W)+(0.1,-0.1)$) -- ($(W)+(-0.1,0.1)$);
+  \node[red!75!black,font=\small,anchor=west,align=left]
+    at ($(W)+(0.15,0)$) {where the update\\pulls the estimate};
 \end{tikzpicture}
 \caption{How nearest-neighbour association fails when the estimate is far
 off. The robot sees landmark 1 (green arrow). The filter attaches the same
 relative measurement to its estimated position (blue arrow) and lands at
-the blue circle, which is closer to landmark 2. It concludes that it has
-seen landmark 2.}
+the blue circle. This point is beyond the grey dotted line, so it is closer to
+landmark 2, and the filter concludes that it has seen landmark 2. The update
+then
+pulls the estimate towards the red cross, further from the true position.}
 \label{fig:nnfail}
 \end{figure}
-In the situation of the figure, when the heading is well known, the update
-pulls the estimate \emph{further} in the wrong direction. With this heading,
-the position from which landmark 2 would give the reading is the true position
-shifted by $\bell_2-\bell_1$, at the distance $\norm{\bell_2-\bell_1}$ from the
-truth: $4.18$ in the units of the drawing, whereas the estimate is at $3.1$.
-(When the estimate is farther from the truth than $\norm{\bell_2-\bell_1}$,
-this wrong position is the closer of the two.) The update also shrinks the
+
+How large an error is too large? Let $\bell_1$ be the landmark seen, $\bell_2$
+another one, and $\vect e$ the total displacement of the point, which is thus at
+$\bell_1+\vect e$. In plain distances, this point is closer to $\bell_2$ when
+\[
+  \norm{\bell_1+\vect e-\bell_2}^2-\norm{\vect e}^2
+  =\norm{\bell_2-\bell_1}^2-2\,\vect e\T(\bell_2-\bell_1)<0,
+\]
+that is, when the component of $\vect e$ towards $\bell_2$ exceeds half the
+spacing $\norm{\bell_2-\bell_1}$: the point has crossed the line of equal
+distances (grey, dotted in \cref{fig:nnfail}). In the figure, $\vect
+e=(3.1,\,0)$ and
+$\bell_2-\bell_1=(4.1,\,-0.8)$, of length $4.18$; the component of $\vect e$
+towards $\bell_2$ is $3.1\times4.1/4.18=3.04$, more than $4.18/2=2.09$. So a
+displacement smaller than half the
+spacing changes nothing; a larger one can make the nearest landmark the wrong
+one. With the distances weighed by $S_j$ the limit is only roughly the same.
+
+\paragraph{What the wrong update does.} Suppose that the heading is well known.
+The filter believes that the reading came from landmark 2, so the update pulls
+the estimate towards the position from which landmark 2 would give this reading.
+That is the true position shifted by $\bell_2-\bell_1$ (red cross in
+\cref{fig:nnfail}), at the distance $\norm{\bell_2-\bell_1}=4.18$ from the
+truth,
+whereas the estimate is at $3.1$: the update pulls the estimate \emph{further}
+away. (When the estimate is farther from the truth than
+$\norm{\bell_2-\bell_1}$,
+the red cross would be the closer of the two.) The update also shrinks the
 covariance, so the next readings have less power to correct the error, and the
 wrong association tends to be repeated. In the showdown of
 Chapter~\ref{ch:choosing}, an EKF with nearest-neighbour association loses
@@ -969,8 +1223,9 @@ so $0$ is its only minimiser. The step is odd, since $x/\bar P$ and
 $d\arctan x$ are odd and $d$ is even. If the step sends $c$ to $-c$, it
 sends $-c$ to $c$, and the iterates from $c$ alternate between $c$ and
 $-c$ for ever. Such a point exists between $4$ and $5$: the step plus
-$c$ is a continuous function of $c$, negative at $c=4$ and positive at
-$c=5$, so it vanishes in between (the intermediate value theorem). The
+$c$ is a continuous function of $c$, negative at $c=4$ (where it is $-0.77$)
+and positive at $c=5$ (where it is $1.04$), so it vanishes in between (the
+intermediate value theorem). The
 figure script finds it numerically, $c=\cnum{gncycle}$; numerically,
 too, from $x^{(0)}=2$ the iterates are $\cnum{gncycleone}$, $\cnum{gncycletwo}$,
 \dots, and from iteration $\cnum{gncyclesteps}$ on they stay within $0.01$
