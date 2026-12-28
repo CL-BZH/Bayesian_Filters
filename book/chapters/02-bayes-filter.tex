@@ -1486,7 +1486,8 @@ $\sigma_\delta$ per step, \cref{prop:deadreckoning} gives the variance of
 the lateral error after $t$ steps:
 \[
   \Var(e_t)\approx s^2\sigma_\delta^2\,\frac{t(t+1)(2t+1)}{6}
-  \approx s^2\sigma_\delta^2\,\frac{t^3}{3}\quad\text{for large }t,
+  \approx s^2\sigma_\delta^2\,\frac{t^3}{3}
+  \quad\text{for large $t$ with $\sigma_\delta\sqrt t\ll1$},
 \]
 so its standard deviation grows like $s\sigma_\delta\,t^{3/2}/\sqrt3$,
 much faster than $\sqrt t$.

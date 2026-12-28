@@ -169,7 +169,11 @@ $s_t$. Each part of the definition says something concrete.
 When a single step is discussed, the time index is dropped:
 $\varepsilon_s$, $\varepsilon_\delta$. In the simulations of this book a
 step is $s=4$ long, with $\sigma_s=0.4$ and $\sigma_\delta=0.03$\,rad
-(about $1.7^\circ$).
+(about $1.7^\circ$). The model takes the same $\sigma_s$ and
+$\sigma_\delta$ for every command. This is a simplification, harmless here
+because every step has the same length: a real robot told to stay still
+does not move, and its errors grow with the distance and the angle
+commanded.
 
 The noise enters through the \emph{control}; it is not added to the pose.
 Many textbooks use the simpler model $\x_{t+1}=f(\x_t,\uu_t)+\vect{w}_t$,
@@ -210,7 +214,10 @@ $\varepsilon_s<0$, with the correct heading. This is exact.
 
 \paragraph{A turn error changes the heading and moves the robot sideways.}
 If $\varepsilon_s=0$, the robot drives the intended distance $s$ in the
-direction $\theta'+\varepsilon_\delta$. Whatever the direction, it ends at
+direction $\theta'+\varepsilon_\delta$. Take $s>0$. (In reverse, $s<0$, the
+lengths below are those with $\abs s$ in place of $s$, and the derivative
+and \eqref{eq:firstorder} hold as they are written.) Whatever the direction, it
+ends at
 distance $s$ from $\p$: as the direction varies, the end point travels
 along the circle of radius $s$ centred at the start, and the heading points
 along the radius of that circle.
@@ -313,9 +320,11 @@ $s$ moves the end of the step along the circle of radius $s$ around the
 start, from $\p'$ to $\p''$. The triangle $\p\,\p'\,\p''$ is isosceles, so
 the displacement (orange) makes the angle $\pi/2-\Delta\theta/2$ with the
 radius, hence the angle $\Delta\theta/2$ with the tangent (dotted), which is
-perpendicular to the radius. The line from $\p$ to the chord's midpoint $\bm m$ (dashed) splits
+perpendicular to the radius. The line from $\p$ to the chord's midpoint $\bm m$
+(dashed) splits
 the triangle into two right triangles, so the chord has length
-$2s\sin(\Delta\theta/2)$, close to the arc length $s\,\Delta\theta$. As $\Delta\theta\to0$ it lines up with the tangent, at a right angle to
+$2s\sin(\Delta\theta/2)$, close to the arc length $s\,\Delta\theta$. As
+$\Delta\theta\to0$ it lines up with the tangent, at a right angle to
 the heading.}
 \label{fig:tangent}
 \end{figure}
@@ -364,7 +373,10 @@ Its first column is the
 derivative of $f$ with respect to $s$, its second the derivative with
 respect to $\delta$ (differentiate the three components of \eqref{eq:f}):
 $V=\partial f/\partial\uu$ is the \emph{Jacobian matrix} of $f$ with
-respect to the control, and \eqref{eq:firstorder} is the first-order Taylor
+respect to the control ($\wrap$ only adds a constant multiple of $2\pi$,
+except where the heading crosses the cut at $\pm\pi$, and headings are
+compared modulo $2\pi$ here), and \eqref{eq:firstorder} is the first-order
+Taylor
 expansion of $f(\x_t,\uu_t+\bepsilon_t)$ in the noise.
 
 It is convenient to measure the pose error in a frame attached to the
@@ -580,9 +592,9 @@ $\q=\p+d\,(\cos\varphi,\sin\varphi)$.
   has no density with respect to volume (the Lebesgue measure on $\R^3$).
 \item The distribution of $\x_{t+1}$ is not Gaussian.
 \item Given the new heading $\varphi$, the new position lies on the
-  straight line through $\p$ in the direction $\varphi$, at the distance
-  $d\sim\Normal(s,\sigma_s^2)$ from $\p$: it has no spread across that
-  line.
+  straight line through $\p$ in the direction $\varphi$, at the signed
+  distance $d\sim\Normal(s,\sigma_s^2)$ from $\p$ (behind $\p$ if $d<0$):
+  it has no spread across that line.
 \item If the robot drives forwards, $d>0$, the new heading is the
   direction of the displacement $\q-\p$:
   $\varphi=\operatorname{atan2}(q^y-p^y,\,q^x-p^x)$, modulo $2\pi$ (the
@@ -642,7 +654,8 @@ After one step from a known pose, the reachable poses form a twisted sheet,
 and every pose off the sheet is impossible. On the sheet, position and
 heading are tied exactly: slices at a fixed heading are straight lines
 (iii), and above each point of the lawn the part of the sheet where the
-robot drives forwards has a single height (iv). A Gaussian, whose level sets
+robot drives forwards has a single height, up to multiples of $2\pi$ (iv). A
+Gaussian, whose level sets
 are ellipsoids, cannot follow a twisted
 sheet; the Gaussian of \cref{prop:firstorder} replaces the sheet by the
 plane that touches it at the intended pose.
@@ -899,7 +912,8 @@ $\varepsilon_{\delta,2}/2$. The orange lengths are first-order values.}
 (\cref{fig:transition,fig:coupling}), heading errors become position
 errors across the path, along arcs, and the cloud of possible positions
 bends into a ``banana''. Position and heading are no longer tied exactly,
-but they stay strongly correlated (Exercise~\ref{ex:corr}).
+but on a straight path they stay strongly correlated as long as the
+heading errors are small (Exercise~\ref{ex:corr}).
 
 \begin{figure}[!htb]
 \centering
@@ -971,9 +985,9 @@ ratio grows without bound as $r\to0$. The probability per unit volume is zero
 or infinite, and
 the candidates cannot be compared in this way.
 
-\emph{The filters of this book ask only the first question of the motion
-model.} All of them compute the prediction by pushing poses and noise
-through $f$.
+\emph{The filters of this book that carry the whole pose ask only the
+first question of the motion model.} They compute the prediction by
+pushing poses and noise through $f$.
 \begin{itemize}[nosep]
   \item The particle filter moves each particle by
     $f(\x^{(i)},\uu+\bepsilon^{(i)})$, with its own draw of the noise. The
@@ -984,15 +998,25 @@ through $f$.
     $Q_t=VMV\T$. This $Q_t$ has rank $2$ and
     cannot be inverted, but it never is: it is only added to $FPF\T$, and
     the sum is invertible ($\det F=1$ and $P\succ0$ give $FPF\T\succ0$,
-    and $Q_t\succeq0$).
+    and $Q_t\succeq0$). For this the filters are started with
+    $P\succ0$: from an exactly known pose, $P=\vect0$, the first sum would
+    be $Q_t$ itself.
 \end{itemize}
+The grid filter (\cref{sec:grid}) and the linear Kalman filter
+(\cref{sec:linmower}) carry the position only, and read the heading from a
+compass. For them \cref{prop:degenerate} is not an obstacle: the distance
+error moves the position along the heading and the compass error moves it
+across, two errors for two coordinates, so for $s\neq0$ the first-order
+covariance of the position error is invertible and the transition has a
+density on $\R^2$, which the grid filter does evaluate.
+
 The filters do ask the second question, but of the \emph{sensor} model:
 the update compares the poses by the value $p(\z\mid\x)$ of the
 measurement density at the reading that was received
 (\cref{ch:bayes}). That density exists, because the measurement
 noise has an invertible covariance.
 
-\emph{The belief that they carry keeps a density.}
+\emph{The belief that the filters carry keeps a density.}
 \Cref{prop:degenerate} is about the next pose from \emph{one} exactly
 known pose. A filter is never sure of the current pose: its belief is
 spread over a volume of the pose space. Each pose of that volume sends its
@@ -1003,7 +1027,9 @@ inverse is $\theta=\varphi-\delta-\varepsilon_\delta$,
 $\p=\q-d\,(\cos\varphi,\sin\varphi)$) whose Jacobian $F$ has determinant
 $1$, so it preserves volumes and sends a density to a density, and the next
 belief
-is the average of these densities over the noise. So the beliefs of the
+is the average of these densities over the noise. The update multiplies
+this density by $p(\z\mid\x)$ and rescales it, which gives a density again.
+So, when the belief at the start has a density, the beliefs of the
 filters ($\bel$ and $\belbar$ in Chapter~\ref{ch:bayes}) are ordinary
 densities at every step, although the transition is not.
 
@@ -1053,9 +1079,9 @@ $\vect e\T Q_t^{-1}\vect e$ with $\vect e=\x_{t+1}-f(\x_t,\uu_t)$, which
 contains the inverse of $Q_t$. For such
 a method the remedy is to put the question to the noise instead of the
 pose. If $\x_{t+1}$ is on the surface, exactly one value of the noise with
-$\abs{\varepsilon_\delta}<\pi$ leads to it from $\x_t$: by \eqref{eq:actual},
-$\varepsilon_s=d-s$ and
-$\varepsilon_\delta=\varphi-\theta'$. And the noise does have an ordinary
+$\varepsilon_\delta\in[-\pi,\pi)$ leads to it from $\x_t$: by
+\eqref{eq:actual}, $\varepsilon_s=d-s$ and
+$\varepsilon_\delta=\wrap(\varphi-\theta')$. And the noise does have an ordinary
 Gaussian density on $\R^2$, with the invertible covariance $M$; it is a
 density \emph{on the surface}, in its own two coordinates $(d,\varphi)$.
 So two candidates on the surface are compared through the noises that
@@ -1154,8 +1180,11 @@ $b$ to $a$ (orange): $-0.063$\,rad, a small clockwise turn.}
 
 \begin{lemma}{Angle differences}{wrap}
 For angles $a,b$, $\wrap(a-b)$ is the signed rotation of smallest
-magnitude that takes $b$ to $a$, and $\wrap(a-b)=\wrap(\wrap(a)-\wrap(b))$.
-The plain difference $a-b$ of two wrapped angles can be off by $\pm2\pi$.
+magnitude that takes $b$ to $a$ (for opposite directions $\pi$ and $-\pi$
+tie, and $\wrap$ gives $-\pi$), and
+$\wrap(a-b)=\wrap(\wrap(a)-\wrap(b))$. The plain difference $a-b$ of two
+wrapped angles differs from $\wrap(a-b)$ by $0$, $2\pi$ or $-2\pi$, and all
+three cases occur.
 \end{lemma}
 
 \begin{proof}
@@ -1164,9 +1193,12 @@ one lies in $[-\pi,\pi)$, and it has the smallest magnitude (up to the tie
 at $\pm\pi$): every other one differs from it by a non-zero multiple of
 $2\pi$, so its magnitude is at least $2\pi-\pi=\pi$. Since $\wrap(a)-a$ and
 $\wrap(b)-b$ are multiples of $2\pi$,
-so is their difference, which $\wrap$ removes. For the last claim take
-$a=3.10$ and $b=-3.12$: $a-b=6.22$, whereas $\wrap(a-b)=-0.063$
-(exchange $a$ and $b$ for an error of $-2\pi$).
+so is their difference, which $\wrap$ removes. For the last claim, let
+$a,b\in[-\pi,\pi)$. Then $-2\pi<a-b<2\pi$ and $-\pi\le\wrap(a-b)<\pi$, so
+$(a-b)-\wrap(a-b)$ is a multiple of $2\pi$ strictly between $-3\pi$ and
+$3\pi$: it is $-2\pi$, $0$ or $2\pi$. The value $0$ occurs for $a=b$. For
+$a=3.10$ and $b=-3.12$, $a-b=6.22$ whereas $\wrap(a-b)=-0.063$, a
+difference of $2\pi$; exchanging $a$ and $b$ gives $-2\pi$.
 \end{proof}
 
 \paragraph{The direction of a vector: atan2.} The second function goes the
@@ -1333,7 +1365,8 @@ of the sum gives the circular mean (green), between the two headings.}
 \end{figure}
 
 \emph{Why this deserves the name of a mean.} The ordinary weighted mean
-of numbers $\theta_j$ is the number $m$ that minimises
+of numbers $\theta_j$, with weights of positive sum, is the number $m$ that
+minimises
 \[
   \sum_jw_j(\theta_j-m)^2 ,
 \]
@@ -1435,10 +1468,11 @@ signs of the weights (Exercise~\ref{ex:circmean}, where the factor $2$ is
 dropped, since it
 does not change the minimiser). So the circular mean is the ordinary mean
 with the squared difference of the numbers replaced by the squared chord
-between the directions. When the $\theta_j$ are close to one another and
-away from the cut, every squared chord is almost the squared difference,
-and the two means practically coincide; near the cut, only the circular
-mean gives the right answer.
+between the directions. When the weights are non-negative and the
+$\theta_j$ are close to one another, all on the same side of the cut, every
+squared chord is almost the squared difference, and the two means
+practically coincide; when the $\theta_j$ lie on both sides of the cut,
+only the circular mean gives the right answer.
 
 \subsection{The range--bearing sensor}
 
@@ -1521,6 +1555,11 @@ a noise $\vv_{t,j}$ with standard deviations $\sigma_r$ on the range and
 $\sigma_\phi$ on the bearing; the subscript of $R_1$ recalls that it is the
 covariance of the reading of \emph{one} landmark. In the simulations
 $\sigma_r=5$ and $\sigma_\phi=0.05$\,rad (about $3^\circ$).
+Strictly, a wrapped Gaussian error $e\in[-\pi,\pi)$ has the density
+$\sum_{k\in\mathbb Z}\Normal(e+2\pi k;0,\sigma_\phi^2)$. The filters keep
+only the term $k=0$: in the others $\abs{e+2\pi k}\ge\pi$, so with
+$\sigma_\phi=0.05$ each has an exponent of at most
+$-\pi^2/(2\sigma_\phi^2)\approx-1974$.
 
 \paragraph{The same $R_1$ for every landmark.} The covariance $R_1$ depends
 neither on the landmark nor on the pose: every range is read with the same
@@ -1529,7 +1568,10 @@ $\sigma_\phi$, whatever the distance. This is a choice of the model, made
 to keep it simple. It is close to a lidar, which times a light pulse and
 whose range error changes little with the distance. For other sensors (a
 stereo camera, for example) the range error grows with the distance, and
-$R_1$ would become a function of the pose.
+$R_1$ would become a function of the pose. The Gaussian range error is an
+approximation too, good when the landmark is many $\sigma_r$ away: from a
+landmark at a distance of one or two $\sigma_r$ the model sometimes returns
+a negative range, which no real sensor does.
 
 A constant $R_1$ does not mean that all landmarks are equally informative,
 because $R_1$ is constant in the coordinates (range, bearing), not on the
@@ -1589,6 +1631,7 @@ for the far landmark $\bell_2$.}
 \label{fig:rbgeom}
 \end{figure}
 
+\Needspace{9\baselineskip}
 \begin{example}{One reading}{onereading}
 The robot is at $\p=(2,1)$ with heading $\theta=\pi/6$ ($30^\circ$), and a
 landmark stands at $\bell=(5,5)$. Then $\vect d=(3,4)$, so the range is
@@ -1618,9 +1661,10 @@ $(r,\phi)$ pairs, and the filter must work out the correspondence itself
 
 A filter runs for thousands of steps. It cannot keep every past pose,
 command and measurement, and it should not need to. What allows it to
-forget the past is a pair of independence properties of the model, stated
-here as assumptions because the filters of the next chapters need nothing
-else.
+forget the past is a pair of independence properties of the model. They
+are stated here as assumptions, because the recursion of the next chapter
+is derived from them alone, for controls that are fixed in advance or
+computed from the measurements (the two cases of \cref{prop:joint}).
 
 Some notation first. A range of indices denotes a sequence:
 $\x_{0:t}=(\x_0,\x_1,\dots,\x_t)$, and likewise $\uu_{0:t}$ and
@@ -1673,7 +1717,7 @@ and of all the noises that the past is computed from, which gives
 \ref{A2}. (With controls fixed in advance, $\z_t$ is also independent of
 the later variables given $\x_t$; when the controls are computed from the
 measurements it is not, since $\z_t$ then steers the later poses,
-\cref{ex:condind}.)
+Exercise~\ref{ex:condind}.)
 
 \Cref{fig:bayesnet} draws the model as a \emph{Bayesian network}: one node
 per variable, and an arrow into each variable from the variables it is
@@ -1693,7 +1737,7 @@ derives in this way the ones used in this chapter and the next.
 are random variables: the poses $\x_t$ (hidden) and the measurements
 $\z_t$ (observed, shaded). Squares are the controls $\uu_t$, known
 inputs. The joint distribution \eqref{eq:joint} has one factor per
-variable, given its parents.}
+circle, given its parents.}
 \label{fig:bayesnet}
 \end{figure}
 
@@ -1722,7 +1766,8 @@ the pose. But
 \]
 and since the measurement depends on where the robot was, the later
 measurement tells something about the earlier pose:
-$p(\x_t\mid\z_{t+1})$ is not $p(\x_t)$ (\cref{fig:infoflow}). In the same
+$p(\x_t\mid\z_{t+1})$ is in general not $p(\x_t)$ (\cref{fig:infoflow}). In the
+same
 way, a wet lawn in the morning tells that it probably rained during the
 night, although the lawn did not make it rain.
 
@@ -1847,8 +1892,9 @@ has, in addition, arrows from the measurements to the controls
 \begin{inwords}
 The whole story, every pose and every measurement, is a chain of small
 local pieces: a start, then alternately ``move'' and ``look''. The state
-is a sufficient summary of the past: once you know where the robot is,
-how it got there is irrelevant to what happens next. That is exactly what
+is a sufficient summary of the past: once you know where the robot is and
+which command it receives, how it got there is irrelevant to where it goes
+next and to what it will see there. That is exactly what
 makes a \emph{recursive} filter possible, one that keeps only a belief
 about the current state.
 \end{inwords}
@@ -1884,8 +1930,8 @@ bound.
 How fast? The answer can be computed on the simplest path, a straight
 line (\cref{fig:drsetup}). Dead reckoning believes the robot is at
 distance $st$ along the line after $t$ steps. The real robot is off to the
-side by some distance $e_t$, and has not come quite as far along the line,
-by some distance $a_t$.
+side by some distance $e_t$, and on average it has not come quite as far
+along the line, by some distance $a_t$ (negative in some runs).
 
 \begin{figure}[ht]
 \centering
@@ -1946,8 +1992,8 @@ $a_t=st-p^x_t$ its forward shortfall with respect to dead reckoning. Then
   \E[a_t]&\approx\frac{s\,\sigma_\delta^2}{4}\,t(t+1),
   \label{eq:drshort}
 \end{align}
-where $\approx$ means up to terms of higher order in the noise standard
-deviations.
+where $\approx$ means, for a fixed $t$, up to terms of higher order in the
+noise standard deviations.
 \end{proposition}
 
 \begin{proof}
@@ -1988,7 +2034,8 @@ $\E[a_t]\approx\tfrac s2\sigma_\delta^2\sum_{k=1}^tk
 \end{proof}
 
 \begin{inwords}
-For large $t$ the variance \eqref{eq:drlateral} is about
+After many steps, but while the heading error is still small
+($\sigma_\delta\sqrt t\ll1$), the variance \eqref{eq:drlateral} is about
 $s^2\sigma_\delta^2\,t^3/3$, so the lateral error (its standard deviation)
 grows like $t^{3/2}$, not like $\sqrt t$ as a sum of independent errors
 would: each heading error is \emph{integrated} along the rest of the path.
@@ -1998,6 +2045,44 @@ heading always shortens the forward progress. That bias, the
 $\E[\cos\theta]<1$ effect, is invisible to any method that linearises the
 motion, and will reappear in Chapter~\ref{ch:ekf}.
 \end{inwords}
+
+The growth like $t^{3/2}$ cannot last for ever. The lateral error is at most
+the distance driven, about $st$, whereas $s\,\sigma_\delta\,t^{3/2}/\sqrt3$
+is larger than $st$ as soon as $t>3/\sigma_\delta^2$ (about $3300$ steps
+with $\sigma_\delta=0.03$): the formulas \eqref{eq:drlateral} and
+\eqref{eq:drshort} describe the first few hundred steps. The error of dead
+reckoning has no bound all the same, and this can be proved without any
+approximation.
+
+\begin{proposition}{Dead reckoning drifts without bound}{drunbounded}
+In the setting of \cref{prop:deadreckoning}, with $s>0$, for every $t\ge1$,
+\[
+  \E[a_t]=s\sum_{k=1}^t\bigl(1-e^{-k\sigma_\delta^2/2}\bigr)
+  >st-\frac{s}{e^{\sigma_\delta^2/2}-1}.
+\]
+Therefore $\E[a_t]\to\infty$ as $t\to\infty$.
+\end{proposition}
+
+\begin{proof}
+At step $k$ the forward displacement is
+$(s+\varepsilon_{s,k})\cos\theta_k$. The distance error $\varepsilon_{s,k}$
+has mean zero and is independent of $\theta_k$, a sum of turn errors, so
+the mean displacement is $s\,\E[\cos\theta_k]$. By \eqref{eq:drheading},
+$\theta_k\sim\Normal(0,k\sigma_\delta^2)$, and
+$\E[\cos\theta]=e^{-\sigma^2/2}$ for $\theta\sim\Normal(0,\sigma^2)$
+(Exercise~\ref{ex:ecos}); hence $\E[\cos\theta_k]=r^k$ with
+$r=e^{-\sigma_\delta^2/2}$. Summing over the steps,
+$\E[a_t]=st-s\sum_{k=1}^tr^k=s\sum_{k=1}^t(1-r^k)$, which is the equality.
+Since $0<r<1$, the geometric sum satisfies
+$\sum_{k=1}^tr^k<r/(1-r)=1/(r^{-1}-1)=1/(e^{\sigma_\delta^2/2}-1)$, which
+gives the inequality. Its right side tends to infinity with $t$; therefore
+$\E[a_t]\to\infty$.
+\end{proof}
+
+In other words, the mean forward position of the robot never passes
+$s/(e^{\sigma_\delta^2/2}-1)\approx2s/\sigma_\delta^2$, about $8900$ with
+$s=4$ and $\sigma_\delta=0.03$: in the end the robot has lost its direction
+and wanders, while dead reckoning still adds $s$ at each step.
 
 With the noise of the simulations ($s=4$, $\sigma_\delta=0.03$) and
 $t=100$, \eqref{eq:drlateral} predicts a lateral standard deviation of
@@ -2062,9 +2147,9 @@ encoders, not the command sent to the motors, and its noise depends on
 the ground: much larger on wet grass or a slope, where the wheels slip.
 Those are also the conditions in which the heading error, and therefore
 the $t^{3/2}$ growth, is worst. A robot mower that relied on odometry
-alone would drift off its stripes within a few metres. This is why every
-commercial one has a second source of position: a boundary wire, beacons,
-RTK-GNSS or a camera.
+alone would soon drift off its stripes. This is why robot mowers carry
+other sensors as well: a boundary-wire detector, beacons, RTK-GNSS or a
+camera.
 \end{mower}
 
 \section*{What to remember from this chapter}
@@ -2083,8 +2168,8 @@ RTK-GNSS or a camera.
     $\operatorname{atan2}$ (\cref{sec:angles}).
   \item Two assumptions make recursive filtering possible: given the
     current pose and control, the next pose does not depend on the past
-\ref{A1}, and
-    neither does the current measurement \ref{A2}. They give the
+    \ref{A1}; given the current pose, neither does the current
+    measurement \ref{A2}. They give the
     factorisation \eqref{eq:joint}, drawn as the network of
     \cref{fig:bayesnet}.
   \item A conditional distribution is about information, not influence: a
@@ -2092,8 +2177,8 @@ RTK-GNSS or a camera.
     removed from behind the bar only on the strength of an independence,
     never because it comes later.
   \item Integrating the commands alone (dead reckoning) drifts without
-    bound, the sideways error growing like $t^{3/2}$; a position sensor
-    alone never drifts but never improves. A filter combines the two.
+    bound, the sideways error growing at first like $t^{3/2}$; a position
+    sensor alone never drifts but never improves. A filter combines the two.
 \end{enumerate}
 
 \FloatBarrier
@@ -2106,8 +2191,9 @@ RTK-GNSS or a camera.
   errors can a single step never produce, to first order?
 \item\label{ex:ecos} Let $\theta\sim\Normal(0,\sigma^2)$. Show that
   $\E[\cos\theta]=e^{-\sigma^2/2}$ and $\E[\sin\theta]=0$. Deduce the
-  exact mean forward progress of one noisy step from a heading known up to
-  $\Normal(0,\sigma^2)$, and compare it with the linearised value $s$.
+  exact mean forward progress of one step driven along the heading
+  $\theta$, with a distance error $\varepsilon_s\sim\Normal(0,\sigma_s^2)$
+  independent of $\theta$, and compare it with the linearised value $s$.
 \item\label{ex:condind} With controls fixed in advance, show on an example
   that the measurements need \emph{not} be independent of one another, and
   use \cref{prop:joint} to show that they are independent given the
@@ -2121,8 +2207,8 @@ RTK-GNSS or a camera.
   \[
     \rho_t=\sqrt{\frac{3(t+1)}{2(2t+1)}},
   \]
-  so that $\rho_1=1$ and $\rho_t$ decreases to $\sqrt3/2\approx0.87$.
-  Why does the coupling never vanish?
+  so that $\rho_1=1$ and $\rho_t$ decreases to $\sqrt3/2\approx0.87$
+  (take $s>0$). Why does this coupling not fade as the steps accumulate?
 \item\label{ex:circmean} Let $w_j$ be real weights, and let $C$ and $S$ be
   the two
   components of the sum of the weighted unit vectors, as in the definition
@@ -2168,8 +2254,9 @@ integrable ($\abs{\sin}\le1$), so the integral is $0$.
 close. With $\gamma'(x)=-(x/\sigma^2)\,\gamma(x)$ it gives
 $\E[\theta\sin\theta]=\sigma^2\E[\cos\theta]$, which ties the unknown to
 another unknown; integrating by parts again brings in
-$\E[\theta^2\cos\theta]$, and so on, and the chain closes only as an
-infinite series. The way out is to put a parameter in the cosine (a
+$\E[\theta^2\cos\theta]$, then $\E[\theta^3\sin\theta]$, and so on: each
+new equation has a new unknown. The way out is to put a parameter in the cosine
+(a
 classical device, the subject of \cref{app:feynman}, which also gives a
 shorter route through complex numbers),
 \[
@@ -2436,7 +2523,8 @@ $\alpha$; the factor $1/(2\pi)$ is that density, not an extra factor. So
 $\Pr(X\in B,\ Z\in A)=\E[\mathbf 1_B(X)\,\kappa(X,A)]$.
 
 \emph{The trajectory: the same steps.} The variables with a density are
-the start $\x_0$ (density $p(\x_0)$), the control noises
+the start $\x_0$ (density $p(\x_0)$; if the start is known exactly, it is a
+parameter like the controls below), the control noises
 $\bepsilon_0,\dots,\bepsilon_{T-1}$ (each $\Normal(\vect0,M)$, independent
 of each other and of $\x_0$), and, once these are drawn, the measurements
 (density $\prod_tp(\z_t\mid\x_t)$). The start and the noises determine the
@@ -2492,9 +2580,10 @@ more; the identity says the same thing without needing that density.
 
 \emph{Why the controls must be fixed in advance.} If they are computed
 from the measurements, $\x_2=f(\x_1,\pi_1(\z_1)+\bepsilon_1)$ depends on
-$\z_1$. Knowing $\x_1$ and $\x_2$ then tells which command was issued,
-hence something about $\z_1$ beyond what $\x_1$ tells, and
-$p(\z_1\mid\x_{0:2})$ differs from $p(\z_1\mid\x_1)$.
+$\z_1$. Knowing $\x_1$ and $\x_2$ then tells something about the command
+that was issued, hence about $\z_1$ beyond what $\x_1$ tells, and
+$p(\z_1\mid\x_{0:2})$ differs from $p(\z_1\mid\x_1)$ (unless the rule
+$\pi_1$ ignores $\z_1$).
 
 \solution{1.4} No: $\wrap(3+3)=6-2\pi\approx-0.28$, whereas
 $\wrap(3)+\wrap(3)=6$. $\wrap$ is additive only modulo $2\pi$:
@@ -2509,8 +2598,9 @@ most $\pm2\pi$, which one $\wrap$ removes (\cref{lem:wrap}).
 
 Wrapping does \emph{not} make every operation on angles safe. An
 operation that is not $2\pi$-invariant gives wrong results with or
-without it. Without it, $3.2$ and $-3.08$ are the same direction, yet
-their plain average is $0.06$, the opposite direction. With it, the
+without it. Without it, $3.2$ and $3.2-2\pi\approx-3.08$ are the same
+direction, yet their plain average is $3.2-\pi\approx0.06$, the opposite
+direction. With it, the
 problem remains: $3.1$ and $-3.1$ are both in $[-\pi,\pi)$, both close to
 $\pi$, and their plain average is $0$. So, whatever the interval, angles
 are compared through wrapped differences and averaged with the circular
@@ -2584,7 +2674,7 @@ $\cnum{nbcorrone}$, $\cnum{nbcorrfive}$ and $\cnum{nbcorrtwentyfive}$ after
 has
 distance noise and the exact, nonlinear motion).
 
-\emph{Why the coupling never vanishes.} With the covariance rule above,
+\emph{Why the coupling does not fade.} With the covariance rule above,
 the correlation of two sums of the same independent errors is
 \[
   \rho_t=\frac{\sum_ja_jb_j}{\sqrt{\sum_ja_j^2}\,\sqrt{\sum_jb_j^2}},
@@ -2610,7 +2700,9 @@ $(a_1,\dots,a_t)=s\,(t,t-1,\dots,1)$ for $e_t$ and $(b_1,\dots,b_t)=
 \end{itemize}
 As $t$ grows, the angle between the ramp $(t,\dots,1)$ and the constant
 vector $(1,\dots,1)$ tends to $30^\circ$, whose cosine is
-$\sqrt3/2$.
+$\sqrt3/2$. All this is first order: it holds while $\sigma_\delta\sqrt t$
+is small. Much later the heading error covers several turns and the lateral
+error follows only its sine, so the exact correlation tends to $0$.
 
 \solution{1.6} Expanding $\cos(\theta_j-m)=\cos\theta_j\cos m+
 \sin\theta_j\sin m$, the sum is $\sum_jw_j-C\cos m-S\sin m$. Write the
@@ -2657,9 +2749,9 @@ independently and uniformly over the circle. This is what a particle
 filter holds when it knows nothing about the heading: when it starts
 without knowing where the robot is (\cref{sec:global}), or when it has
 lost the robot and spreads particles over the
-whole lawn to find it again (\cref{sec:amcl}). Write $\vect
-u_j=(\cos\theta_j,\sin\theta_j)$ for the
-unit vector of heading $\theta_j$. With these weights the definitions of
+whole lawn to find it again (\cref{sec:amcl}). Write
+$\vect\omega_j=(\cos\theta_j,\sin\theta_j)$ for the unit vector of heading
+$\theta_j$. With these weights the definitions of
 $C$ and $S$ read
 \[
   (C,S)=\frac1N\sum_{j=1}^N\vect\omega_j ,

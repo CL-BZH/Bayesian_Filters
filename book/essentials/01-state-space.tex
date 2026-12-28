@@ -6,8 +6,8 @@ heading tied together; angles must be subtracted with $\wrap$, located
 with $\operatorname{atan2}$ and averaged as directions. Two independence
 assumptions (Markov motion, conditionally independent measurements)
 make the joint distribution a product of local factors, which is what a
-recursive filter needs. Without measurements the error grows like
-$t^{3/2}$.}
+recursive filter needs. Without measurements the error has no bound, and
+at first grows like $t^{3/2}$.}
 
 \esssection{Pose, control and motion}
 
@@ -107,7 +107,7 @@ known pose, two steps already give a density (\bk{prop:twostep}), and a
 belief that has a density keeps one after a step.
 \end{essthm}
 
-\essfig[0.8\linewidth]{figures/ch01_helicoid.pdf}{Left: the poses
+\essfig[0.76\linewidth]{figures/ch01_helicoid.pdf}{Left: the poses
 reachable in one step from the start pose (black dot), noise exaggerated:
 the sampled end poses (orange) lie on a helicoid (blue), whose slices at a
 fixed heading are straight segments; grey: their shadow on the lawn.
@@ -115,12 +115,12 @@ Right: the shadow from above, bent along the circle of radius $s$ (the
 ``banana'') (book, Figure~\bk{fig:helicoid}).}
 
 \begin{essthm}[2]{What the degeneracy means for the filters}{prop:degenerate}
-The filters of the book only \emph{sample} the motion model (draw an end
-pose) and \emph{evaluate} the sensor model, so they never need the density
-of the transition. A method that must evaluate the transition (the
+The filters of the book that carry the whole pose push poses and noises
+through $f$ and \emph{evaluate} the sensor model only: they never need the
+density of the transition. A method that must evaluate the transition (the
 smoother of Chapter~\bk{ch:choosing}) puts the question to the noise
 instead: on the helicoid exactly one noise value with
-$\abs{\varepsilon_\delta}<\pi$ leads to a given end pose, and two
+$\varepsilon_\delta\in[-\pi,\pi)$ leads to a given end pose, and two
 candidates are compared through $\bepsilon_t\T M^{-1}\bepsilon_t$, with
 the pose computed from the noise.
 \end{essthm}
@@ -143,7 +143,8 @@ For $\x_{t+1}=f(\x_t,\uu_t+\bepsilon_t)$ with $\bepsilon_t\sim
 \begin{essthm}[3]{Angle differences}{lem:wrap}
 $\wrap$ reduces an angle to $[-\pi,\pi)$. For angles $a$, $b$,
 $\wrap(a-b)$ is the signed rotation of smallest magnitude taking $b$ to
-$a$, and $\wrap(a-b)=\wrap(\wrap(a)-\wrap(b))$. The plain difference of two
+$a$ ($-\pi$ for opposite directions), and $\wrap(a-b)=\wrap(\wrap(a)-\wrap(b))$.
+The plain difference of two
 wrapped angles can be off by $\pm2\pi$: every difference of headings or
 bearings (innovations, errors, the NEES) must be wrapped.
 \end{essthm}
@@ -211,6 +212,7 @@ has $\sigma_r=5$ and $\sigma_\phi=0.05$\,rad, the GPS-like fix
 $\sigma_{\mathrm{gps}}=8$ per axis and the compass $\sigma_c=0.02$\,rad.
 \end{essdef}
 
+\Needspace{8\baselineskip}
 \esssection{The two assumptions and the joint distribution}
 
 \begin{essdef}[2]{Notation and indexing}{sec:assumptions}
@@ -255,8 +257,10 @@ possible.}
         variable in front, given those that stay. Coming later in time,
         or being unable to influence it, is not a reason
         (\S\bk{sec:assumptions}).
-  \item Controls computed from the true pose break the filter's
-        assumptions; in a simulation, compute them from the measurements.
+  \item A control computed from the true pose carries information about
+        the pose that the filter does not use, and the recursion is no
+        longer exact; in a simulation, compute the controls from the
+        measurements.
   \item Subtracting angles without $\wrap$, locating a vector with
         $\arctan(y/x)$, and averaging headings as numbers are three
         classic bugs.
@@ -274,14 +278,16 @@ $x$-axis and receive $t$ controls $(s,0)$, each executed with independent
 errors $\varepsilon_s\sim\Normal(0,\sigma_s^2)$ on the distance and
 $\varepsilon_\delta\sim\Normal(0,\sigma_\delta^2)$ on the turn. Let
 $e_t=p^y_t$ be the lateral error and $a_t=st-p^x_t$ the forward shortfall
-with respect to dead reckoning. To first order in the noise, the heading
-after $t$ steps has variance $t\sigma_\delta^2$, the lateral error has
-variance $s^2\sigma_\delta^2\,t(t+1)(2t+1)/6\approx
-s^2\sigma_\delta^2t^3/3$, and the robot falls short of the
-dead-reckoning position by $\E[a_t]\approx s\sigma_\delta^2t(t+1)/4$ on
-average.
+with respect to dead reckoning. The heading after $t$ steps has variance
+$t\sigma_\delta^2$. To lowest order in the noise, that is while
+$\sigma_\delta\sqrt t\ll1$, the lateral error has variance
+$s^2\sigma_\delta^2\,t(t+1)(2t+1)/6$ (about $s^2\sigma_\delta^2t^3/3$ after
+many steps), and the robot falls short of the dead-reckoning position by
+$\E[a_t]\approx s\sigma_\delta^2t(t+1)/4$ on average. Without any
+approximation, for $s>0$, $\E[a_t]>st-s/(e^{\sigma_\delta^2/2}-1)$: the
+error has no bound (\bk{prop:drunbounded}).
 \esswords{each heading error is integrated along the rest of the path,
-so the lateral error grows like $t^{3/2}$, not $\sqrt t$; nothing pulls it
+so the lateral error first grows like $t^{3/2}$, not $\sqrt t$; nothing pulls it
 back without a sensor.}
 \end{essthm}
 
