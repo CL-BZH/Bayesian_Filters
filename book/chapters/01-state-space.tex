@@ -7,8 +7,9 @@ filter in this book answers the same question: given what the robot
 was told to do and what its sensors reported, where is it now? Before any
 answer, the question must be stated precisely. This chapter defines the
 state of the robot, how it moves, what it measures, and the two
-independence assumptions on which every recursive filter rests. It ends by
-showing why the obvious answer, integrating the commands
+independence assumptions on which every recursive filter rests: a filter
+that updates its answer at each step without going back to the past. The
+chapter ends by showing why the obvious answer, integrating the commands
 (\emph{dead reckoning}), is not good enough.
 
 \section{State, control and motion}
@@ -75,7 +76,7 @@ $f(\x,\uu)=(2,\,5,\,\pi/2)$.
 
 \begin{figure}[ht]
 \centering
-\begin{tikzpicture}[scale=1.5,>=Stealth,
+\begin{tikzpicture}[scale=1.35,>=Stealth,
     mower/.style={draw=black!80,fill=green!35,line width=0.5pt},
     proj/.style={densely dotted,black!55},
     ref/.style={dashed,black!45}]
@@ -116,7 +117,7 @@ $f(\x,\uu)=(2,\,5,\,\pi/2)$.
   \draw[->,black!80] (Q) ++(0:1.05) arc[start angle=0,end angle=\th+\de,
     radius=1.05];
   \node at ($(Q)+({(\th+\de)/2}:1.38)$) {$\theta_{t+1}$};
-  \node at ($(P)+(-0.2,-0.42)$) {$\x_t$};
+  \node at ($(P)+(-0.32,-0.47)$) {$\x_t$};
   \node at ($(Q)+(-0.55,0.15)$) {$\x_{t+1}$};
 \end{tikzpicture}
 \caption{The pose $\x_t=(p^x_t,p^y_t,\theta_t)$: the robot's position on the
@@ -170,10 +171,10 @@ When a single step is discussed, the time index is dropped:
 $\varepsilon_s$, $\varepsilon_\delta$. In the simulations of this book a
 step is $s=4$ long, with $\sigma_s=0.4$ and $\sigma_\delta=0.03$\,rad
 (about $1.7^\circ$). The model takes the same $\sigma_s$ and
-$\sigma_\delta$ for every command. This is a simplification, harmless here
-because every step has the same length: a real robot told to stay still
-does not move, and its errors grow with the distance and the angle
-commanded.
+$\sigma_\delta$ for every command. This is a simplification: the errors of
+a real robot grow with the distance and the angle commanded, and a robot
+told to stay still does not move at all. The simplification is harmless
+here, because every step of the simulations has the same length.
 
 The noise enters through the \emph{control}; it is not added to the pose.
 Many textbooks use the simpler model $\x_{t+1}=f(\x_t,\uu_t)+\vect{w}_t$,
@@ -214,13 +215,12 @@ $\varepsilon_s<0$, with the correct heading. This is exact.
 
 \paragraph{A turn error changes the heading and moves the robot sideways.}
 If $\varepsilon_s=0$, the robot drives the intended distance $s$ in the
-direction $\theta'+\varepsilon_\delta$. Take $s>0$. (In reverse, $s<0$, the
-lengths below are those with $\abs s$ in place of $s$, and the derivative
-and \eqref{eq:firstorder} hold as they are written.) Whatever the direction, it
-ends at
-distance $s$ from $\p$: as the direction varies, the end point travels
-along the circle of radius $s$ centred at the start, and the heading points
-along the radius of that circle.
+direction $\theta'+\varepsilon_\delta$. Whatever this direction, the robot
+ends at distance $s$ from $\p$: as the direction varies, the end point
+travels along the circle of radius $s$ centred at the start, and the
+heading points along the radius of that circle. (This is for $s>0$. In
+reverse, $s<0$, the lengths below are those with $\abs s$ in place of $s$,
+and the derivative and \eqref{eq:firstorder} hold as they are written.)
 
 Now turn by a small extra $\Delta\theta$. The end point moves from $\p'$
 to a new point $\p''$ on the same circle (\cref{fig:tangent}). The triangle
@@ -373,11 +373,11 @@ Its first column is the
 derivative of $f$ with respect to $s$, its second the derivative with
 respect to $\delta$ (differentiate the three components of \eqref{eq:f}):
 $V=\partial f/\partial\uu$ is the \emph{Jacobian matrix} of $f$ with
-respect to the control ($\wrap$ only adds a constant multiple of $2\pi$,
-except where the heading crosses the cut at $\pm\pi$, and headings are
-compared modulo $2\pi$ here), and \eqref{eq:firstorder} is the first-order
-Taylor
-expansion of $f(\x_t,\uu_t+\bepsilon_t)$ in the noise.
+respect to the control, and \eqref{eq:firstorder} is the first-order Taylor
+expansion of $f(\x_t,\uu_t+\bepsilon_t)$ in the noise. (The function
+$\wrap$ does not appear in the derivative. It adds a multiple of $2\pi$,
+which is constant except where the heading crosses the cut at $\pm\pi$, and
+in this section headings are compared modulo $2\pi$.)
 
 It is convenient to measure the pose error in a frame attached to the
 step (\cref{fig:frame}): its origin is the intended end position $\p'$,
@@ -397,7 +397,7 @@ errors would be mixed by $\cos\theta'$ and $\sin\theta'$.
 
 \begin{figure}[ht]
 \centering
-\begin{tikzpicture}[scale=1.45,>=Stealth]
+\begin{tikzpicture}[scale=1.2,>=Stealth]
   \def\th{20}\def\s{4.0}\def\dth{18}\def\d{4.9}
   \coordinate (P) at (0,0);
   \coordinate (Pp) at (\th:\s);
@@ -515,9 +515,6 @@ $\Cov(e_\perp,e_\theta)=\Cov(s\,\varepsilon_\delta,\varepsilon_\delta)
 two. The correlation of $e_\perp$ and $e_\theta$ is
 $s\sigma_\delta^2/\sqrt{s^2\sigma_\delta^2\cdot\sigma_\delta^2}=1$ for
 $s>0$ ($-1$ for $s<0$, a robot in reverse).
-Exercise~\ref{ex:nullspace} computes the null space of $Q_t$ and
-interprets it. The same Jacobian $V$ is used by the extended Kalman filter
-(\cref{prop:jacobians}).
 \end{proof}
 
 \begin{inwords}
@@ -532,6 +529,47 @@ With the values of the simulations, the standard deviations after one step
 are $\sigma_s=0.4$ along the heading, $s\,\sigma_\delta=4\times0.03=0.12$
 sideways, and $\sigma_\delta=0.03$\,rad in heading.
 \end{inwords}
+
+\begin{example}{One noisy step}{noisystep}
+Take again the step of \cref{ex:onestep}: from $\x=(2,1,\pi/6)$, the command
+$\uu=(4,\pi/3)$ leads to $f(\x,\uu)=(2,5,\pi/2)$, facing north. Let each
+error be one standard deviation of the simulations: $\varepsilon_s=0.4$ and
+$\varepsilon_\delta=0.03$.
+
+\emph{Exactly}, the robot drives $d=4.4$ along the heading
+$\varphi=\pi/2+0.03=1.601$. Since $\cos(\pi/2+a)=-\sin a$ and
+$\sin(\pi/2+a)=\cos a$, it ends at
+\[
+  \q=(2-4.4\sin0.03,\;1+4.4\cos0.03)=(1.868,\,5.398).
+\]
+\emph{To first order}, with $\theta'=\pi/2$ and $s=4$,
+\[
+  V=\begin{pmatrix}0&-4\\1&0\\0&1\end{pmatrix},\qquad
+  V\bepsilon=\begin{pmatrix}-4\times0.03\\0.4\\0.03\end{pmatrix}
+  =\begin{pmatrix}-0.12\\0.40\\0.03\end{pmatrix},
+\]
+and $f(\x,\uu)+V\bepsilon=(1.880,\,5.400,\,1.601)$. The distance error moves
+the robot ahead, to the north; the turn error, to the left, moves it
+sideways, to the west. The two results differ by $0.012$ in $x$ and
+$0.002$ in $y$. These are the neglected terms, of second order:
+$\varepsilon_s\varepsilon_\delta=0.4\times0.03=0.012$ and
+$d\,\varepsilon_\delta^2/2=4.4\times0.03^2/2=0.002$.
+
+\emph{The covariance}, with $M=\diag(0.4^2,0.03^2)=\diag(0.16,0.0009)$, is
+\[
+  Q=VMV\T=\begin{pmatrix}0.0144&0&-0.0036\\0&0.16&0\\-0.0036&0&0.0009
+  \end{pmatrix}.
+\]
+The standard deviations are $\sqrt{0.0144}=0.12$ in $x$ (here the sideways
+direction), $0.4$ in $y$ and $0.03$ in heading. The first row is $-4$ times
+the third: the rank is $2$, not $3$. The covariance of $x$ and of the
+heading is negative because a turn too far to the left moves the robot
+towards negative $x$.
+\end{example}
+
+Exercise~\ref{ex:nullspace} finds the direction in which $Q_t$ has no
+spread, and says what this means. The same Jacobian $V$ is used by the
+extended Kalman filter (\cref{prop:jacobians}).
 
 \subsection{The exact distribution after one step}
 \label{sec:shape}
@@ -554,7 +592,7 @@ arc-shaped band.
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=\linewidth]{figures/ch01_helicoid.pdf}
+\includegraphics[width=0.91\linewidth]{figures/ch01_helicoid.pdf}
 \caption{The poses reachable in one step from the start pose (black dot),
 with the noise exaggerated for visibility ($\sigma_s=0.6$,
 $\sigma_\delta=0.35$\,rad). Orange: 500 sampled end poses;
@@ -614,30 +652,39 @@ is a line, of zero area, and the volume is the integral of the areas of the
 slices (Tonelli's theorem, Theorem~18.12 of the companion book). Yet the
 helicoid has probability one: no density can exist.
 
-(ii) A Gaussian on $\R^3$ either has a density or lies in a plane, a line
-or a point (\cref{lem:dichotomy}, proved in Chapter~\ref{ch:kalman}
-independently of this chapter). By (i) there is no density. Suppose the
-distribution lay in a plane $\Pi$ (a line or a point lies in a plane,
-so it is enough to exclude a plane). By (iii), given the heading $\varphi$
-the pose follows a Gaussian on the whole line $L_\varphi$ through
-$(\p,\varphi)$ in the horizontal direction $(\cos\varphi,\sin\varphi,0)$,
-with $\sigma_s>0$. Since $\Pr(\x_{t+1}\in\Pi)=1$ is the average over
-$\varphi$ of $\Pr(\x_{t+1}\in\Pi\mid\varphi)\le1$, the conditional
-probability is $1$ for almost every $\varphi$. The intersection
-$\Pi\cap L_\varphi$ is empty, a point, or the whole line; a Gaussian with
-$\sigma_s>0$ on $L_\varphi$ gives probability $0$ to the empty set and to a
-point, so for almost every $\varphi$ the line $L_\varphi$ lies in $\Pi$.
-Since $\varphi$ is Gaussian with $\sigma_\delta>0$, a set of headings of
-probability one contains two headings $\varphi_1,\varphi_2$ whose
-directions are not parallel: the headings parallel to a given one,
-$\varphi_1+k\pi$ with $k\in\mathbb Z$, form a countable set, which has
-probability $0$ since $\varphi$ has a density, so a set of probability one
-is not contained in it.
-$\Pi$ then contains the two directions of $L_{\varphi_1}$ and
-$L_{\varphi_2}$, which span the horizontal plane, and the vertical
-direction $(0,0,\varphi_2-\varphi_1)$ joining the points $(\p,\varphi_1)$
-and $(\p,\varphi_2)$. These three directions span $\R^3$, which a plane
-cannot contain.
+(ii) The proof uses (iii), which is proved below without (ii).
+
+\emph{A Gaussian would lie in a plane.} A Gaussian on $\R^3$ either has a
+density or lies, with probability one, in a plane, a line or a point
+(\cref{lem:dichotomy}, proved in Chapter~\ref{ch:kalman} independently of
+this chapter). By (i) there is no density, and a line or a point lies in a
+plane. So suppose that $\Pr(\x_{t+1}\in\Pi)=1$ for some plane $\Pi$; this
+leads to a contradiction, in three steps.
+
+\emph{The plane contains almost every line of the helicoid.} Let
+$L_\varphi$ be the horizontal line through $(\p,\varphi)$ in the direction
+$(\cos\varphi,\sin\varphi,0)$. By (iii), given the heading $\varphi$, the
+pose follows a Gaussian on $L_\varphi$ with the standard deviation
+$\sigma_s>0$. The intersection $\Pi\cap L_\varphi$ is empty, a single
+point, or the whole line, and this Gaussian gives probability $0$ to the
+empty set and to a point. Now $\Pr(\x_{t+1}\in\Pi)=1$ is the average over
+$\varphi$ of $\Pr(\x_{t+1}\in\Pi\mid\varphi)\le1$, so this conditional
+probability is $1$ for almost every $\varphi$. Therefore $L_\varphi$ lies
+in $\Pi$ for almost every $\varphi$.
+
+\emph{Two of these lines are not parallel.} The headings parallel to a
+given heading $\varphi_1$ are the $\varphi_1+k\pi$ with $k\in\mathbb Z$.
+They form a countable set, which has probability $0$ because $\varphi$ is
+Gaussian with $\sigma_\delta>0$. The headings found in the previous step
+have probability one; so they are not all parallel, and two of them,
+$\varphi_1$ and $\varphi_2$, have different directions.
+
+\emph{Contradiction.} The plane $\Pi$ contains $L_{\varphi_1}$ and
+$L_{\varphi_2}$, hence their two directions, which span the horizontal
+plane. It also contains the points $(\p,\varphi_1)$ and $(\p,\varphi_2)$,
+hence the vertical direction $(0,0,\varphi_2-\varphi_1)$. These three
+directions are linearly independent, and a plane contains only two such
+directions. Thus the distribution of $\x_{t+1}$ is not Gaussian.
 
 (iii) Conditioning on $\varphi$ is conditioning on $\varepsilon_\delta$,
 which is independent of $\varepsilon_s$. So $d$ keeps its distribution
@@ -669,7 +716,7 @@ thing with many sampled steps.
 
 \begin{figure}[ht]
 \centering
-\begin{tikzpicture}[scale=1.15,>=Stealth]
+\begin{tikzpicture}[scale=0.8,>=Stealth]
   \coordinate (P) at (0,0);
   \draw[dashed,black!45] (P) -- (0:5.6) node[right,font=\small,black!55]
     {$x$-axis};
@@ -682,16 +729,15 @@ thing with many sampled steps.
     \node[\pos=1pt,font=\small] at (\ang:\d) {$\q_{\name}$};
   }
   \draw[->,black!70] (1.5,0) arc[start angle=0,end angle=30,radius=1.5];
-  \node[font=\small] at (21:1.85) {$\varphi_2$};
+  \node[font=\small] at (20.5:2.05) {$\varphi_2$};
   \fill (P) circle (1.6pt) node[below left,font=\small] {$\p$};
 \end{tikzpicture}
 \caption{Three possible outcomes of one step from $\p$. Blue: the path
-driven, of length $d$. Orange: the heading at the end. Given the heading
-$\varphi$, the end position lies on the line through $\p$ in the direction
-$\varphi$ (grey), somewhere along it (\cref{prop:degenerate}(iii)). Given
-the end position $\q$, the heading is the direction of the line from $\p$
-to $\q$: the orange arrow prolongs the blue segment
-(\cref{prop:degenerate}(iv)).}
+driven, of length $d$. Orange: the heading at the end. Part (iii) of
+\cref{prop:degenerate}: given the heading $\varphi$, the end position lies
+on the line through $\p$ in the direction $\varphi$ (grey), somewhere along
+it. Part (iv): given the end position $\q$, the heading is the direction
+from $\p$ to $\q$; the orange arrow prolongs the blue segment.}
 \label{fig:onestepray}
 \end{figure}
 
@@ -706,92 +752,6 @@ two straight segments driven a \emph{leg}. There are now four errors: a
 distance error and a turn error for each step. Look at the two turn
 errors, $\varepsilon_{\delta,1}$ before the first leg and
 $\varepsilon_{\delta,2}$ before the second (\cref{fig:twolegs}).
-\begin{itemize}[nosep]
-  \item \emph{Final heading.} The robot turns by $\varepsilon_{\delta,1}$,
-    then by $\varepsilon_{\delta,2}$, so its final heading is off by
-    $\varepsilon_{\delta,1}+\varepsilon_{\delta,2}$. The two errors count
-    equally: one degree too much at the first turn or at the second gives
-    the same final heading.
-  \item \emph{Final sideways error.} Here they do not count equally.
-    Recall that each step is a turn on the spot followed by a drive. The
-    first error happens during the first turn: when that turn is over, the
-    robot has not moved yet, so its position is still correct, but it is
-    facing a slightly wrong direction. The position error appears as it
-    drives. \emph{Both} legs are then driven in that wrong direction, and
-    the robot ends $2s\,\varepsilon_{\delta,1}$ to the side. The second
-    error happens during the second turn, after the first leg has been
-    driven; it turns the second leg only, and moves the end point by a
-    further $s\,\varepsilon_{\delta,2}$ to the side.
-\end{itemize}
-To first order, the sideways error is
-$2s\,\varepsilon_{\delta,1}+s\,\varepsilon_{\delta,2}$ and the heading error
-$\varepsilon_{\delta,1}+\varepsilon_{\delta,2}$. These are two different
-combinations of the two turn errors, so the sideways error and the heading
-error can now vary separately: the heading no longer determines the
-sideways position, as it did after one step.
-
-The line from the start to the end position shows it (violet in
-\cref{fig:twolegs}). After one step this line was the path itself, and its
-direction was the heading (\cref{fig:onestepray}). After two steps its
-direction is $\varepsilon_{\delta,1}+\varepsilon_{\delta,2}/2$, the average
-of the directions $\varepsilon_{\delta,1}$ and
-$\varepsilon_{\delta,1}+\varepsilon_{\delta,2}$ of the two legs: the sum of
-two vectors of the same length points along the bisector of the angle
-between them. The robot, however, faces
-$\varepsilon_{\delta,1}+\varepsilon_{\delta,2}$, the direction of its last
-leg. The end position reveals the average direction of travel, not the
-final heading; the two differ by $\varepsilon_{\delta,2}/2$, because the
-last turn error has had only one leg to show up in the position.
-
-Together with the distance
-errors, which move the robot along the path, the errors displace the pose
-in three independent directions. From two steps on, the distribution of
-the pose has a genuine density on $\R^3$. To first order this is the
-computation above; exactly, it is the following proposition.
-
-\begin{proposition}{Two steps give a density}{twostep}
-From an exactly known pose, the pose after two noisy steps has a density
-on $\R^3$.
-\end{proposition}
-
-\begin{proof}
-Write the two steps with the noises $(d_1,\varepsilon_{\delta,1})$ and
-$(d_2,\varepsilon_{\delta,2})$, the headings
-$\varphi_1=\theta_0+\delta_0+\varepsilon_{\delta,1}$ and
-$\varphi=\varphi_1+\delta_1+\varepsilon_{\delta,2}$, the unit vectors
-$\vect\omega_1=(\cos\varphi_1,\sin\varphi_1)$,
-$\vect\omega=(\cos\varphi,\sin\varphi)$
-and the vectors $\vect n_1$, $\vect n$ turned from them by $+90^\circ$. The end
-pose is $(\q,\varphi)$ with $\q=\p_0+d_1\vect\omega_1+d_2\vect\omega$. Fix
-$d_1$,
-and consider the map $g$ from the three other noises
-$(\varepsilon_{\delta,1},d_2,\varepsilon_{\delta,2})$ to $(\q,\varphi)$.
-Its partial derivatives are, as columns $(\partial\q,\partial\varphi)$,
-\[
-  \partial_{\varepsilon_{\delta,1}}g=\begin{pmatrix}d_1\vect n_1+d_2\vect n\\1
-  \end{pmatrix},\qquad
-  \partial_{d_2}g=\begin{pmatrix}\vect\omega\\0\end{pmatrix},\qquad
-  \partial_{\varepsilon_{\delta,2}}g=\begin{pmatrix}d_2\vect n\\1\end{pmatrix},
-\]
-since turning a vector by a small angle moves it along its perpendicular.
-Subtracting the third column from the first does not change the
-determinant and leaves $(d_1\vect n_1,0)$; expanding along the last row,
-whose only non-zero entry is the $1$ of the third column, the determinant
-is, up to sign, $d_1\det(\vect n_1,\vect\omega)=-d_1\cos(\varphi-\varphi_1)$.
-It vanishes only when $d_1=0$ or $\cos(\delta_1+\varepsilon_{\delta,2})=0$,
-events of probability zero.
-
-Away from these points $g$ is a local diffeomorphism, so the preimage of a
-set of zero volume has zero volume: cover the space by countably many open
-sets on each of which $g$ is a diffeomorphism, and apply the change of
-variables on each (Theorem~20.1 of the companion book). The three noises
-have a density, so the preimage has probability zero. Hence, for every
-$d_1\neq0$, $\Pr\bigl((\q,\varphi)\in A\mid d_1\bigr)=0$ for every set $A$ of
-zero volume, and averaging over $d_1$, $\Pr\bigl((\q,\varphi)\in A\bigr)=0$.
-A distribution that gives probability zero to every set of zero volume
-has a density (the Radon--Nikodym theorem, Theorem~19.18 of the companion
-book).
-\end{proof}
 
 \begin{figure}[ht]
 \centering
@@ -908,6 +868,123 @@ $\varepsilon_{\delta,2}/2$. The orange lengths are first-order values.}
 \label{fig:twolegs}
 \end{figure}
 
+\begin{itemize}[nosep]
+  \item \emph{Final heading.} The robot turns by $\varepsilon_{\delta,1}$,
+    then by $\varepsilon_{\delta,2}$, so its final heading is off by
+    $\varepsilon_{\delta,1}+\varepsilon_{\delta,2}$. The two errors count
+    equally: one degree too much at the first turn or at the second gives
+    the same final heading.
+  \item \emph{Final sideways error.} Here they do not count equally.
+    Recall that each step is a turn on the spot followed by a drive. The
+    first error happens during the first turn: when that turn is over, the
+    robot has not moved yet, so its position is still correct, but it is
+    facing a slightly wrong direction. The position error appears as it
+    drives. \emph{Both} legs are then driven in that wrong direction, and
+    the robot ends $2s\,\varepsilon_{\delta,1}$ to the side. The second
+    error happens during the second turn, after the first leg has been
+    driven; it turns the second leg only, and moves the end point by a
+    further $s\,\varepsilon_{\delta,2}$ to the side.
+\end{itemize}
+To first order, the sideways error is
+$2s\,\varepsilon_{\delta,1}+s\,\varepsilon_{\delta,2}$ and the heading error
+$\varepsilon_{\delta,1}+\varepsilon_{\delta,2}$. These are two different
+combinations of the two turn errors, so the sideways error and the heading
+error can now vary separately: the heading no longer determines the
+sideways position, as it did after one step.
+
+The line from the start to the end position shows it (violet in
+\cref{fig:twolegs}). After one step this line was the path itself, and its
+direction was the heading (\cref{fig:onestepray}). After two steps its
+direction is $\varepsilon_{\delta,1}+\varepsilon_{\delta,2}/2$, the average
+of the directions $\varepsilon_{\delta,1}$ and
+$\varepsilon_{\delta,1}+\varepsilon_{\delta,2}$ of the two legs: the sum of
+two vectors of the same length points along the bisector of the angle
+between them. The robot, however, faces
+$\varepsilon_{\delta,1}+\varepsilon_{\delta,2}$, the direction of its last
+leg. The end position reveals the average direction of travel, not the
+final heading; the two differ by $\varepsilon_{\delta,2}/2$, because the
+last turn error has had only one leg to show up in the position.
+
+Together with the distance
+errors, which move the robot along the path, the errors displace the pose
+in three independent directions, and the distribution of the pose has a
+genuine density on $\R^3$. To first order this is the computation above;
+exactly, it is the following proposition. (Each further step keeps a
+density, by the argument given below for the beliefs of the filters.)
+
+\begin{proposition}{Two steps give a density}{twostep}
+From an exactly known pose, the pose after two noisy steps has a density
+on $\R^3$, whatever the two commands.
+\end{proposition}
+
+\begin{proof}
+The pose after two steps is a function of four random numbers: two
+distances and two turn errors. The proof fixes the first distance, and
+shows that the map from the three other numbers to the three coordinates
+of the pose has a non-zero Jacobian determinant. Such a map cannot send
+probability onto a set of zero volume.
+
+\emph{The pose as a function of the errors.} Let $(\p_0,\theta_0)$ be the
+start, and $(s_0,\delta_0)$ and $(s_1,\delta_1)$ the two commands. The
+distances driven are $d_1=s_0+\varepsilon_{s,1}$ and
+$d_2=s_1+\varepsilon_{s,2}$. The headings are
+$\varphi_1=\theta_0+\delta_0+\varepsilon_{\delta,1}$, then
+$\varphi=\varphi_1+\delta_1+\varepsilon_{\delta,2}$. With the unit vectors
+$\vect\omega_1=(\cos\varphi_1,\sin\varphi_1)$ and
+$\vect\omega=(\cos\varphi,\sin\varphi)$, the end pose is $(\q,\varphi)$ with
+\[
+  \q=\p_0+d_1\vect\omega_1+d_2\vect\omega .
+\]
+Fix $d_1\neq0$, and let $g$ be the map
+$(\varepsilon_{\delta,1},d_2,\varepsilon_{\delta,2})\mapsto(\q,\varphi)$.
+
+\emph{Its Jacobian determinant.} Let $\vect n_1=(-\sin\varphi_1,
+\cos\varphi_1)$ and $\vect n=(-\sin\varphi,\cos\varphi)$: these are the
+derivatives of $\vect\omega_1$ with respect to $\varphi_1$ and of
+$\vect\omega$ with respect to $\varphi$. The error
+$\varepsilon_{\delta,1}$ changes both headings, and
+$\varepsilon_{\delta,2}$ only the second one. So the partial derivatives of
+$g$ are the columns (the two entries of $\q$ above, that of $\varphi$ below)
+\[
+  \frac{\partial g}{\partial\varepsilon_{\delta,1}}
+  =\begin{pmatrix}d_1\vect n_1+d_2\vect n\\1\end{pmatrix},\qquad
+  \frac{\partial g}{\partial d_2}
+  =\begin{pmatrix}\vect\omega\\0\end{pmatrix},\qquad
+  \frac{\partial g}{\partial\varepsilon_{\delta,2}}
+  =\begin{pmatrix}d_2\vect n\\1\end{pmatrix}.
+\]
+Subtracting the third column from the first does not change the determinant
+and leaves $(d_1\vect n_1,0)$ in the first column. The last row is then
+$(0,0,1)$; expanding along it,
+\[
+  \det(d_1\vect n_1,\vect\omega)
+  =d_1(-\sin\varphi_1\sin\varphi-\cos\varphi_1\cos\varphi)
+  =-d_1\cos(\varphi-\varphi_1)
+  =-d_1\cos(\delta_1+\varepsilon_{\delta,2}).
+\]
+This is zero only when $\delta_1+\varepsilon_{\delta,2}=\pi/2+k\pi$ with
+$k\in\mathbb Z$: a countable set of values of $\varepsilon_{\delta,2}$, which
+has probability zero.
+
+\emph{Sets of zero volume get probability zero.} Around each point where
+the determinant is not zero, $g$ is invertible with a differentiable
+inverse (inverse function theorem), and such an inverse sends a set of zero
+volume to a set of zero volume (change of variables, Theorem~20.1 of the
+companion book). Countably many open sets on which $g$ is invertible in this
+way cover all these points. So, if $A\subset\R^3$ has zero volume, the
+points $(\varepsilon_{\delta,1},d_2,\varepsilon_{\delta,2})$ that $g$ sends
+into $A$ form a set of probability zero: those where the determinant
+vanishes, by the previous step, and the others because they fill no volume
+and these three numbers have a joint density. This reads
+$\Pr\bigl((\q,\varphi)\in A\mid d_1\bigr)=0$ for every $d_1\neq0$, and the
+event $d_1=0$ has probability zero. Averaging over $d_1$, we get
+$\Pr\bigl((\q,\varphi)\in A\bigr)=0$.
+
+\emph{Conclusion.} A distribution that gives probability zero to every set
+of zero volume has a density (the Radon--Nikodym theorem, Theorem~19.18 of
+the companion book); therefore the pose after two steps has a density.
+\end{proof}
+
 \emph{The curvature becomes visible.} Over many steps
 (\cref{fig:transition,fig:coupling}), heading errors become position
 errors across the path, along arcs, and the cloud of possible positions
@@ -949,7 +1026,8 @@ exactly $1$ to first order), in blue, an elongated cloud after 25 steps
 given the current pose, the next pose lies on a surface, and its
 distribution has no density. What does this change? In short: nothing
 for the filters of this book, and something for the methods that must
-\emph{evaluate} the transition. Here is why.
+\emph{evaluate} this transition, that is, compute the value of its density
+at a given pose. Here is why.
 
 \emph{Two different questions} can be put to a motion model.
 \begin{itemize}[nosep]
@@ -995,19 +1073,22 @@ pushing poses and noise through $f$.
     covariance $P$ of the pose by $P\mapsto FPF\T+Q_t$, where $F$ is the
     Jacobian of $f$ with respect to the pose (Chapter~\ref{ch:ekf}) and
     $Q_t=VMV\T$. This $Q_t$ has rank $2$ and
-    cannot be inverted, but it never is: it is only added to $FPF\T$, and
-    the sum is invertible ($\det F=1$ and $P\succ0$ give $FPF\T\succ0$,
-    and $Q_t\succeq0$). For this the filter is started with
-    $P\succ0$: from an exactly known pose, $P=\vect0$, the first sum would
-    be $Q_t$ itself.
+    cannot be inverted, but it never is: it is only added to $FPF\T$. The
+    sum is invertible when $P$ is: $\det F=1$ and $P\succ0$ give
+    $FPF\T\succ0$, and adding $Q_t\succeq0$ keeps it positive definite. For
+    this the filter is started with $P\succ0$: from an exactly known pose,
+    $P=\vect0$, the first sum would be $Q_t$ itself.
 \end{itemize}
-The grid filter (\cref{sec:grid}) and the linear Kalman filter
-(\cref{sec:linmower}) carry the position only, and read the heading from a
-compass. For them \cref{prop:degenerate} is not an obstacle: the distance
-error moves the position along the heading and the compass error moves it
-across, two errors for two coordinates, so for $s\neq0$ the first-order
-covariance of the position error is invertible and the transition has a
-density on $\R^2$, which the grid filter does evaluate.
+
+\emph{Two filters of this book carry the position only}, and read the
+heading from a compass: the grid filter (\cref{sec:grid}) and the linear
+Kalman filter (\cref{sec:linmower}). \Cref{prop:degenerate} is about the
+whole pose, three coordinates moved by two random errors. Here there are
+two errors for two coordinates: the distance error moves the position along
+the heading, and the compass error moves it across. So, for $s\neq0$, the
+possible positions fill an area of the lawn, and the covariance of the
+position error, to first order, is invertible. This transition has a
+density on $\R^2$, and the grid filter does evaluate it.
 
 The filters do ask the second question, but of the \emph{sensor} model:
 the update compares the poses by the value $p(\z\mid\x)$ of the
@@ -1023,10 +1104,10 @@ own surface, and these surfaces, side by side, fill a volume again
 (\cref{fig:spread}). Precisely: for a fixed value of the noise, the map
 $\x\mapsto f(\x,\uu+\bepsilon)$ is a bijection of the pose space (its
 inverse is $\theta=\varphi-\delta-\varepsilon_\delta$,
-$\p=\q-d\,(\cos\varphi,\sin\varphi)$) whose Jacobian $F$ has determinant
-$1$, so it preserves volumes and sends a density to a density, and the next
-belief
-is the average of these densities over the noise. The update multiplies
+$\p=\q-d\,(\cos\varphi,\sin\varphi)$), and its Jacobian $F$ has determinant
+$1$. So this map preserves volumes and sends a density to a density. The
+next belief is the average of these densities over the noise; it is
+therefore a density too. The update multiplies
 this density by $p(\z\mid\x)$ and rescales it, which gives a density again.
 So, when the belief at the start has a density, the beliefs of the
 filters ($\bel$ and $\belbar$ in Chapter~\ref{ch:bayes}) are ordinary
