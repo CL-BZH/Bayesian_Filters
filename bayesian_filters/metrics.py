@@ -32,9 +32,10 @@ def position_rmse(means, truth, skip=0):
 def nees(means, covs, truth, dims=None):
     """Normalised estimation error squared ``e^T P^{-1} e`` at every step.
 
-    For a *consistent* filter (one whose covariance is honest) the NEES of an
-    ``n``-dimensional state is chi-square distributed with ``n`` degrees of
-    freedom, so it averages ``n``.  Much larger: over-confident filter.
+    For a *consistent* filter (one whose errors have mean zero and the
+    covariance it reports) the NEES of an ``n``-dimensional state averages
+    ``n``; if the errors are also Gaussian, it is chi-square distributed with
+    ``n`` degrees of freedom.  Much larger: over-confident filter.
     Much smaller: pessimistic filter.
     """
     e = errors(means, truth)

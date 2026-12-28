@@ -807,8 +807,8 @@ nothing in \cref{thm:kf} needs it to be constant.
 \Cref{fig:kftrack} shows the filter on the standard run (started at the
 true position with $P_0=\diag(10,10)$). Once it has
 settled (after the first 20 steps), its RMS position error is
-$\cnum{nbkfrms}$, against $\cnum{nbkfgps}$ for the raw GPS fixes
-(notebook~02): filtering divides the error by
+$\cnum{nbkfrms}$, against $\cnum{nbkfgps}$ for the raw GPS fixes of the
+whole run (notebook~02): filtering divides the error by
 $\cnum{nbkfgps}/\cnum{nbkfrms}\approx\cnum{nbkfratio}$.
 
 \begin{figure}[ht]
@@ -844,10 +844,10 @@ Theorem~23, states that under these two conditions the fixed-point
 equation, the \emph{discrete algebraic Riccati equation}, has a unique
 positive semi-definite solution, and that the filter built on it is
 stable; S\"arkk\"a and Svensson, Section~6.3, state the convergence of
-$P_t$ to its steady-state value. Both point to Anderson and Moore,
-\emph{Optimal Filtering}, 1979, and to Kailath, Sayed and Hassibi,
-\emph{Linear Estimation}, 2000, for the proofs.) The scalar case can be solved
-by hand, and
+$P_t$ to its steady-state value. For the proofs, Simon refers to Kailath,
+Sayed and Hassibi, \emph{Linear Estimation}, 2000; S\"arkk\"a and Svensson
+cite that book, and Anderson and Moore, \emph{Optimal Filtering}, 1979.) The
+scalar case can be solved by hand, and
 \cref{fig:riccati} shows the convergence.
 
 \begin{proposition}[unbreakable]%
@@ -1401,6 +1401,10 @@ the fixed point of the recursion above:
 \end{align*}
 about nine times the reported $0.72$. Across the heading, the same formulas
 with $q=0.0064$ give $K_{\mathrm f}=0.0392$, a reported variance of $0.157$ and
-an actual one of $1.36$, a ratio of $8.6$. By \cref{prop:meannees} the mean
-NEES is the sum of the two ratios, $9.2+8.6\approx18$ for a constant heading,
-instead of $2$: values an order of magnitude above the band.
+an actual one of $1.36$, a ratio of $8.65$ (computed before rounding, like the
+ratio $6.694/0.724=9.25$ along the heading). By \cref{prop:meannees} the mean
+NEES in the steady state is the sum of the two ratios, $9.25+8.65=17.9$ for a
+constant heading, instead of $2$: about nine times too much. The average
+$\cnum{nbkfneessmall}$ of the figure is a little larger, because the robot
+turns and because the average includes the first steps, where the ratio is
+higher than in the steady state.
