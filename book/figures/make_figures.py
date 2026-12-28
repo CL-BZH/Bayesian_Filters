@@ -1574,7 +1574,8 @@ def fig_sigma_points():
     ax.scatter(chi[:, 0], chi[:, 1], s=36, fc="white", ec=viz.COLORS["UKF"], lw=1.5, zorder=5)
     for j, c in enumerate(chi):
         lab = r"$\chi_0$" if j == 0 else (rf"$\chi_{{+{j}}}$" if j <= 2 else rf"$\chi_{{-{j-2}}}$")
-        ax.annotate(lab, c, xytext=(5, 4), textcoords="offset points", fontsize=8, color=viz.INK_2)
+        off = {0: (-15, -3), 3: (3, -12)}.get(j, (5, 4))   # clear of the arrows and of the ellipses
+        ax.annotate(lab, c, xytext=off, textcoords="offset points", fontsize=8, color=viz.INK_2)
     ax.set_aspect("equal"); ax.set_xticks([]); ax.set_yticks([])
     ax.set_xlim(-3.3, 3.3); ax.set_ylim(-2.6, 2.6)
     save(fig, "ch05_sigma_points")

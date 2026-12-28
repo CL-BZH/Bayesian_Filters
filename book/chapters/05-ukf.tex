@@ -294,8 +294,10 @@ positive semi-definite.
 \Cref{fig:utarc} replays the arc of \cref{fig:arc} with the unscented
 transform. The exact mean is $(40e^{-0.32},0)=(\cnum{nbexactmean},0)$ (Exercise
 \ref{ex:ecos}); the UKF's mean is $\cnum{nbukfaway}$ units from it, the
-EKF's $\cnum{nbekfaway}$. The UKF's ellipse covers the arc, but it is too
-wide along the direction of travel (standard deviation $\cnum{nbukfalong}$
+EKF's $\cnum{nbekfaway}$. The UKF's ellipse covers the arc between the two
+outer sigma points (headings up to $\sqrt3\times0.8=1.39$\,rad, or $79^\circ$,
+on each side; the heading is farther off with a probability of $8\%$), but it is
+too wide along the direction of travel (standard deviation $\cnum{nbukfalong}$
 against $\cnum{nbsdalong}$) and slightly too narrow across it
 ($\cnum{nbukfacross}$ against $\cnum{nbsdacross}$). Notebook~04
 computes these exact values from Exercises~\ref{ex:ecos}
@@ -312,7 +314,8 @@ uncertainty. Grey: $5\,000$ samples of the true distribution, with its
 mean and $2\sigma$ ellipse (dashed). Blue: the EKF's prediction. Orange: the
 unscented transform, with its seven transformed sigma points;
 five of them land within 2 units of the EKF's mean (zoom on the right,
-a square of 6 by 6 units), the other two at the ends of the arc.}
+a square of 6 by 6 units), the other two on the arc at the headings
+$\pm79^\circ$.}
 \label{fig:utarc}
 \end{figure}
 
@@ -370,8 +373,9 @@ is no update: $\hx=\bx$ and $P=\bar P$.
 \end{definition}
 
 The sigma points need the Cholesky factors of $P$, $M$ and $\bar P$, so
-these matrices must be positive definite: a start known exactly, $P_0=0$, is
-replaced by one with a very small $P_0$.
+these matrices must be positive definite. A start known exactly, $P_0=0$, must
+be replaced by hand with a very small $P_0$: the package does not do it, and its
+factorisation fails.
 
 For a linear $h(\x)=H\x$ these are $P_{xz}=\bar PH\T$ and
 $S=H\bar PH\T+R$: by \cref{prop:moments}, $\hat\z=H\bx$, so
