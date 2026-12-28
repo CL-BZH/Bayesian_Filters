@@ -243,7 +243,8 @@ def fig_quadtree():
     edge_length = np.hypot(np.diff(x), np.diff(y)).sum() + 2 * np.pi * TREE[1]
     area = 0.5 * np.trapezoid(r**2, phi) - np.pi * TREE[1]**2
     print(f"quadtree: edge length P = {edge_length:.1f} (outer edge and tree), lawn area = {area:.0f}")
-    th = lambda v: f"{int(round(v)):,}".replace(",", "\\,")      # 44,084 -> 44\,084
+    th = lambda v: (f"{int(round(v)):,}".replace(",", "\\,")      # 44,084 -> 44\,084
+                    if round(v) >= 10_000 else f"{int(round(v))}")  # 1351 -> 1351
     put("qtouter", edge_length - 2 * np.pi * TREE[1], "{:.1f}")
     put("qttree", 2 * np.pi * TREE[1], "{:.1f}")
     put("qtP", edge_length, "{:.1f}")

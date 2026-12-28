@@ -1,4 +1,5 @@
-"""List the \\cnum keys that the book uses but no numbers-*.tex defines.
+"""List the \\cnum keys that the book and the Essentials use but no
+numbers-*.tex defines.
 
     python book/figures/check_numbers.py
 """
@@ -9,7 +10,8 @@ import sys
 BOOK = pathlib.Path(__file__).resolve().parents[1]
 
 used = set()
-for tex in sorted((BOOK / "chapters").glob("*.tex")):
+for tex in sorted([*(BOOK / "chapters").glob("*.tex"),
+                   *(BOOK / "essentials").glob("*.tex")]):
     used |= set(re.findall(r"\\cnum\{([^}]*)\}", tex.read_text()))
 values, status = {}, 0
 for path in sorted((BOOK / "figures").glob("numbers-*.tex")):
