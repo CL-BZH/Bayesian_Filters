@@ -18,8 +18,10 @@ ends with how to choose the parameter (\cref{sec:feyn-choose}).
 \section{The rule}
 \label{sec:feyn-rule}
 
-All the integrals below are integrals of integrable functions, that is,
-Lebesgue integrals, and expectations are integrals of this kind.
+Unless the text says otherwise, the integrals below are integrals of integrable
+functions, that is, Lebesgue integrals, and expectations are integrals of this
+kind. The sets and the functions are assumed to be measurable; all those of the
+examples are.
 
 \emph{The idea.} Let $F(a)=\int_Sf(a,x)\,\mathrm dx$. Its derivative is a
 limit of difference quotients, and each difference quotient of $F$ is the
@@ -31,7 +33,7 @@ As $h\to0$, the quotient inside tends to $\partial_af(a,x)$ for each $x$.
 So the question is whether the limit of the integrals is the integral of
 the limit: whether a limit and an integral can be exchanged. Dominated
 convergence answers this question for sequences, and a short lemma passes
-from sequences to $h\to0$. These are the two tools of the proof.
+from sequences to $h\to0$. These are the two main tools of the proof.
 
 \begin{theorem}{Dominated convergence}{dct}
 Let $q_1,q_2,\dots$ be integrable functions on $S$ such that
@@ -158,6 +160,12 @@ $\partial_af(a,\cdot)$ for \emph{all} $a\in J$ at once. It forbids the
 derivative from carrying its mass off to infinity as $a$ varies, and that
 can happen.
 
+\emph{The interval can be small.} The derivative at one point $a$ depends only
+on the values of $F$ near $a$. So when no $g$ works on the whole interval, it is
+enough to find, for each $a$, one that works on some smaller open interval
+around $a$: the proposition is applied there, and the function $g$ may
+change from one interval to the next.
+
 \emph{An example where (3) fails.} Take $J=(-1,1)$, $S=(0,\infty)$ and
 \[
   f(a,x)=a^3x\,e^{-a^2x^2}.
@@ -182,7 +190,12 @@ Hypothesis (3) is what fails. For $x>1$, the value $a=1/x$ is in $J$,
 and there $\partial_af=x\,e^{-1}(3/x^2-2/x^2)=e^{-1}/x$; so any $g$ that
 bounds $\abs{\partial_af(a,x)}$ for all $a\in J$ has $g(x)\ge e^{-1}/x$
 for $x>1$, and $\int_1^\infty\mathrm dx/x=\infty$: no such $g$ is
-integrable. \Cref{fig:feynescape} shows what happens. With $y=ax$, the
+integrable. The trouble is at $a=0$ only. At any other $a$ the formula holds,
+because on the interval between $a/2$ and $2a$ the derivative is at most
+$x\,(12a^2+32a^4x^2)\,e^{-a^2x^2/4}$ in absolute value, an integrable
+function of $x$.
+
+\Cref{fig:feynescape} shows what happens. Take $a>0$. With $y=ax$, the
 derivative is
 $\partial_af(a,x)=a\,y(3-2y^2)e^{-y^2}$: the same shape for every $a$,
 stretched along $x$ by $1/a$ and squeezed in height by $a$. Its peak is at
@@ -200,7 +213,8 @@ $\partial_af(a,\cdot)$ for $a=0.4$, $0.2$, $0.1$, $0.05$: the same shape,
 lower and wider each time $a$ is halved, moving to the right. (b) Its
 integral over $x$ is $\tfrac12=F'(a)$ for every $a\neq0$ (open circle at
 $a=0$), but at $a=0$ the derivative is the zero function, whose integral
-is $0$ (dot). No integrable $g$ can lie above all the curves of (a).}
+is $0$ (dot). No integrable $g$ lies above the curves of all the $a$ in
+$(0,1)$.}
 \label{fig:feynescape}
 \end{figure}
 
@@ -404,7 +418,7 @@ $F(0)=0$:
 and $I=F(1)=\ln2$.
 
 \begin{example}{The moments of a Gaussian}{gaussmoments}
-Let $\theta\sim\Normal(0,\sigma^2)$. For $k=1,2,\dots$,
+Let $\theta\sim\Normal(0,\sigma^2)$ with $\sigma>0$. For $k=1,2,\dots$,
 \[
   \E[\theta^{2k}]=1\cdot3\cdots(2k-1)\,\sigma^{2k};
 \]
@@ -590,7 +604,7 @@ $\E[\theta^4]=1\cdot3\,\sigma^4=3\sigma^4$.
 \label{sec:feyn-ode}
 
 This is the case of Exercise~\ref{ex:ecos}. Let
-$\theta\sim\Normal(0,\sigma^2)$, with the density
+$\theta\sim\Normal(0,\sigma^2)$ with $\sigma>0$, and with the density
 \[
   \phi(x)=\frac{e^{-x^2/(2\sigma^2)}}{\sigma\sqrt{2\pi}} .
 \]
@@ -957,8 +971,10 @@ There is no recipe, but the examples share a pattern.
         $e^{-ax^2}$ to produce $x^2$. A damping factor $e^{-ax}$ is
         another common choice, to make an integral converge.
   \item \emph{A domination.} Check hypothesis (3) of
-        \cref{prop:diffint} on an interval of parameters that contains
-        both the known end and the target value.
+        \cref{prop:diffint} around every parameter between the known end and
+        the target value, both included: on one interval that contains them
+        all (\cref{ex:lntwo}), or on smaller intervals that cover them
+        (\cref{ex:gaussmoments}).
   \item \emph{A way back.} Either integrate $F'$, or recognise a
         differential equation in $F$ and solve it from the known end.
 \end{itemize}

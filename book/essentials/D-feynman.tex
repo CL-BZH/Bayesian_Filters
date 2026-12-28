@@ -4,7 +4,7 @@ compute an integral, put a parameter into it, differentiate with respect
 to the parameter, and solve what comes out. It is legal when one
 integrable function bounds the derivative of the integrand for all values
 of the parameter. The device gives $\E[\cos\theta]=e^{-\sigma^2/2}$ for a
-Gaussian angle, used throughout the book, and the Gaussian moments.}
+Gaussian angle, and the Gaussian moments.}
 
 \begin{essthm}[2]{Differentiation under the integral sign}{prop:diffint}
 Let $J$ be an open interval, $S\subset\R$ and $f:J\times S\to\R$ with
@@ -15,7 +15,8 @@ $a\in J$, $x\in S$. Then $F(a)=\int_Sf(a,x)\,\mathrm dx$ is
 differentiable on $J$ and $F'(a)=\int_S\partial_af(a,x)\,\mathrm dx$.
 \esswords{the difference quotients of $f$ are all bounded by $g$ (mean
 value theorem), so dominated convergence lets the limit go inside the
-integral. Hypothesis (3), one bound for all $a$, is the one to check.}
+integral. Hypothesis (3), one bound for all $a$, is the one to check; it is
+enough to check it on a small interval around each $a$.}
 \end{essthm}
 
 \begin{essthm}[2]{Dominated convergence}{thm:dct}
@@ -29,7 +30,7 @@ Take $f(a,x)=a^3x\,e^{-a^2x^2}$ on $S=(0,\infty)$ and $J=(-1,1)$, so that
 hypothesis (3) of Proposition~\bk{prop:diffint} fails. Then $F(a)=a/2$
 and $F'(0)=\tfrac12$, but $\partial_af(0,x)=0$ for every $x$. The derivative
 is a bump that moves off to infinity as $a\to0$: no integrable $g$ bounds
-it. And $\int_0^\infty\sin(ax)/x\,\mathrm dx$ is only an improper
+it for all $a$. And $\int_0^\infty\sin(ax)/x\,\mathrm dx$ is only an improper
 integral, to which the rule does not apply.
 \end{essex}
 
