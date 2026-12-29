@@ -23,13 +23,18 @@ Symbol & Meaning & In the code\\
 \bottomrule
 \endlastfoot
 \multicolumn{3}{@{}l}{\emph{General}}\\*
-$\R$, $\R^n$ & real numbers; column vectors of $n$ real numbers & \\
+$\R$, $\R^n$ & real numbers; vectors of $n$ real numbers & \\
+$(3,1)$, $\begin{bsmallmatrix}3&1\end{bsmallmatrix}$ & a vector or a point given
+  by its coordinates, with round brackets and commas; a matrix (here a row), with
+  square brackets and no commas. In a product such as $A\x$ or $\x\T A$, the letter
+  $\x$ stands for the column of $\x$, the matrix with one column that contains its
+  coordinates & \\
 $A\T$, $A^{-1}$, $\tr A$ & transpose, inverse and trace of a matrix & \\
 $\diag(a,b,\dots)$, $I$ & diagonal matrix; identity matrix & \\
 $A\succ0$, $A\succeq0$, $A\preceq B$ & $A$ positive definite; $A$ positive
   semi-definite; $B-A$ positive semi-definite (symmetric matrices,
   \cref{prop:varred}) & \\
-$L$, $L_i$ & Cholesky factor of a covariance, $LL\T=\Sigma$; its columns &
+$L$, $L_i$ & Cholesky factor of a covariance, $LL\T=\Sigma$; the vectors whose columns form $L$ &
   \code{np.linalg.cholesky}\\
 $\norm{\vect a}$, $\norm A$ & length of a vector; operator norm of a matrix,
   the largest eigenvalue of a covariance & \\

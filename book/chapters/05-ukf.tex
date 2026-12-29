@@ -22,8 +22,7 @@ to each, and take the mean and the variance of the two results. If $g$
 bends, the two results are not symmetric about $g(\mu)$, and their average
 moves away from it, as the true mean does.
 
-In $n$ dimensions the same is done along $n$ directions, the columns of a
-square root of the covariance, with a centre point added. The square root
+In $n$ dimensions the same is done along $n$ directions, those of the vectors whose columns form a square root of the covariance, with a centre point added. The square root
 used is the \emph{Cholesky factor} of $\Sigma$: the lower-triangular
 matrix $L$ with $LL\T=\Sigma$, which exists and is unique (with a positive
 diagonal) when $\Sigma$ is positive definite. Three parameters
@@ -32,8 +31,7 @@ points are placed, and $\beta$ adjusts the weight of the centre point in
 the covariance.
 
 \begin{definition}{Scaled sigma points}{sigma}
-Let $\bmu\in\R^n$, $\Sigma\succ0$ with Cholesky factor $LL\T=\Sigma$
-(columns $L_i$), and parameters $\alpha>0$, $\beta\ge0$, $\kappa$ with
+Let $\bmu\in\R^n$, $\Sigma\succ0$ with Cholesky factor $LL\T=\Sigma$, $L_i$ the vector whose column is the $i$th column of $L$, and parameters $\alpha>0$, $\beta\ge0$, $\kappa$ with
 $\lambda=\alpha^2(n+\kappa)-n>-n$. The $2n+1$ sigma points are
 \[
   \chi_0=\bmu,\qquad\chi_{\pm i}=\bmu\pm\sqrt{n+\lambda}\,L_i,\quad
@@ -60,13 +58,12 @@ $X\sim\Normal(\bmu,\Sigma)$, is
 \includegraphics[width=0.45\linewidth]{figures/ch05_sigma_points.pdf}
 \caption{The five sigma points of a two-dimensional Gaussian
 ($\alpha=1$, $\kappa=0$): the mean, and the mean $\pm\sqrt{n+\lambda}$
-times each column of the Cholesky factor (arrows). Solid: the $1\sigma$
+times each of the vectors $L_1$, $L_2$ (arrows). Solid: the $1\sigma$
 ellipse; dashed: $2\sigma$.}
 \label{fig:sigmapoints}
 \end{figure}
 
-\Cref{fig:sigmapoints} shows the points for $n=2$. The columns $L_i$ of
-the Cholesky factor play the role of $\sigma$ in one dimension. Indeed
+\Cref{fig:sigmapoints} shows the points for $n=2$. The vectors $L_i$, whose columns form the Cholesky factor, play the role of $\sigma$ in one dimension. Indeed
 $\bmu+\sum_iu_iL_i=\bmu+L\vect u$, with independent
 $u_i\sim\Normal(0,1)$, has the distribution $\Normal(\bmu,LL\T)=
 \Normal(\bmu,\Sigma)$ (\cref{lem:affine}): $L_i$ is the displacement caused
@@ -383,9 +380,9 @@ drives. It enters $f$ non-linearly, and adding a covariance $Q$ to $\bar P$
 is only a first-order approximation: the $VMV\T$ of the EKF.
 The standard remedy is to \emph{augment} the state with the noise,
 \[
-  \x^a=\begin{pmatrix}\x\\\bepsilon\end{pmatrix}\sim
-  \Normal\left(\begin{pmatrix}\hx\\\vect0\end{pmatrix},
-  \begin{pmatrix}P&0\\0&M\end{pmatrix}\right),\qquad n_a=3+2=5,
+  \x^a=(\x,\bepsilon)\sim
+  \Normal\left((\hx,\vect0),\;
+  \begin{bmatrix}P&0\\0&M\end{bmatrix}\right),\qquad n_a=3+2=5,
 \]
 draw $2n_a+1=11$ sigma points and push each through
 $f(\x,\uu+\bepsilon)$. Each augmented sigma point $\chi^a_j$ has five

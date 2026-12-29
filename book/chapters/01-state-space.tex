@@ -33,14 +33,16 @@ three numbers are its \emph{state}.
 \begin{definition}{Pose and control}{pose}
 The \emph{state} (or \emph{pose}) of the robot at step $t$ is
 \[
-  \x_t=(p^x_t,\,p^y_t,\,\theta_t)\T\in\R^2\times[-\pi,\pi),
+  \x_t=(p^x_t,\,p^y_t,\,\theta_t)\in\R^2\times[-\pi,\pi),
 \]
 its position $\p_t=(p^x_t,p^y_t)$ on the lawn and its heading $\theta_t$,
 the angle from the $x$-axis to the direction it faces, measured
-anticlockwise. The \emph{control} is $\uu_t=(s_t,\delta_t)\T$: first turn
+anticlockwise. The \emph{control} is $\uu_t=(s_t,\delta_t)$: first turn
 by the angle $\delta_t$, then drive a distance $s_t$ along the new heading.
 \end{definition}
 
+A point or a vector given by its coordinates is written in round brackets, with
+commas, as here; matrices have square brackets.
 A control is also called a \emph{command}. One command moves the robot in two
 stages (\cref{fig:pose}).
 \begin{enumerate}[nosep]
@@ -57,8 +59,8 @@ the turn.
 The noise-free motion model is the map that sends a pose and a control to
 the next pose:
 \begin{equation}\label{eq:f}
-  f(\x,\uu)=\begin{pmatrix}p^x+s\cos(\theta+\delta)\\
-  p^y+s\sin(\theta+\delta)\\ \wrap(\theta+\delta)\end{pmatrix}.
+  f(\x,\uu)=\bigl(p^x+s\cos(\theta+\delta),\;
+  p^y+s\sin(\theta+\delta),\;\wrap(\theta+\delta)\bigr).
 \end{equation}
 \end{definition}
 
@@ -143,8 +145,7 @@ the motion model.
 The real robot executes a corrupted control:
 \begin{equation}\label{eq:motionnoise}
   \x_{t+1}=f(\x_t,\uu_t+\bepsilon_t),\qquad
-  \bepsilon_t=\begin{pmatrix}\varepsilon_{s,t}\\\varepsilon_{\delta,t}
-  \end{pmatrix}\sim\Normal(\vect0,M),\quad
+  \bepsilon_t=(\varepsilon_{s,t},\varepsilon_{\delta,t})\sim\Normal(\vect0,M),\quad
   M=\diag(\sigma_s^2,\sigma_\delta^2),
 \end{equation}
 with $\sigma_s>0$ and $\sigma_\delta>0$, so that $M$ is positive definite,
@@ -202,7 +203,7 @@ step. Two sets of symbols are used from here to the end of the section.
     $\varphi=\theta'+\varepsilon_\delta$ and drives the distance
     $d=s+\varepsilon_s$, ending at
     \begin{equation}\label{eq:actual}
-      \q=\p+d\begin{pmatrix}\cos\varphi\\ \sin\varphi\end{pmatrix}.
+      \q=\p+d\,(\cos\varphi,\,\sin\varphi).
     \end{equation}
     This is the \emph{actual} end pose $\x_{t+1}=(\q,\varphi)$. (Strictly,
     $\x_{t+1}=(\q,\wrap\varphi)$; in this section headings are compared
@@ -265,7 +266,7 @@ records:
 \[
   \frac{\partial\p'}{\partial\theta'}
   =\lim_{\Delta\theta\to0}\frac{\p''-\p'}{\Delta\theta}
-  =s\begin{pmatrix}-\sin\theta'\\ \cos\theta'\end{pmatrix},
+  =s\,(-\sin\theta',\,\cos\theta'),
 \]
 the heading $(\cos\theta',\sin\theta')$ rotated by $+90^\circ$ and scaled
 by $s$, the length found above per radian of turn. (The dot product of
@@ -357,25 +358,24 @@ $\sin x\approx x$ for small $x$.} It will matter in \cref{sec:deadreckoning}.
 their effects add up, to first order:
 \begin{equation}\label{eq:firstorder}
   \x_{t+1}-f(\x_t,\uu_t)\;\approx\;
-  \varepsilon_s\underbrace{\begin{pmatrix}\cos\theta'\\ \sin\theta'\\ 0
-  \end{pmatrix}}_{\text{along the heading}}
-  +\;\varepsilon_\delta\underbrace{\begin{pmatrix}-s\sin\theta'\\
-  s\cos\theta'\\ 1\end{pmatrix}}_{\text{sideways, and heading}}
+  \varepsilon_s\underbrace{(\cos\theta',\,\sin\theta',\,0)
+  }_{\text{along the heading}}
+  +\;\varepsilon_\delta\underbrace{(-s\sin\theta',\,s\cos\theta',\,1)
+  }_{\text{sideways, and heading}}
   \;=\;V\bepsilon_t,
 \end{equation}
 where each vector has three entries, like the pose: the change in $x$,
 in $y$, and in the heading. The third entry is therefore the effect on
 the heading: $0$ for the distance error, which leaves the heading
 unchanged, and $1$ for the turn error, which changes it by
-$1\cdot\varepsilon_\delta$. The two vectors are the columns of the
-matrix
+$1\cdot\varepsilon_\delta$. The columns of the two vectors form the matrix
 \[
-  V=\begin{pmatrix}\cos\theta'&-s\sin\theta'\\ \sin\theta'&s\cos\theta'
-  \\0&1\end{pmatrix}.
+  V=\begin{bmatrix}\cos\theta'&-s\sin\theta'\\ \sin\theta'&s\cos\theta'
+  \\0&1\end{bmatrix}.
 \]
-Its first column is the
-derivative of $f$ with respect to $s$, its second the derivative with
-respect to $\delta$ (differentiate the three components of \eqref{eq:f}):
+Its first column is that of
+the derivative of $f$ with respect to $s$, its second that of the derivative
+with respect to $\delta$ (differentiate the three components of \eqref{eq:f}):
 $V=\partial f/\partial\uu$ is the \emph{Jacobian matrix} of $f$ with
 respect to the control, and \eqref{eq:firstorder} is the first-order Taylor
 expansion of $f(\x_t,\uu_t+\bepsilon_t)$ in the noise. (The function
@@ -458,9 +458,9 @@ To first order in the noise:
 \item In the frame of the step, $e_\parallel=\varepsilon_s$,
   $e_\perp=s\,\varepsilon_\delta$ and $e_\theta=\varepsilon_\delta$, so
   \[
-    \Cov(e_\parallel,e_\perp,e_\theta)=\begin{pmatrix}\sigma_s^2&0&0\\
+    \Cov(e_\parallel,e_\perp,e_\theta)=\begin{bmatrix}\sigma_s^2&0&0\\
     0&s^2\sigma_\delta^2&s\sigma_\delta^2\\0&s\sigma_\delta^2&\sigma_\delta^2
-    \end{pmatrix}.
+    \end{bmatrix}.
   \]
   If $s>0$, the sideways error and the heading error have correlation
   $1$ ($-1$ if $s<0$).
@@ -473,9 +473,9 @@ Gaussian with covariance $V\Cov(\bepsilon_t)V\T=VMV\T$
 (\cref{lem:affine}, proved in \cref{ch:kalman} as well). The rank is obtained in
 three steps.
 
-\emph{The columns of $V$ are linearly independent.} Call them
-$\vect c_1=(\cos\theta',\sin\theta',0)\T$ and
-$\vect c_2=(-s\sin\theta',s\cos\theta',1)\T$, and suppose
+\emph{The columns of $V$ are linearly independent.} They are the
+columns of $\vect c_1=(\cos\theta',\sin\theta',0)$ and
+$\vect c_2=(-s\sin\theta',s\cos\theta',1)$; suppose
 $a\,\vect c_1+b\,\vect c_2=\vect0$. The third entry reads $b=0$. Then
 $a\,\vect c_1=\vect0$, and $\vect c_1$ is a unit vector, so $a=0$. Hence
 $V$ has rank $2$ (for every $s$).
@@ -497,7 +497,7 @@ rank--nullity theorem $Q_t$ has rank $3-1=2$.
 $\vect b=(-\sin\theta',\cos\theta')$ the unit vectors of the two axes of
 the frame. They are orthogonal:
 $\vect a\cdot\vect a=\vect b\cdot\vect b=1$ and $\vect a\cdot\vect b=0$.
-The first two rows of \eqref{eq:firstorder} are the position error,
+The first two entries in \eqref{eq:firstorder} are the position error,
 \[
   \q-\p'\approx\varepsilon_s\,\vect a+s\,\varepsilon_\delta\,\vect b .
 \]
@@ -507,7 +507,7 @@ vector of that axis, so
   e_\parallel=(\q-\p')\cdot\vect a\approx\varepsilon_s,\qquad
   e_\perp=(\q-\p')\cdot\vect b\approx s\,\varepsilon_\delta .
 \]
-The third row of \eqref{eq:firstorder} is the heading error. It needs no
+The third entry in \eqref{eq:firstorder} is the heading error. It needs no
 approximation: $\varphi=\theta'+\varepsilon_\delta$ by definition, so
 $e_\theta=\varphi-\theta'=\varepsilon_\delta$ exactly.
 
@@ -549,9 +549,8 @@ $\sin(\pi/2+a)=\cos a$, it ends at
 \]
 \emph{To first order}, with $\theta'=\pi/2$ and $s=4$,
 \[
-  V=\begin{pmatrix}0&-4\\1&0\\0&1\end{pmatrix},\qquad
-  V\bepsilon=\begin{pmatrix}-4\times0.03\\0.4\\0.03\end{pmatrix}
-  =\begin{pmatrix}-0.12\\0.40\\0.03\end{pmatrix},
+  V=\begin{bmatrix}0&-4\\1&0\\0&1\end{bmatrix},\qquad
+  V\bepsilon=(-4\times0.03,\,0.4,\,0.03)=(-0.12,\,0.40,\,0.03),
 \]
 and $f(\x,\uu)+V\bepsilon=(1.880,\,5.400,\,1.601)$. The distance error moves
 the robot ahead, to the north; the turn error, to the left, moves it
@@ -562,8 +561,8 @@ $d\,\varepsilon_\delta^2/2=4.4\times0.03^2/2=0.002$.
 
 \emph{The covariance}, with $M=\diag(0.4^2,0.03^2)=\diag(0.16,0.0009)$, is
 \[
-  Q=VMV\T=\begin{pmatrix}0.0144&0&-0.0036\\0&0.16&0\\-0.0036&0&0.0009
-  \end{pmatrix}.
+  Q=VMV\T=\begin{bmatrix}0.0144&0&-0.0036\\0&0.16&0\\-0.0036&0&0.0009
+  \end{bmatrix}.
 \]
 The standard deviations are $\sqrt{0.0144}=0.12$ in $x$ (here the sideways
 direction), $0.4$ in $y$ and $0.03$ in heading. The first row is $-4$ times
@@ -950,18 +949,18 @@ derivatives of $\vect\omega_1$ with respect to $\varphi_1$ and of
 $\vect\omega$ with respect to $\varphi$. The error
 $\varepsilon_{\delta,1}$ changes both headings, and
 $\varepsilon_{\delta,2}$ only the second one. So the partial derivatives of
-$g$ are the columns (the two entries of $\q$ above, that of $\varphi$ below)
+$g=(\q,\varphi)$ are
 \[
   \frac{\partial g}{\partial\varepsilon_{\delta,1}}
-  =\begin{pmatrix}d_1\vect n_1+d_2\vect n\\1\end{pmatrix},\qquad
-  \frac{\partial g}{\partial d_2}
-  =\begin{pmatrix}\vect\omega\\0\end{pmatrix},\qquad
+  =(d_1\vect n_1+d_2\vect n,\,1),\qquad
+  \frac{\partial g}{\partial d_2}=(\vect\omega,\,0),\qquad
   \frac{\partial g}{\partial\varepsilon_{\delta,2}}
-  =\begin{pmatrix}d_2\vect n\\1\end{pmatrix}.
+  =(d_2\vect n,\,1),
 \]
+and their columns form the $3\times3$ Jacobian matrix of $g$.
 Subtracting the third column from the first does not change the determinant
-and leaves $(d_1\vect n_1,0)$ in the first column. The last row is then
-$(0,0,1)$; expanding along it,
+and leaves the column of $(d_1\vect n_1,\,0)$ in the first place. The last row is then $\begin{bsmallmatrix}0&0&1\end{bsmallmatrix}$;
+expanding along this row,
 \[
   \det(d_1\vect n_1,\vect\omega)
   =d_1(-\sin\varphi_1\sin\varphi-\cos\varphi_1\cos\varphi)
@@ -1610,8 +1609,8 @@ $\vect{d}=\bell_j-\p=(d_x,d_y)$, where
 $\p=(p^x,p^y)\neq\bell_j$. The sensor returns
 \begin{equation}\label{eq:h}
   \z_{t,j}=h_j(\x_t)+\vv_{t,j},\qquad
-  h_j(\x)=\begin{pmatrix}\norm{\vect{d}}\\
-  \wrap\bigl(\operatorname{atan2}(d_y,d_x)-\theta\bigr)\end{pmatrix},
+  h_j(\x)=\Bigl(\norm{\vect{d}},\;
+  \wrap\bigl(\operatorname{atan2}(d_y,d_x)-\theta\bigr)\Bigr),
   \qquad \vv_{t,j}\sim\Normal\bigl(\vect0,\,R_1\bigr),
 \end{equation}
 $R_1=\diag(\sigma_r^2,\sigma_\phi^2)$, for the landmarks within range,
@@ -2443,19 +2442,19 @@ to a few centimetres.
 \solution{1.1} The null space of $VMV\T$ equals the null space of $V\T$
 because $M$ is positive definite (proof of \cref{prop:firstorder}). A
 vector $\vect{n}$ with $V\T\vect{n}=
-\vect0$ is orthogonal to both columns of $V$, so it is a multiple of
-their cross product, and the null space is the line spanned by
+\vect0$ is orthogonal to the two vectors whose columns form $V$, so it is a
+multiple of their cross product, and the null space is the line spanned by
 \[
-  \vect{n}=\begin{pmatrix}\cos\theta'\\\sin\theta'\\0\end{pmatrix}\times
-  \begin{pmatrix}-s\sin\theta'\\s\cos\theta'\\1\end{pmatrix}
-  =\begin{pmatrix}\sin\theta'\\-\cos\theta'\\s\end{pmatrix}.
+  \vect{n}=(\cos\theta',\,\sin\theta',\,0)\times
+  (-s\sin\theta',\,s\cos\theta',\,1)
+  =(\sin\theta',\,-\cos\theta',\,s).
 \]
 To first order, the error $\Delta\x$ of one step satisfies
 $\vect{n}\T\Delta\x=0$, i.e.\ $\Delta_{\perp}=s\,\Delta\theta$, where
 $\Delta_\perp=-\sin\theta'\Delta p^x+\cos\theta'\Delta p^y$ is the
 sideways position error: a sideways error can only come from having turned
 wrongly, and the two are tied. (In \cref{ex:noisystep},
-$\vect n=(1,0,4)\T$ and the first-order error is $(-0.12,\,0.40,\,0.03)\T$;
+$\vect n=(1,0,4)$ and the first-order error is $(-0.12,\,0.40,\,0.03)$;
 indeed $1\times(-0.12)+4\times0.03=0$.) A sideways jump with the right
 heading is impossible \emph{in this model}, where the robot moves only along
 its heading and the only errors are those of the distance and of the turn. A

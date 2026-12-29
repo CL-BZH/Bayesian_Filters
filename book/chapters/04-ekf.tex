@@ -31,25 +31,27 @@ Recall the motion model \eqref{eq:f} and the range--bearing model
 \eqref{eq:h}: for the pose $\x=(p^x,p^y,\theta)$ and the control
 $\uu=(s,\delta)$,
 \[
-  f(\x,\uu)=\begin{pmatrix}p^x+s\cos\theta'\\p^y+s\sin\theta'\\
-  \wrap(\theta')\end{pmatrix},\qquad
-  h(\x)=\begin{pmatrix}\norm{\vect d}\\
-  \wrap\bigl(\operatorname{atan2}(d_y,d_x)-\theta\bigr)\end{pmatrix},
+  \begin{aligned}
+  f(\x,\uu)&=\bigl(p^x+s\cos\theta',\;p^y+s\sin\theta',\;
+    \wrap(\theta')\bigr),\\
+  h(\x)&=\Bigl(\norm{\vect d},\;
+    \wrap\bigl(\operatorname{atan2}(d_y,d_x)-\theta\bigr)\Bigr),
+  \end{aligned}
 \]
 with $\theta'=\theta+\delta$ and, for a landmark at $\bell$,
 $\vect d=\bell-\p$. Away from the values where
 $\wrap$ jumps, the motion model has
 \[
-  F=\frac{\partial f}{\partial\x}=\begin{pmatrix}1&0&-s\sin\theta'\\
-  0&1&s\cos\theta'\\0&0&1\end{pmatrix},\qquad
-  V=\frac{\partial f}{\partial\uu}=\begin{pmatrix}\cos\theta'&
-  -s\sin\theta'\\\sin\theta'&s\cos\theta'\\0&1\end{pmatrix}.
+  F=\frac{\partial f}{\partial\x}=\begin{bmatrix}1&0&-s\sin\theta'\\
+  0&1&s\cos\theta'\\0&0&1\end{bmatrix},\qquad
+  V=\frac{\partial f}{\partial\uu}=\begin{bmatrix}\cos\theta'&
+  -s\sin\theta'\\\sin\theta'&s\cos\theta'\\0&1\end{bmatrix}.
 \]
 For $\p\neq\bell$, with $q=\norm{\vect{d}}^2$, and again away from the jumps of
 $\wrap$, the range--bearing model has
 \[
-  H=\frac{\partial h}{\partial\x}=\begin{pmatrix}-d_x/\sqrt q&-d_y/\sqrt q
-  &0\\ d_y/q&-d_x/q&-1\end{pmatrix}.
+  H=\frac{\partial h}{\partial\x}=\begin{bmatrix}-d_x/\sqrt q&-d_y/\sqrt q
+  &0\\ d_y/q&-d_x/q&-1\end{bmatrix}.
 \]
 \end{proposition}
 
@@ -64,15 +66,16 @@ only ones that the filter uses.)
 $p^y+s\sin\theta'$ and $\theta'$, with $\theta'=\theta+\delta$, so
 $\partial\theta'/\partial\theta=\partial\theta'/\partial\delta=1$. With
 respect to $(p^x,p^y,\theta)$, the first component has the derivatives
-$(1,0,-s\sin\theta')$, the second $(0,1,s\cos\theta')$, the third
-$(0,0,1)$: the rows of $F$. With respect to $(s,\delta)$, the first has
-$(\cos\theta',-s\sin\theta')$, the second $(\sin\theta',s\cos\theta')$,
-the third $(0,1)$: the rows of $V$.
+$1,0,-s\sin\theta'$, the second $0,1,s\cos\theta'$, the third $0,0,1$: the
+entries of the rows of $F$. With respect to $(s,\delta)$, the first has
+$\cos\theta',-s\sin\theta'$, the second $\sin\theta',s\cos\theta'$, the third
+$0,1$: the entries of the rows of $V$.
 
 \emph{Range.} $\norm{\vect d}=\sqrt q$ with $q=d_x^2+d_y^2$, so
 $\partial\norm{\vect d}/\partial d_x=d_x/\sqrt q$ and likewise for $d_y$.
 Since $\vect d=\bell-\p$, $\partial d_x/\partial p^x=\partial
-d_y/\partial p^y=-1$, which gives $(-d_x/\sqrt q,-d_y/\sqrt q)$; the range
+d_y/\partial p^y=-1$, which gives the derivatives
+$-d_x/\sqrt q$ and $-d_y/\sqrt q$; the range
 does not contain $\theta$.
 
 \emph{Bearing.} Near a point with $x>0$,
@@ -97,7 +100,7 @@ derivatives:
   =\frac{x/y^2}{1+x^2/y^2}=\frac{x}{x^2+y^2}.
 \]
 With $(x,y)=(d_x,d_y)$ and $\partial\vect d/\partial\p=-I$, the bearing
-has the derivatives $(d_y/q,-d_x/q)$ with respect to $\p$, and $-1$ with
+has the derivatives $d_y/q$ and $-d_x/q$ with respect to $\p$, and $-1$ with
 respect to $\theta$, which enters as $-\theta$.
 \end{proof}
 
@@ -213,40 +216,40 @@ goes wrong.
 \end{inwords}
 
 \begin{example}{One update by hand}{ekfupdate}
-The predicted pose is $\bx=(0,0,0)\T$, at the origin and facing along the
+The predicted pose is $\bx=(0,0,0)$, at the origin and facing along the
 $x$-axis, with $\bar P=\diag(1,\,1,\,0.04)$: each coordinate of the position is
 known give or take $1$, and the heading give or take $0.2$\,rad. A landmark
 stands at $\bell=(3,4)$, and $R_1=\diag(1,\,0.02)$.
 
 \emph{The innovation.} Here $\vect d=(3,4)$ and $q=25$, so the predicted reading
 is $h(\bx)=(5,\,\operatorname{atan2}(4,3))=(5,\,0.927)$. The sensor reads
-$\z=(4,\,1.027)$; thus $\y=(-1,\,0.1)\T$. The landmark is nearer than expected,
+$\z=(4,\,1.027)$; thus $\y=(-1,\,0.1)$. The landmark is nearer than expected,
 and further to the left.
 
 \emph{The gain.} By \cref{prop:jacobians},
 \[
-  H=\begin{pmatrix}-0.6&-0.8&0\\0.16&-0.12&-1\end{pmatrix},\qquad
-  H\bar P=\begin{pmatrix}-0.6&-0.8&0\\0.16&-0.12&-0.04\end{pmatrix},
+  H=\begin{bmatrix}-0.6&-0.8&0\\0.16&-0.12&-1\end{bmatrix},\qquad
+  H\bar P=\begin{bmatrix}-0.6&-0.8&0\\0.16&-0.12&-0.04\end{bmatrix},
 \]
 \[
-  S=(H\bar P)H\T+R_1=\begin{pmatrix}1&0\\0&0.08\end{pmatrix}
-  +\begin{pmatrix}1&0\\0&0.02\end{pmatrix}
-  =\begin{pmatrix}2&0\\0&0.1\end{pmatrix},
+  S=(H\bar P)H\T+R_1=\begin{bmatrix}1&0\\0&0.08\end{bmatrix}
+  +\begin{bmatrix}1&0\\0&0.02\end{bmatrix}
+  =\begin{bmatrix}2&0\\0&0.1\end{bmatrix},
 \]
 \[
   K=\bar PH\T S^{-1}=(H\bar P)\T S^{-1}
-  =\begin{pmatrix}-0.3&1.6\\-0.4&-1.2\\0&-0.4\end{pmatrix}.
+  =\begin{bmatrix}-0.3&1.6\\-0.4&-1.2\\0&-0.4\end{bmatrix}.
 \]
 
-\emph{The new mean.} Each component of the innovation multiplies its column of
-$K$:
+\emph{The new mean.} Each component of the innovation multiplies the vector
+of its column of $K$:
 \[
+  \begin{aligned}
   \hx=\bx+K\y
-  =\underbrace{-1\begin{pmatrix}-0.3\\-0.4\\0\end{pmatrix}}_{\text{range}}
-  +\underbrace{0.1\begin{pmatrix}1.6\\-1.2\\-0.4\end{pmatrix}}_{\text{bearing}}
-  =\begin{pmatrix}0.3\\0.4\\0\end{pmatrix}
-  +\begin{pmatrix}0.16\\-0.12\\-0.04\end{pmatrix}
-  =\begin{pmatrix}0.46\\0.28\\-0.04\end{pmatrix}.
+  &=\underbrace{-1\,(-0.3,\,-0.4,\,0)}_{\text{range}}
+  +\underbrace{0.1\,(1.6,\,-1.2,\,-0.4)}_{\text{bearing}}\\
+  &=(0.3,\,0.4,\,0)+(0.16,\,-0.12,\,-0.04)=(0.46,\,0.28,\,-0.04).
+  \end{aligned}
 \]
 The range moves the robot by $0.5$ towards the landmark: half of the
 innovation, since the prediction and the sensor have the same variance $1$
@@ -257,8 +260,8 @@ the heading (\cref{fig:ekfupdate}).
 
 \emph{The new covariance.}
 \[
-  P=\bar P-K(H\bar P)=\begin{pmatrix}0.564&-0.048&0.064\\
-  -0.048&0.536&-0.048\\0.064&-0.048&0.024\end{pmatrix}.
+  P=\bar P-K(H\bar P)=\begin{bmatrix}0.564&-0.048&0.064\\
+  -0.048&0.536&-0.048\\0.064&-0.048&0.024\end{bmatrix}.
 \]
 The standard deviation of the heading goes from $0.2$ to $\sqrt{0.024}=0.155$.
 Position and heading are now correlated.

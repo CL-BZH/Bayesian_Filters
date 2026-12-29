@@ -18,12 +18,12 @@ and bearing of a landmark at $\bell$. For the pose $\x=(p^x,p^y,\theta)$, the
 control $\uu=(s,\delta)$, $\theta'=\theta+\delta$, $\vect d=\bell-\p
 =(d_x,d_y)\neq\vect0$ and $q=\norm{\vect d}^2$, away from the jumps of $\wrap$:
 \begin{gather*}
-  F=\frac{\partial f}{\partial\x}=\begin{pmatrix}1&0&-s\sin\theta'\\
-  0&1&s\cos\theta'\\0&0&1\end{pmatrix},\qquad
-  V=\frac{\partial f}{\partial\uu}=\begin{pmatrix}\cos\theta'&
-  -s\sin\theta'\\\sin\theta'&s\cos\theta'\\0&1\end{pmatrix},\\
-  H=\frac{\partial h}{\partial\x}=\begin{pmatrix}-d_x/\sqrt q&-d_y/\sqrt q
-  &0\\ d_y/q&-d_x/q&-1\end{pmatrix}.
+  F=\frac{\partial f}{\partial\x}=\begin{bmatrix}1&0&-s\sin\theta'\\
+  0&1&s\cos\theta'\\0&0&1\end{bmatrix},\qquad
+  V=\frac{\partial f}{\partial\uu}=\begin{bmatrix}\cos\theta'&
+  -s\sin\theta'\\\sin\theta'&s\cos\theta'\\0&1\end{bmatrix},\\
+  H=\frac{\partial h}{\partial\x}=\begin{bmatrix}-d_x/\sqrt q&-d_y/\sqrt q
+  &0\\ d_y/q&-d_x/q&-1\end{bmatrix}.
 \end{gather*}
 \esswords{moving towards the landmark shortens the range by the distance
 moved; moving by $a$ across the line of sight turns it by about $a/r$, with
@@ -53,14 +53,14 @@ world.}
 \end{essdef}
 
 \begin{essex}[2]{One update by hand}{ex:ekfupdate}
-Predicted pose $\bx=(0,0,0)\T$ with $\bar P=\diag(1,1,0.04)$, a landmark at
+Predicted pose $\bx=(0,0,0)$ with $\bar P=\diag(1,1,0.04)$, a landmark at
 $\bell=(3,4)$ and the noise covariance $R_1=\diag(1,0.02)$ of one
 range--bearing reading. The predicted reading is $h(\bx)=(5,0.927)$; the sensor
-reads $(4,1.027)$, so $\y=(-1,0.1)\T$. With
-$H=\begin{psmallmatrix}-0.6&-0.8&0\\0.16&-0.12&-1\end{psmallmatrix}$,
+reads $(4,1.027)$, so $\y=(-1,0.1)$. With
+$H=\begin{bsmallmatrix}-0.6&-0.8&0\\0.16&-0.12&-1\end{bsmallmatrix}$,
 $S=H\bar PH\T+R_1=\diag(2,0.1)$ and
-$K=\bar PH\T S^{-1}=\begin{psmallmatrix}-0.3&1.6\\-0.4&-1.2\\0&-0.4
-\end{psmallmatrix}$, the new mean is $\hx=\bx+K\y=(0.46,0.28,-0.04)\T$. The
+$K=\bar PH\T S^{-1}=\begin{bsmallmatrix}-0.3&1.6\\-0.4&-1.2\\0&-0.4
+\end{bsmallmatrix}$, the new mean is $\hx=\bx+K\y=(0.46,0.28,-0.04)$. The
 range moves the robot by $0.5$ towards the landmark, half of the innovation; the
 bearing moves it by $0.2$ to the right and turns it by $0.04$\,rad to the right.
 \end{essex}

@@ -14,19 +14,19 @@ straight path it first grows like $t^{3/2}$.}
 
 \begin{essdef}[3]{Pose and control}{def:pose}
 The pose (the \emph{state}) of a robot on the plane at step $t$ is
-$\x_t=(p^x_t,p^y_t,\theta_t)\T$: its position $\p_t=(p^x_t,p^y_t)$ and
+$\x_t=(p^x_t,p^y_t,\theta_t)$: its position $\p_t=(p^x_t,p^y_t)$ and
 its heading $\theta_t\in[-\pi,\pi)$, the angle from the $x$-axis to the
 direction it faces, counted anticlockwise. The control, or command,
-$\uu_t=(s_t,\delta_t)\T$ means: first turn by $\delta_t$, then drive the
+$\uu_t=(s_t,\delta_t)$ means: first turn by $\delta_t$, then drive the
 distance $s_t$ along the new heading.
 \end{essdef}
 
 \begin{essdef}[3]{Motion model}{def:motion}
-Without noise, the control $\uu=(s,\delta)\T$ moves a robot from the pose
-$\x=(p^x,p^y,\theta)\T$ to
+Without noise, the control $\uu=(s,\delta)$ moves a robot from the pose
+$\x=(p^x,p^y,\theta)$ to
 \[
   f(\x,\uu)=\bigl(p^x+s\cos(\theta+\delta),\;
-  p^y+s\sin(\theta+\delta),\;\wrap(\theta+\delta)\bigr)\T ,
+  p^y+s\sin(\theta+\delta),\;\wrap(\theta+\delta)\bigr) ,
 \]
 where $\wrap$ brings an angle back into $[-\pi,\pi)$ by adding a multiple of
 $2\pi$. For example, from $(2,1,\pi/6)$ the command ``turn by $\pi/3$, then
@@ -37,7 +37,7 @@ $(2,5,\pi/2)$ (\bk{ex:onestep}).
 \begin{essdef}[3]{Noisy motion}{def:noise}
 The robot executes a corrupted control: with $f$ the motion model
 (\bk{def:motion}), $\x_{t+1}=f(\x_t,\uu_t+\bepsilon_t)$ with
-$\bepsilon_t=(\varepsilon_{s,t},\varepsilon_{\delta,t})\T\sim
+$\bepsilon_t=(\varepsilon_{s,t},\varepsilon_{\delta,t})\sim
 \Normal(\vect0,M)$, $M=\diag(\sigma_s^2,\sigma_\delta^2)$,
 $\sigma_s,\sigma_\delta>0$, the $\bepsilon_t$ independent of one another
 and of the start pose $\x_0$. Here $\varepsilon_{s,t}$ is the error on the
@@ -78,13 +78,13 @@ $\varepsilon_\delta$ (book, Figure~\bk{fig:frame}).}
 \begin{essthm}[3]{The pose error to first order}{prop:firstorder}
 For the noisy motion $\x_{t+1}=f(\x_t,\uu_t+\bepsilon_t)$ ($f$: turn by
 $\delta$, then drive $s$), with $\bepsilon_t=(\varepsilon_s,
-\varepsilon_\delta)\T\sim\Normal(\vect0,M)$,
+\varepsilon_\delta)\sim\Normal(\vect0,M)$,
 $M=\diag(\sigma_s^2,\sigma_\delta^2)$, and with the intended heading
 $\theta'=\theta_t+\delta_t$:
 \begin{tight}
   \item to first order, $\x_{t+1}\approx f(\x_t,\uu_t)+V\bepsilon_t$ with
-        $V=\partial f/\partial\uu=\begin{psmallmatrix}\cos\theta'&
-        -s\sin\theta'\\ \sin\theta'&s\cos\theta'\\0&1\end{psmallmatrix}$,
+        $V=\partial f/\partial\uu=\begin{bsmallmatrix}\cos\theta'&
+        -s\sin\theta'\\ \sin\theta'&s\cos\theta'\\0&1\end{bsmallmatrix}$,
         a Gaussian with mean $f(\x_t,\uu_t)$ and covariance
         $Q_t=VMV\T$, of rank $2$;
   \item in the frame of the step (origin at the intended end position
@@ -212,8 +212,8 @@ Landmarks stand at known positions $\bell_1,\dots,\bell_{n_\ell}$. For
 landmark $j$ and a position $\p\neq\bell_j$, let $\vect d=\bell_j-\p=
 (d_x,d_y)$. The sensor returns $\z_{t,j}=h_j(\x_t)+\vv_{t,j}$ with
 \[
-  h_j(\x)=\begin{pmatrix}\norm{\vect d}\\
-  \wrap\bigl(\operatorname{atan2}(d_y,d_x)-\theta\bigr)\end{pmatrix}
+  h_j(\x)=\Bigl(\norm{\vect d},\;
+  \wrap\bigl(\operatorname{atan2}(d_y,d_x)-\theta\bigr)\Bigr)
   \qquad(\text{range }r,\ \text{bearing }\phi),
 \]
 $\vv_{t,j}\sim\Normal(\vect0,R_1)$, $R_1=\diag(\sigma_r^2,\sigma_\phi^2)$,
@@ -365,7 +365,7 @@ s2\sigma_\delta^2\sum_{k=1}^tk=s\sigma_\delta^2t(t+1)/4$.
 \begin{essexercises}
 \begin{tight}
   \item \exr{ex:nullspace}: the null space of $Q=VMV\T$ is spanned by
-        $(\sin\theta',-\cos\theta',s)\T$; to first order one step never
+        $(\sin\theta',-\cos\theta',s)$; to first order one step never
         produces a sideways error other than $s$ times the heading error
         (rank of a covariance).
   \item \exr{ex:ecos}: $\E[\cos\theta]=e^{-\sigma^2/2}$ for

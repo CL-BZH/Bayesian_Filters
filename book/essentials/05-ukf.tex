@@ -14,8 +14,7 @@ of the EKF.}
 \esssection{The unscented transform}
 
 \begin{essdef}[3]{Scaled sigma points and the unscented transform}{def:sigma}
-Let $\bmu\in\R^n$, $\Sigma\succ0$ with Cholesky factor $LL\T=\Sigma$
-(columns $L_i$), and parameters $\alpha>0$, $\beta\ge0$, $\kappa$, with
+Let $\bmu\in\R^n$, $\Sigma\succ0$ with Cholesky factor $LL\T=\Sigma$, $L_i$ the vector whose column is the $i$th column of $L$, and parameters $\alpha>0$, $\beta\ge0$, $\kappa$, with
 $\lambda=\alpha^2(n+\kappa)-n>-n$. The $2n+1$ sigma points are
 $\chi_0=\bmu$, $\chi_{\pm i}=\bmu\pm\sqrt{n+\lambda}\,L_i$, with weights
 \[
@@ -32,7 +31,7 @@ $\hat\Sigma_Y=\sum_jW^{(c)}_j(g(\chi_j)-\hat\bmu_Y)(g(\chi_j)-
 
 \essfig[0.45\linewidth]{figures/ch05_sigma_points.pdf}{The five sigma
 points of a two-dimensional Gaussian ($\lambda=0$): the mean, and the mean plus
-or minus $\sqrt{n+\lambda}=\sqrt2$ times each column of the Cholesky factor
+or minus $\sqrt{n+\lambda}=\sqrt2$ times each of the vectors $L_1$, $L_2$
 (arrows). Solid: the $1\sigma$ ellipse; dashed: $2\sigma$ (book,
 Figure~\bk{fig:sigmapoints}).}
 

@@ -159,7 +159,7 @@ mean $\vect a\T\bmu$ and variance $\norm{\vect c}^2=\vect a\T\Sigma\vect a$.
 If $X\sim\Normal(\bmu,\Sigma)$, then $AX+\vect{b}\sim\Normal(A\bmu+\vect{b},
 A\Sigma A\T)$. If moreover $W\sim\Normal(\vect0,Q)$ is independent of
 $X$, then the pair $(X,W)$ is jointly Gaussian, with the covariance
-$\begin{psmallmatrix}\Sigma&0\\0&Q\end{psmallmatrix}$, and
+$\begin{bsmallmatrix}\Sigma&0\\0&Q\end{bsmallmatrix}$, and
 $AX+\vect{b}+W\sim\Normal(A\bmu+\vect{b},A\Sigma A\T+Q)$.
 \end{lemma}
 
@@ -189,16 +189,15 @@ by independence, then by the characteristic function of a scalar
 Gaussian. This is the characteristic function of
 $\Normal(m_1+m_2,v_1+v_2)$, so, by uniqueness, $G_1+G_2$ is that
 Gaussian. Hence $(X,W)$ is Gaussian, with the mean $(\bmu,\vect0)$ and the
-covariance $\begin{psmallmatrix}\Sigma&0\\0&Q\end{psmallmatrix}$: the
+covariance $\begin{bsmallmatrix}\Sigma&0\\0&Q\end{bsmallmatrix}$: the
 off-diagonal blocks are $\Cov(X,W)=0$ because $X$ and $W$ are
 independent.
 
-\emph{The sum.} $AX+\vect b+W=[A\ \,I]\begin{psmallmatrix}X\\W
-\end{psmallmatrix}+\vect b$ is an affine map of the Gaussian pair. By the
+\emph{The sum.} $AX+\vect b+W=\begin{bmatrix}A&I\end{bmatrix}(X,W)+\vect b$ is an affine map of the Gaussian pair. By the
 first part, it is Gaussian with the mean $A\bmu+\vect b$ and the covariance
 \[
-  [A\ \,I]\begin{pmatrix}\Sigma&0\\0&Q\end{pmatrix}
-  \begin{pmatrix}A\T\\I\end{pmatrix}=A\Sigma A\T+Q .
+  \begin{bmatrix}A&I\end{bmatrix}\begin{bmatrix}\Sigma&0\\0&Q\end{bmatrix}
+  \begin{bmatrix}A\T\\I\end{bmatrix}=A\Sigma A\T+Q .
 \]
 \end{proof}
 
@@ -318,10 +317,9 @@ four cases: a density (rank $3$), or a distribution carried by a plane
 \begin{theorem}[unbreakable]{Conditioning a Gaussian}{conditioning}
 Let $(X,Y)$ be jointly Gaussian,
 \[
-  \begin{pmatrix}X\\Y\end{pmatrix}\sim\Normal\left(
-  \begin{pmatrix}\bmu_x\\\bmu_y\end{pmatrix},
-  \begin{pmatrix}\Sigma_{xx}&\Sigma_{xy}\\\Sigma_{yx}&\Sigma_{yy}
-  \end{pmatrix}\right),\qquad\Sigma_{yy}\succ0.
+  (X,Y)\sim\Normal\left((\bmu_x,\bmu_y),\;
+  \begin{bmatrix}\Sigma_{xx}&\Sigma_{xy}\\\Sigma_{yx}&\Sigma_{yy}
+  \end{bmatrix}\right),\qquad\Sigma_{yy}\succ0.
 \]
 Then, given $Y=\y$,
 \[
@@ -566,24 +564,24 @@ and $K$ is the \emph{Kalman gain}. In one dimension with $H=1$ these are
 the formulas \eqref{eq:scalarkf}.
 
 \begin{example}{One cycle by hand}{kfcycle}
-A robot moves along a straight rail. Its state is $\x=(p,v)\T$, its position
+A robot moves along a straight rail. Its state is $\x=(p,v)$, its position
 and its speed. In one time step the position increases by $v$, and the speed
 changes by a random amount of variance $1$; there is no command. A sensor reads
 the position with a noise of variance $2$. Thus
 \[
-  F=\begin{pmatrix}1&1\\0&1\end{pmatrix},\quad
-  Q=\begin{pmatrix}0&0\\0&1\end{pmatrix},\quad
-  H=\begin{pmatrix}1&0\end{pmatrix},\quad R=2 .
+  F=\begin{bmatrix}1&1\\0&1\end{bmatrix},\quad
+  Q=\begin{bmatrix}0&0\\0&1\end{bmatrix},\quad
+  H=\begin{bmatrix}1&0\end{bmatrix},\quad R=2 .
 \]
-The current belief is $\hx=(0,1)\T$ and $P=I$: position $0$ and speed $1$, each
+The current belief is $\hx=(0,1)$ and $P=I$: position $0$ and speed $1$, each
 give or take $1$.
 
 \emph{Predict.}
 \[
-  \bx=F\hx=\begin{pmatrix}1\\1\end{pmatrix},\qquad
-  \bar P=FPF\T+Q=\begin{pmatrix}2&1\\1&1\end{pmatrix}
-  +\begin{pmatrix}0&0\\0&1\end{pmatrix}
-  =\begin{pmatrix}2&1\\1&2\end{pmatrix}.
+  \bx=F\hx=(1,1),\qquad
+  \bar P=FPF\T+Q=\begin{bmatrix}2&1\\1&1\end{bmatrix}
+  +\begin{bmatrix}0&0\\0&1\end{bmatrix}
+  =\begin{bmatrix}2&1\\1&2\end{bmatrix}.
 \]
 Position and speed were uncorrelated. They now have the covariance $1$: if the
 robot is faster than believed, it is also further ahead.
@@ -591,21 +589,19 @@ robot is faster than believed, it is also further ahead.
 \emph{Update.} The sensor reads $z=3$. The innovation is $y=z-H\bx=3-1=2$, and
 \[
   S=H\bar PH\T+R=2+2=4,\qquad
-  K=\frac1S\,\bar PH\T=\frac14\begin{pmatrix}2\\1\end{pmatrix}
-  =\begin{pmatrix}0.5\\0.25\end{pmatrix},
+  K=\frac1S\,\bar PH\T=\frac14\begin{bmatrix}2\\1\end{bmatrix}
+  =\begin{bmatrix}0.5\\0.25\end{bmatrix},
 \]
 \[
-  \hx=\begin{pmatrix}1\\1\end{pmatrix}
-  +2\begin{pmatrix}0.5\\0.25\end{pmatrix}
-  =\begin{pmatrix}2\\1.5\end{pmatrix},
+  \hx=\bx+Ky=(1,1)+2\,(0.5,\,0.25)=(2,\,1.5),
 \]
 \[
   P=\bar P-K(H\bar P)
-  =\begin{pmatrix}2&1\\1&2\end{pmatrix}
-  -\begin{pmatrix}0.5\\0.25\end{pmatrix}\begin{pmatrix}2&1\end{pmatrix}
-  =\begin{pmatrix}2&1\\1&2\end{pmatrix}
-  -\begin{pmatrix}1&0.5\\0.5&0.25\end{pmatrix}
-  =\begin{pmatrix}1&0.5\\0.5&1.75\end{pmatrix}.
+  =\begin{bmatrix}2&1\\1&2\end{bmatrix}
+  -\begin{bmatrix}0.5\\0.25\end{bmatrix}\begin{bmatrix}2&1\end{bmatrix}
+  =\begin{bmatrix}2&1\\1&2\end{bmatrix}
+  -\begin{bmatrix}1&0.5\\0.5&0.25\end{bmatrix}
+  =\begin{bmatrix}1&0.5\\0.5&1.75\end{bmatrix}.
 \]
 The position moves half of the way to the reading, because the prediction and
 the sensor are equally precise (variance $2$ each). The speed is corrected as
@@ -698,9 +694,9 @@ For the gain:
 
 In \cref{ex:kfcycle}, for instance,
 \[
-  P^{-1}=\frac13\begin{pmatrix}2&-1\\-1&2\end{pmatrix}
-  +\begin{pmatrix}\tfrac12&0\\0&0\end{pmatrix}
-  =\begin{pmatrix}\tfrac76&-\tfrac13\\-\tfrac13&\tfrac23\end{pmatrix}:
+  P^{-1}=\frac13\begin{bmatrix}2&-1\\-1&2\end{bmatrix}
+  +\begin{bmatrix}\tfrac12&0\\0&0\end{bmatrix}
+  =\begin{bmatrix}\tfrac76&-\tfrac13\\-\tfrac13&\tfrac23\end{bmatrix}:
 \]
 the reading adds the precision $1/R=\tfrac12$ to the entry of the position, and
 nothing to the other entries.
@@ -741,7 +737,7 @@ The vector $H\bar P\vect n=\Cov\bigl(H(\x-\bx),\,\vect n\T(\x-\bx)\bigr)$ is
 the covariance between what the sensor sees and the error along $\vect n$: a
 measurement improves every direction that is correlated with what the sensor
 sees, and no other. In \cref{ex:kfcycle}, the speed is the direction
-$\vect n=(0,1)\T$. The sensor does not see it, $H\vect n=0$, but
+$\vect n=(0,1)$. The sensor does not see it, $H\vect n=0$, but
 $H\bar P\vect n=1$, and the variance of the speed decreases by $1^2/S=0.25$,
 from $2$ to $1.75$.
 
@@ -904,8 +900,7 @@ reads it, up to the error $\nu_{t+1}$ of the compass. This is the model of
 \cref{prop:conv}, with $\psi_t=c_{t+1}$ and with $Q_t$ for the covariance
 $\Sigma_t$ of the noise. The position obeys
 \begin{equation}\label{eq:linmower}
-  \p_{t+1}=\p_t+s_t\begin{pmatrix}\cos c_{t+1}\\\sin c_{t+1}\end{pmatrix}
-  +\w_t,\qquad\z_{t+1}=\p_{t+1}+\vv_{t+1},
+  \p_{t+1}=\p_t+s_t\,(\cos c_{t+1},\,\sin c_{t+1})+\w_t,\qquad\z_{t+1}=\p_{t+1}+\vv_{t+1},
 \end{equation}
 so $F=B=H=I$ and $R=\sigma_{\mathrm{gps}}^2I=64\,I$
 ($\sigma_{\mathrm{gps}}=8$). The noise $\w_t$ is the difference between
@@ -919,28 +914,28 @@ $\nu=\nu_{t+1}$, writing $c=c_{t+1}$,
 \]
 and, dropping the product $\varepsilon_s\nu$ of two small noises,
 \[
-  (s_t+\varepsilon_s)\begin{pmatrix}\cos(c-\nu)\\\sin(c-\nu)\end{pmatrix}
-  \approx s_t\begin{pmatrix}\cos c\\\sin c\end{pmatrix}
-  +\varepsilon_s\begin{pmatrix}\cos c\\\sin c\end{pmatrix}
-  +(-\nu)\,s_t\begin{pmatrix}-\sin c\\\cos c\end{pmatrix}.
+  (s_t+\varepsilon_s)\bigl(\cos(c-\nu),\,\sin(c-\nu)\bigr)
+  \approx s_t\,(\cos c,\,\sin c)
+  +\varepsilon_s\,(\cos c,\,\sin c)
+  +(-\nu)\,s_t\,(-\sin c,\,\cos c).
 \]
 The first term is the computed displacement, and the other two are the
 noise:
 \[
-  \w_t\approx G_t\begin{pmatrix}\varepsilon_s\\-\nu_{t+1}\end{pmatrix},\quad
-  G_t=\begin{pmatrix}\cos c_{t+1}&-s_t\sin c_{t+1}\\
-  \sin c_{t+1}&s_t\cos c_{t+1}\end{pmatrix},\qquad
+  \w_t\approx G_t\,(\varepsilon_s,\,-\nu_{t+1}),\quad
+  G_t=\begin{bmatrix}\cos c_{t+1}&-s_t\sin c_{t+1}\\
+  \sin c_{t+1}&s_t\cos c_{t+1}\end{bmatrix},\qquad
   Q_t=G_t\diag(\sigma_s^2,\sigma_c^2)\,G_t\T ,
 \]
 the covariance following from $\Cov(AX)=A\Cov(X)A\T$, with
-$\Cov\bigl((\varepsilon_s,-\nu_{t+1})\T\bigr)=\diag(\sigma_s^2,\sigma_c^2)$ for
+$\Cov\bigl((\varepsilon_s,-\nu_{t+1})\bigr)=\diag(\sigma_s^2,\sigma_c^2)$ for
 independent noises.
 This is the computation of \cref{sec:errors} again: an error on the
 distance moves the robot along its heading, and an error on the heading,
 here the compass error, moves it sideways by $s_t$ per radian. $G_t$ is the
 upper $2\times2$ block of the matrix
-$V=\bigl(\begin{smallmatrix}\cos\theta'&-s\sin\theta'\\
-\sin\theta'&s\cos\theta'\\0&1\end{smallmatrix}\bigr)$
+$V=\begin{bsmallmatrix}\cos\theta'&-s\sin\theta'\\
+\sin\theta'&s\cos\theta'\\0&1\end{bsmallmatrix}$
 of \eqref{eq:firstorder}, whose columns give the effects on the pose of a
 distance error and of a heading error, with the heading $\theta'$ replaced
 by the compass reading $c_{t+1}$.
@@ -1243,7 +1238,7 @@ average when the claim is right. An error of $3$ with a claimed standard
 deviation of $1$ gives a NEES of $9$: a ``three-sigma'' error, which
 should be rare. In several dimensions the direction of the error counts. Take
 the covariance found in \cref{ex:kfcycle}, whose inverse is
-$\begin{psmallmatrix}7/6&-1/3\\-1/3&2/3\end{psmallmatrix}$, and two errors
+$\begin{bsmallmatrix}7/6&-1/3\\-1/3&2/3\end{bsmallmatrix}$, and two errors
 (position, speed) of the same length. The error $(1,\,0.5)$ has the NEES
 $\tfrac76-\tfrac13+\tfrac16=1$, and the error $(1,\,-0.5)$ has
 $\tfrac76+\tfrac13+\tfrac16=\tfrac53$: the second one goes against the
@@ -1596,7 +1591,7 @@ that is, if the sensors see every direction of the state, then in the limit
 $P^{-1}=H\T R^{-1}H$ and $\hx=PH\T R^{-1}\z$.
 
 \emph{Two sensors.} Stack the two readings into $\z=(z_1,z_2)$: both
-measure the same scalar $x$, so $H=(1,1)\T$, and the noises are
+measure the same scalar $x$, so $H=\begin{bsmallmatrix}1\\1\end{bsmallmatrix}$, and the noises are
 independent, so $R=\diag(r_1,r_2)$. Then
 \[
   H\T R^{-1}H=\frac1{r_1}+\frac1{r_2},\qquad

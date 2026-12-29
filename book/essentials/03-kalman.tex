@@ -123,16 +123,18 @@ in precisions, $1/0.8=1/4+1/1$.
 \end{essex}
 
 \begin{essex}[2]{One cycle by hand}{ex:kfcycle}
-A robot on a rail has the state $\x=(\text{position},\text{speed})\T$. In one
+A robot on a rail has the state $\x=(\text{position},\text{speed})$. In one
 step the position increases by the speed, and the speed changes by a random
 amount of variance $1$; a sensor reads the position with a noise of variance
-$2$. So $F=\begin{psmallmatrix}1&1\\0&1\end{psmallmatrix}$,
-$Q=\begin{psmallmatrix}0&0\\0&1\end{psmallmatrix}$, $H=(1\;\;0)$, $R=2$. The
-belief is $\hx=(0,1)\T$, $P=I$. \emph{Predict}: $\bx=F\hx=(1,1)\T$,
-$\bar P=FPF\T+Q=\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$. \emph{Update}
+$2$. So $F=\begin{bsmallmatrix}1&1\\0&1\end{bsmallmatrix}$,
+$Q=\begin{bsmallmatrix}0&0\\0&1\end{bsmallmatrix}$, $H=\begin{bsmallmatrix}1&0\end{bsmallmatrix}$, $R=2$. The
+belief is $\hx=(0,1)$, $P=I$. \emph{Predict}: $\bx=F\hx=(1,1)$,
+$\bar P=FPF\T+Q=\begin{bsmallmatrix}2&1\\1&2\end{bsmallmatrix}$. \emph{Update}
 with the reading $z=3$: innovation $y=3-1=2$, $S=2+2=4$,
-$K=\frac14(2,1)\T=(0.5,0.25)\T$, hence $\hx=(1,1)\T+2K=(2,1.5)\T$ and
-$P=(I-KH)\bar P=\begin{psmallmatrix}1&0.5\\0.5&1.75\end{psmallmatrix}$. The
+$K=\frac14\begin{bsmallmatrix}2\\1\end{bsmallmatrix}
+=\begin{bsmallmatrix}0.5\\0.25\end{bsmallmatrix}$, hence
+$\hx=(1,1)+2\,(0.5,0.25)=(2,1.5)$ and
+$P=(I-KH)\bar P=\begin{bsmallmatrix}1&0.5\\0.5&1.75\end{bsmallmatrix}$. The
 speed is corrected too, although no sensor reads it: the prediction has
 correlated it with the position.
 \end{essex}
@@ -195,11 +197,11 @@ is $x$ without error (\bk{ex:signbest}).}
 
 \begin{essex}[2]{A linear robot: compass plus GPS}{sec:linmower}
 With the heading read from the compass, $c_{t+1}$, the position obeys
-$\p_{t+1}=\p_t+s_t(\cos c_{t+1},\sin c_{t+1})\T+\w_t$ and the GPS gives
+$\p_{t+1}=\p_t+s_t(\cos c_{t+1},\sin c_{t+1})+\w_t$ and the GPS gives
 $\z_{t+1}=\p_{t+1}+\vv_{t+1}$: $F=B=H=I$, $R=\sigma_{\mathrm{gps}}^2I$,
 and, to first order, $Q_t=G_t\diag(\sigma_s^2,\sigma_c^2)G_t\T$ with
-$G_t=\begin{psmallmatrix}\cos c&-s_t\sin c\\ \sin c&s_t\cos c
-\end{psmallmatrix}$, $c=c_{t+1}$: the step noise along the heading, the
+$G_t=\begin{bsmallmatrix}\cos c&-s_t\sin c\\ \sin c&s_t\cos c
+\end{bsmallmatrix}$, $c=c_{t+1}$: the step noise along the heading, the
 compass noise times $s_t$ across it. The turn commands and the earlier
 compass readings, which also tell something about the heading, are not used.
 On the standard run of the book the root-mean-square position error is
