@@ -11,7 +11,7 @@ of them run on **the same simulated world and the same data**, so they can be co
 
 ## The book
 
-[`book/main.pdf`](book/main.pdf) is the theory behind the notebooks: chapters 1 to 7 follow notebooks 00 to 06, and the
+[The book (PDF)](https://github.com/CL-BZH/Bayesian_Filters/releases/download/latest/Bayesian_Filters.pdf) is the theory behind the notebooks: chapters 1 to 7 follow notebooks 00 to 06, and the
 closed-loop notebook 07 goes with chapter 7. Derivations and proofs are written out in full (the few general
 theorems that are quoted have their source), a step of each filter is worked by hand with small numbers, an
 *In words* box follows each important result, and the exercises have full solutions. The book covers the
@@ -29,10 +29,13 @@ that the book quotes from a computation is printed by a notebook or by the figur
 read into the book (`make figures` writes the figure script's numbers, `make numbers` reads the
 notebooks' outputs), so it cannot drift from the code.
 
-[`book/essentials.pdf`](book/essentials.pdf) is a short companion volume: chapter by chapter,
+[The Essentials (PDF)](https://github.com/CL-BZH/Bayesian_Filters/releases/download/latest/Bayesian_Filters_Essentials.pdf) are a short companion volume: chapter by chapter,
 what to retain (definitions, results, methods, the proofs worth knowing, classic examples,
 pitfalls and typical exercises), with stars for importance and a few figures, each item pointing
 to its page in the book.
+
+Both PDFs are rebuilt and published at every push to `main`; the tests run too
+(`.github/workflows/book.yml`).
 
 ## The notebooks
 

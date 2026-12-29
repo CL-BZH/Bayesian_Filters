@@ -4,6 +4,8 @@ __pycache__/
 build/
 .pytest_cache/
 *.egg-info/
+book/main.pdf
+book/essentials.pdf
 book/*.aux
 book/*.log
 book/*.out
