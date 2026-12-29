@@ -1,31 +1,53 @@
-# Compile the book on every push that touches it, and keep the PDF as an
-# artifact of the run. The web page (docs/index.html, the media and the PDF)
-# is assembled at the same time, but deployed to GitHub Pages only when the
-# repository variable PUBLISH_SITE is set to 'true'
-# (Settings > Secrets and variables > Actions > Variables), and GitHub Pages
-# is enabled with the source "GitHub Actions" (Settings > Pages).
-name: Book
+# On every push: run the tests of the Python package, compile the book and the
+# Essentials, and publish the two PDFs in the release "latest". The web page
+# (docs/index.html, the media and the PDFs) is assembled at the same time, but
+# deployed to GitHub Pages only when the repository variable PUBLISH_SITE is
+# set to 'true' (Settings > Secrets and variables > Actions > Variables), and
+# GitHub Pages is enabled with the source "GitHub Actions" (Settings > Pages).
+name: Build
 
 on:
   push:
     branches: [main]
-    paths: ["book/**", "docs/**", ".github/workflows/book.yml"]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: book
+  group: build-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  build:
+  test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - name: Compile the book
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - name: Install the package
+        run: pip install -e ".[test]"
+
+      - name: Run the tests
+        run: make test
+
+  book:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write     # needed to publish the PDFs
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check the numbers quoted in the book
+        run: python3 book/figures/check_numbers.py
+
+      # The Essentials read the numbers and pages of the results from the
+      # auxiliary files of the book: they are compiled after it.
+      - name: Compile the book and the Essentials
         uses: xu-cheng/latex-action@v3
         with:
           root_file: |
@@ -33,13 +55,40 @@ jobs:
             essentials.tex
           working_directory: book
 
-      - name: Keep the PDF
-        uses: actions/upload-artifact@v4
+      - name: Check the references
+        run: |
+          if grep -E "undefined references|multiply-defined labels|Reference .* undefined" \
+               book/main.log book/essentials.log; then exit 1; fi
+
+      - name: Rename the PDFs
+        run: |
+          mkdir -p out
+          cp book/main.pdf out/Bayesian_Filters.pdf
+          cp book/essentials.pdf out/Bayesian_Filters_Essentials.pdf
+
+      - name: Keep the PDFs with the run
+        uses: actions/upload-artifact@v6
         with:
-          name: bayesian-filtering-book
-          path: |
-            book/main.pdf
-            book/essentials.pdf
+          name: bayesian-filters
+          path: out/*.pdf
+
+      # Rolling release: the tag "latest" follows main, and its PDFs are
+      # replaced on every push. The README links to them.
+      - name: Publish the PDFs of the latest push
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git tag -f latest
+          git push -f origin latest
+          if ! gh release view latest > /dev/null 2>&1; then
+            gh release create latest --prerelease \
+              --title "Latest build" \
+              --notes "PDFs built from the most recent push to main."
+          fi
+          gh release edit latest \
+            --notes "PDFs built from commit ${GITHUB_SHA::7} on main."
+          gh release upload latest out/*.pdf --clobber
 
       - name: Assemble the web page
         run: |
@@ -50,13 +99,13 @@ jobs:
           cp book/essentials.pdf _site/essentials.pdf
 
       - name: Upload the web page
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v4
         with:
           path: _site
 
   deploy:
-    needs: build
-    if: vars.PUBLISH_SITE == 'true'
+    needs: book
+    if: vars.PUBLISH_SITE == 'true' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       pages: write
